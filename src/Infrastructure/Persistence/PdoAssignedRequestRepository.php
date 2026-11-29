@@ -37,6 +37,63 @@ final class PdoAssignedRequestRepository implements AssignedRequestRepository
         return (int) $query->fetchColumn();
     }
 
+    public function workspace(int $technicianId, string $tab, string $search, string $sort, int $page): array
+    {
+        $base = ' FROM requests r JOIN request_assignments ra ON ra.request_id = r.id AND ra.ended_at IS NULL
+            JOIN statuses s ON s.id = r.status_id JOIN areas a ON a.id = r.area_id
+            LEFT JOIN priorities p ON p.id = r.priority_id WHERE ra.technician_id = :technician';
+        $summary = $this->pdo->prepare("SELECT
+            COUNT(*) FILTER (WHERE s.code = 'pending') AS pending,
+            COUNT(*) FILTER (WHERE s.code = 'in_progress') AS in_progress,
+            COUNT(*) AS assigned_total,
+            COUNT(*) FILTER (WHERE s.code = 'resolved') AS resolved_total,
+            COUNT(*) FILTER (WHERE s.code = 'resolved' AND EXISTS (
+                SELECT 1 FROM request_solutions sol WHERE sol.request_id = r.id
+                AND (sol.created_at AT TIME ZONE 'America/Lima')::date = (NOW() AT TIME ZONE 'America/Lima')::date
+            )) AS resolved_today" . $base);
+        $summary->execute(['technician' => $technicianId]);
+        $counts = $summary->fetch();
+
+        $where = $base;
+        $params = ['technician' => $technicianId];
+        if ($tab !== 'all') {
+            $where .= ' AND s.code = :status';
+            $params['status'] = $tab;
+        }
+        if ($search !== '') {
+            $where .= ' AND (r.public_code ILIKE :search_code OR r.title ILIKE :search_title OR a.name ILIKE :search_area)';
+            $term = '%' . $search . '%';
+            $params['search_code'] = $term;
+            $params['search_title'] = $term;
+            $params['search_area'] = $term;
+        }
+        $count = $this->pdo->prepare('SELECT COUNT(*)' . $where);
+        $count->execute($params);
+        $total = (int) $count->fetchColumn();
+        $pages = max(1, (int) ceil($total / 10));
+        $page = min($page, $pages);
+        $order = $sort === 'priority' ? 'p.sort_order ASC NULLS LAST, r.updated_at DESC' : 'r.updated_at DESC';
+        $list = $this->pdo->prepare('SELECT r.public_code, r.title, r.created_at, r.updated_at,
+            s.name AS status_name, s.code AS status_code, a.name AS area_name,
+            p.name AS priority_name, p.code AS priority_code' . $where .
+            ' ORDER BY ' . $order . ', r.id DESC LIMIT :limit OFFSET :offset');
+        foreach ($params as $key => $value) { $list->bindValue($key, $value); }
+        $list->bindValue('limit', 10, PDO::PARAM_INT);
+        $list->bindValue('offset', ($page - 1) * 10, PDO::PARAM_INT);
+        $list->execute();
+        $currentQuery = $this->pdo->prepare("SELECT r.public_code, r.title, r.updated_at, a.name AS area_name
+            FROM requests r JOIN request_assignments ra ON ra.request_id = r.id AND ra.ended_at IS NULL
+            JOIN statuses s ON s.id = r.status_id JOIN areas a ON a.id = r.area_id
+            WHERE ra.technician_id = :technician AND s.code = 'in_progress'
+            ORDER BY r.updated_at DESC, r.id DESC LIMIT 1");
+        $currentQuery->execute(['technician' => $technicianId]);
+        $current = $currentQuery->fetch();
+        return ['pending' => (int) $counts['pending'], 'in_progress' => (int) $counts['in_progress'],
+            'resolved_today' => (int) $counts['resolved_today'], 'resolved_total' => (int) $counts['resolved_total'],
+            'assigned_total' => (int) $counts['assigned_total'], 'current' => $current ?: null, 'total' => $total,
+            'items' => $list->fetchAll(), 'page' => $page, 'pages' => $pages];
+    }
+
     public function findAssigned(string $code, int $technicianId): ?array
     {
         $query = $this->pdo->prepare(

@@ -11,6 +11,9 @@ interface AssignedRequestRepository
 
     public function countAssigned(int $technicianId): int;
 
+    /** @return array{pending:int,in_progress:int,resolved_today:int,resolved_total:int,assigned_total:int,current:?array,total:int,items:list<array<string,mixed>>,page:int,pages:int} */
+    public function workspace(int $technicianId, string $tab, string $search, string $sort, int $page): array;
+
     /** @return array<string,mixed>|null */
     public function findAssigned(string $code, int $technicianId): ?array;
 

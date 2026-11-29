@@ -26,6 +26,7 @@ use App\Domain\Support\AssignedRequestRepository;
 use App\Infrastructure\Persistence\PdoAssignedRequestRepository;
 use App\Application\Support\ListAssignedRequests;
 use App\Application\Support\GetAssignedRequest;
+use App\Application\Support\GetTechnicianWorkspace;
 use App\Application\Support\UpdateAssignedRequest;
 use App\Domain\Support\InsightsRepository;
 use App\Infrastructure\Persistence\PdoInsightsRepository;
@@ -118,6 +119,7 @@ final class ContainerFactory
             PdoAssignedRequestRepository::class => $assigned,
             ListAssignedRequests::class => new ListAssignedRequests($assigned),
             GetAssignedRequest::class => new GetAssignedRequest($assigned),
+             GetTechnicianWorkspace::class => new GetTechnicianWorkspace($assigned),
             UpdateAssignedRequest::class => new UpdateAssignedRequest($assigned),
             TaskRepository::class => $tasks,
             PdoTaskRepository::class => $tasks,

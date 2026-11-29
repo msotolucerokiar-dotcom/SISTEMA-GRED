@@ -10,6 +10,10 @@ if ($user->roleCode === 'csi_manager') {
     require __DIR__ . '/manager-dashboard.php';
     return;
 }
+if ($user->roleCode === 'technician') {
+    require __DIR__ . '/technician-dashboard.php';
+    return;
+}
 
 $e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $csrfToken = $session->csrfToken();

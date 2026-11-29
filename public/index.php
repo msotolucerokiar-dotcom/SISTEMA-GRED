@@ -220,6 +220,18 @@ if ($path === '/dashboard') {
         $ownStatusCounts = $requests->countOwnByStatus($user->id);
         $recentOwnRequests = $requests->listOwn($user->id, 5, 0);
     }
+    if ($user->roleCode === 'technician' && $canAccess->execute($user, 'request.view_assigned')) {
+        $technicianWorkspace = $container->get(\App\Application\Support\GetTechnicianWorkspace::class)->execute($user->id, $_GET);
+        $selectedCode = is_string($_GET['selected'] ?? null) ? $_GET['selected'] : '';
+        $visibleCodes = array_column($technicianWorkspace['items'], 'public_code');
+        if (!in_array($selectedCode, $visibleCodes, true)) {
+            $selectedCode = (string) ($technicianWorkspace['items'][0]['public_code'] ?? '');
+        }
+        $technicianSelected = $selectedCode !== ''
+            ? $container->get(GetAssignedRequest::class)->execute($user->id, $selectedCode) : null;
+        $technicianHistory = $technicianSelected !== null
+            ? $container->get(\App\Application\Support\GetRequestHistory::class)->forTechnician($selectedCode, $user->id) : [];
+    }
     if ($user->roleCode === 'csi_manager' && $canAccess->execute($user, 'request.view_all')) {
         $insights = $container->get(InsightsRepository::class);
         $managerPeriod = is_string($_GET['period'] ?? null) && in_array($_GET['period'], ['all', 'today', '7days', 'month'], true) ? $_GET['period'] : 'all';

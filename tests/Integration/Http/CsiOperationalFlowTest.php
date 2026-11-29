@@ -64,6 +64,15 @@ final class CsiOperationalFlowTest extends TestCase
             self::assertSame(303, $this->grant($manager, $managerCsrf, $ids[2], 'request.assign', '0'));
             self::assertSame(403, $this->request('GET', '/csi/requests', '', $technician)[0]);
             self::assertSame(200, $this->request('GET', '/technician/requests/' . $code, '', $technician)[0]);
+            [$workspaceStatus, $workspaceHtml] = $this->request('GET', '/dashboard?tab=pending&search=' . rawurlencode($code) . '&sort=priority', '', $technician);
+            self::assertSame(200, $workspaceStatus);
+            self::assertStringContainsString($code, $workspaceHtml);
+            self::assertStringContainsString('Mi estación técnica', $workspaceHtml);
+            self::assertStringContainsString('Iniciar atención', $workspaceHtml);
+            self::assertStringNotContainsString('href="/csi/users"', $workspaceHtml);
+            [$emptyStatus, $emptyHtml] = $this->request('GET', '/dashboard?tab=pending&search=' . rawurlencode('sin-coincidencias-' . $code), '', $technician);
+            self::assertSame(200, $emptyStatus);
+            self::assertStringContainsString('No hay solicitudes con estos filtros', $emptyHtml);
 
             self::assertSame(303, $this->grant($manager, $managerCsrf, $ids[2], 'request.classify', '1'));
             $management = $container->get(PdoManagementRepository::class);
