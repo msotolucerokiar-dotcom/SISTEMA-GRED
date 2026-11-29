@@ -37,6 +37,19 @@ final class PdoAssignedRequestRepository implements AssignedRequestRepository
         return (int) $query->fetchColumn();
     }
 
+    public function personalActivity(int $technicianId, int $limit): array
+    {
+        $query = $this->pdo->prepare('SELECT h.action, h.created_at, r.public_code, r.title,
+            EXISTS (SELECT 1 FROM request_assignments a WHERE a.request_id = r.id AND a.technician_id = :owner AND a.ended_at IS NULL) AS can_open
+            FROM request_history h JOIN requests r ON r.id = h.request_id
+            WHERE h.actor_id = :actor ORDER BY h.created_at DESC, h.id DESC LIMIT :limit');
+        $query->bindValue('owner', $technicianId, PDO::PARAM_INT);
+        $query->bindValue('actor', $technicianId, PDO::PARAM_INT);
+        $query->bindValue('limit', max(1, min($limit, 100)), PDO::PARAM_INT);
+        $query->execute();
+        return $query->fetchAll();
+    }
+
     public function workspace(int $technicianId, string $tab, string $search, string $sort, int $page): array
     {
         $base = ' FROM requests r JOIN request_assignments ra ON ra.request_id = r.id AND ra.ended_at IS NULL
@@ -45,18 +58,29 @@ final class PdoAssignedRequestRepository implements AssignedRequestRepository
         $summary = $this->pdo->prepare("SELECT
             COUNT(*) FILTER (WHERE s.code = 'pending') AS pending,
             COUNT(*) FILTER (WHERE s.code = 'in_progress') AS in_progress,
+            COUNT(*) FILTER (WHERE s.code = 'waiting') AS waiting,
+            COUNT(*) FILTER (WHERE s.code IN ('pending', 'in_progress', 'waiting')) AS active_total,
+            COUNT(*) FILTER (WHERE s.code = 'cancelled') AS cancelled_total,
             COUNT(*) AS assigned_total,
+            (SELECT COUNT(*) FROM request_tasks task JOIN intern_supervision supervision
+                ON supervision.intern_id = task.intern_id AND supervision.technician_id = :supervisor AND supervision.ended_at IS NULL
+                JOIN request_assignments active_assignment ON active_assignment.request_id = task.request_id
+                    AND active_assignment.technician_id = :assigned_technician AND active_assignment.ended_at IS NULL
+                WHERE task.state = 'submitted' AND task.responsible_id = :responsible) AS validation_pending,
             COUNT(*) FILTER (WHERE s.code = 'resolved') AS resolved_total,
             COUNT(*) FILTER (WHERE s.code = 'resolved' AND EXISTS (
                 SELECT 1 FROM request_solutions sol WHERE sol.request_id = r.id
                 AND (sol.created_at AT TIME ZONE 'America/Lima')::date = (NOW() AT TIME ZONE 'America/Lima')::date
             )) AS resolved_today" . $base);
-        $summary->execute(['technician' => $technicianId]);
+        $summary->execute(['technician' => $technicianId, 'supervisor' => $technicianId,
+            'assigned_technician' => $technicianId, 'responsible' => $technicianId]);
         $counts = $summary->fetch();
 
         $where = $base;
         $params = ['technician' => $technicianId];
-        if ($tab !== 'all') {
+        if ($tab === 'active') {
+            $where .= " AND s.code IN ('pending', 'in_progress', 'waiting')";
+        } elseif ($tab !== 'all') {
             $where .= ' AND s.code = :status';
             $params['status'] = $tab;
         }
@@ -72,7 +96,7 @@ final class PdoAssignedRequestRepository implements AssignedRequestRepository
         $total = (int) $count->fetchColumn();
         $pages = max(1, (int) ceil($total / 10));
         $page = min($page, $pages);
-        $order = $sort === 'priority' ? 'p.sort_order ASC NULLS LAST, r.updated_at DESC' : 'r.updated_at DESC';
+        $order = $sort === 'priority' ? 'p.sort_order DESC NULLS LAST, r.created_at ASC' : 'r.updated_at DESC';
         $list = $this->pdo->prepare('SELECT r.public_code, r.title, r.created_at, r.updated_at,
             s.name AS status_name, s.code AS status_code, a.name AS area_name,
             p.name AS priority_name, p.code AS priority_code' . $where .
@@ -88,9 +112,10 @@ final class PdoAssignedRequestRepository implements AssignedRequestRepository
             ORDER BY r.updated_at DESC, r.id DESC LIMIT 1");
         $currentQuery->execute(['technician' => $technicianId]);
         $current = $currentQuery->fetch();
-        return ['pending' => (int) $counts['pending'], 'in_progress' => (int) $counts['in_progress'],
+        return ['pending' => (int) $counts['pending'], 'in_progress' => (int) $counts['in_progress'], 'waiting' => (int) $counts['waiting'], 'active_total' => (int) $counts['active_total'], 'cancelled_total' => (int) $counts['cancelled_total'],
             'resolved_today' => (int) $counts['resolved_today'], 'resolved_total' => (int) $counts['resolved_total'],
-            'assigned_total' => (int) $counts['assigned_total'], 'current' => $current ?: null, 'total' => $total,
+            'assigned_total' => (int) $counts['assigned_total'], 'validation_pending' => (int) $counts['validation_pending'],
+            'current' => $current ?: null, 'total' => $total,
             'items' => $list->fetchAll(), 'page' => $page, 'pages' => $pages];
     }
 
@@ -100,7 +125,8 @@ final class PdoAssignedRequestRepository implements AssignedRequestRepository
             'SELECT r.public_code, r.title, r.description, r.created_at, r.updated_at,
                     s.name AS status_name, s.code AS status_code, a.name AS area_name,
                     u.full_name AS requester_name, u.email AS requester_email,
-                    c.name AS category_name, p.name AS priority_name,
+                    c.name AS category_name, p.name AS priority_name, p.code AS priority_code,
+                    r.origin_channel, r.request_type, r.asset_code, r.service_mode,
                     sol.solution, sol.created_at AS solved_at
              FROM requests r JOIN request_assignments ra ON ra.request_id = r.id AND ra.ended_at IS NULL
              JOIN statuses s ON s.id = r.status_id JOIN areas a ON a.id = r.area_id
@@ -177,7 +203,7 @@ final class PdoAssignedRequestRepository implements AssignedRequestRepository
                 return false;
             }
             if ($status === 'resolved') {
-                $pendingTasks = $this->pdo->prepare("SELECT COUNT(*) FROM request_tasks WHERE request_id = :request AND state IN ('assigned', 'submitted')");
+                $pendingTasks = $this->pdo->prepare("SELECT COUNT(*) FROM request_tasks WHERE request_id = :request AND state IN ('assigned', 'submitted', 'returned')");
                 $pendingTasks->execute(['request' => $request['id']]);
                 if ((int) $pendingTasks->fetchColumn() > 0) {
                     $this->pdo->rollBack();
@@ -196,6 +222,64 @@ final class PdoAssignedRequestRepository implements AssignedRequestRepository
                 'action' => $status === 'resolved' ? 'resolved' : 'started',
                 'details' => json_encode(['from' => $currentCode, 'to' => $status, 'observation' => $observation], JSON_THROW_ON_ERROR),
             ]);
+            $this->pdo->commit();
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->pdo->inTransaction()) { $this->pdo->rollBack(); }
+            throw $exception;
+        }
+    }
+
+    public function recordAction(string $code, int $technicianId, string $action, string $observation, ?string $solution, ?string $reason, ?string $mode): bool
+    {
+        $transitions = [
+            'note' => ['in_progress' => null],
+            'internal_note' => ['pending' => null, 'in_progress' => null, 'waiting' => null],
+            'impediment' => ['in_progress' => null, 'waiting' => null],
+            'wait' => ['in_progress' => 'waiting'],
+            'resume' => ['waiting' => 'in_progress'],
+            'quick' => ['pending' => 'resolved'],
+            'cancel' => ['pending' => 'cancelled', 'in_progress' => 'cancelled', 'waiting' => 'cancelled'],
+            'reopen' => ['resolved' => 'in_progress'],
+        ];
+        $this->pdo->beginTransaction();
+        try {
+            $requestQuery = $this->pdo->prepare('SELECT r.id, s.code AS state FROM requests r JOIN statuses s ON s.id = r.status_id WHERE r.public_code = :code FOR UPDATE OF r');
+            $requestQuery->execute(['code' => $code]);
+            $request = $requestQuery->fetch();
+            if ($request === false || !array_key_exists($request['state'], $transitions[$action] ?? [])) {
+                $this->pdo->rollBack(); return false;
+            }
+            $assignment = $this->pdo->prepare('SELECT 1 FROM request_assignments WHERE request_id = :request AND technician_id = :technician AND ended_at IS NULL');
+            $assignment->execute(['request' => $request['id'], 'technician' => $technicianId]);
+            if ($assignment->fetchColumn() === false) { $this->pdo->rollBack(); return false; }
+            if (in_array($action, ['quick', 'cancel'], true)) {
+                $pending = $this->pdo->prepare("SELECT COUNT(*) FROM request_tasks WHERE request_id = :request AND state IN ('assigned', 'submitted', 'returned')");
+                $pending->execute(['request' => $request['id']]);
+                if ((int) $pending->fetchColumn() > 0) { $this->pdo->rollBack(); return false; }
+            }
+            $next = $transitions[$action][$request['state']];
+            if ($next !== null) {
+                $update = $this->pdo->prepare('UPDATE requests SET status_id = (SELECT id FROM statuses WHERE code = :state), service_mode = COALESCE(:mode, service_mode), updated_at = NOW() WHERE id = :id');
+                $update->execute(['state' => $next, 'mode' => $mode, 'id' => $request['id']]);
+            } else {
+                $this->pdo->prepare('UPDATE requests SET updated_at = NOW() WHERE id = :id')->execute(['id' => $request['id']]);
+            }
+            if ($action === 'quick') {
+                $this->pdo->prepare('INSERT INTO request_solutions (request_id, author_id, solution) VALUES (:request, :author, :solution)')
+                    ->execute(['request' => $request['id'], 'author' => $technicianId, 'solution' => $solution]);
+            }
+            $history = $this->pdo->prepare('INSERT INTO request_history (request_id, actor_id, action, details) VALUES (:request, :actor, :action, CAST(:details AS JSONB))');
+            $details = ['from' => $request['state'], 'to' => $next ?? $request['state'], 'observation' => $observation];
+            if ($reason !== null) { $details['reason'] = $reason; }
+            if ($mode !== null) { $details['mode'] = $mode; }
+            if ($action === 'internal_note') { $details['visibility'] = 'internal'; }
+            if ($action === 'quick') {
+                $history->execute(['request' => $request['id'], 'actor' => $technicianId, 'action' => 'quick_started', 'details' => json_encode(['from' => 'pending', 'to' => 'in_progress', 'observation' => $observation, 'quick' => true], JSON_THROW_ON_ERROR)]);
+                $history->execute(['request' => $request['id'], 'actor' => $technicianId, 'action' => 'resolved', 'details' => json_encode(['from' => 'in_progress', 'to' => 'resolved', 'observation' => $solution, 'mode' => $mode, 'quick' => true], JSON_THROW_ON_ERROR)]);
+            } else {
+                $history->execute(['request' => $request['id'], 'actor' => $technicianId, 'action' => $action, 'details' => json_encode($details, JSON_THROW_ON_ERROR)]);
+            }
             $this->pdo->commit();
             return true;
         } catch (Throwable $exception) {

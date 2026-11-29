@@ -60,7 +60,7 @@ final class WorkerRequestFlowTest extends TestCase
             [$status, , $headers] = $this->request('POST', '/requests/new', $body, 'multipart/form-data; boundary=' . $boundary, $cookie);
             self::assertSame(303, $status);
             $location = $this->header($headers, 'Location');
-            self::assertMatchesRegularExpression('~^/requests/SOL-[0-9]{4}-[0-9]+$~', $location);
+            self::assertMatchesRegularExpression('~^/requests/CSI-[0-9]{4}-[0-9]+$~', $location);
             $code = basename($location);
             [$status, $dashboard] = $this->request('GET', '/dashboard', '', '', $cookie);
             self::assertSame(200, $status);

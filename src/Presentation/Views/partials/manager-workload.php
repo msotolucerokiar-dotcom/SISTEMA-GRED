@@ -13,7 +13,7 @@
         $name = \App\Presentation\DisplayName::withoutDemoMarker($technician['name']);
         $nameParts = preg_split('/\s+/u', trim($name)) ?: [];
         $initials = mb_strtoupper(mb_substr($nameParts[0] ?? '', 0, 1) . mb_substr($nameParts[1] ?? '', 0, 1));
-        $roleLabel = $technician['role_code'] === 'csi_manager' ? 'Responsable CSI' : 'Técnico CSI';
+        $roleLabel = $technician['role_code'] === 'csi_manager' ? 'Responsable CSI' : 'Locador CSI';
       ?>
       <tr><th scope="row"><div class="manager-workload__person"><span class="manager-workload__avatar" aria-hidden="true"><?= $e($initials) ?></span><span class="manager-workload__person-text"><a class="manager-workload__person-link" href="/csi/requests?technician=<?= (int) $technician['id'] ?>"><?= $e($name) ?></a><span class="manager-workload__role"><?= $e($roleLabel) ?></span></span></div></th>
       <td><div class="manager-workload__overview-load"><div class="manager-workload__bar" role="img" aria-label="<?= $e($name) ?>: <?= $pending ?> pendientes y <?= $inProgress ?> en atención"><span class="manager-workload__bar-pending" style="width:<?= $pendingPercent ?>%"></span><span class="manager-workload__bar-progress" style="width:<?= $inProgressPercent ?>%"></span><?php if ($total === 0): ?><span class="manager-workload__bar-empty"></span><?php endif; ?></div><small><?= $pending ?> pend. <span><?= $inProgress ?> en atenci&oacute;n</span></small></div></td>

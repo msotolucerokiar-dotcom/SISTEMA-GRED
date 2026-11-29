@@ -33,7 +33,7 @@ final class PdoInsightsRepository implements InsightsRepository
         $join = $scope === 'technician'
             ? ' JOIN request_assignments ra_scope ON ra_scope.request_id = r.id AND ra_scope.technician_id = :user_id AND ra_scope.ended_at IS NULL'
             : '';
-        $where = $scope === 'worker' ? ' AND r.requester_id = :user_id' : '';
+        $where = $scope === 'worker' ? " AND r.requester_id = :user_id AND h.details->>'visibility' IS DISTINCT FROM 'internal'" : '';
         $query = $this->pdo->prepare(
             'SELECT h.action, h.details, h.created_at, actor.full_name AS actor_name
              FROM request_history h JOIN requests r ON r.id = h.request_id
@@ -159,7 +159,7 @@ final class PdoInsightsRepository implements InsightsRepository
             FROM request_tasks t JOIN requests r ON r.id = t.request_id
             JOIN users intern ON intern.id = t.intern_id
             JOIN users responsible ON responsible.id = t.responsible_id
-            WHERE t.state IN ('assigned', 'submitted')
+            WHERE t.state IN ('assigned', 'submitted', 'returned')
             ORDER BY t.created_at DESC, t.id DESC LIMIT :limit");
         $query->bindValue('limit', $limit, PDO::PARAM_INT);
         $query->execute();

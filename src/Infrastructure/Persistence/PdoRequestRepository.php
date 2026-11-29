@@ -20,10 +20,11 @@ final class PdoRequestRepository implements RequestRepository
         $this->pdo->beginTransaction();
         try {
             $sequence = (int) $this->pdo->query("SELECT nextval('request_public_number_seq')")->fetchColumn();
-            $code = sprintf('SOL-%s-%06d', gmdate('Y'), $sequence);
+            $year = (new \DateTimeImmutable('now', new \DateTimeZone('America/Lima')))->format('Y');
+            $code = sprintf('CSI-%s-%06d', $year, $sequence);
             $statement = $this->pdo->prepare(
-                "INSERT INTO requests (public_code, requester_id, area_id, status_id, title, description)
-                 VALUES (:code, :requester, :area, (SELECT id FROM statuses WHERE code = 'pending'), :title, :description) RETURNING id"
+                "INSERT INTO requests (public_code, requester_id, registered_by, origin_channel, area_id, status_id, title, description)
+                 VALUES (:code, :requester, :requester, 'web', :area, (SELECT id FROM statuses WHERE code = 'pending'), :title, :description) RETURNING id"
             );
             $statement->execute(['code' => $code, 'requester' => $requesterId, 'area' => $areaId, 'title' => $title, 'description' => $description]);
             $id = (int) $statement->fetchColumn();
@@ -45,6 +46,37 @@ final class PdoRequestRepository implements RequestRepository
             $this->pdo->rollBack();
             throw $exception;
         }
+    }
+
+    public function createForOther(int $requesterId, int $actorId, int $areaId, string $title, string $description, string $channel, ?string $assetCode): string
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $worker = $this->pdo->prepare("SELECT 1 FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = :id AND u.is_active = TRUE AND r.code = 'worker' FOR SHARE OF u");
+            $worker->execute(['id' => $requesterId]);
+            if ($worker->fetchColumn() === false) { throw new \InvalidArgumentException('Solicitante no disponible.'); }
+            $sequence = (int) $this->pdo->query("SELECT nextval('request_public_number_seq')")->fetchColumn();
+            $code = sprintf('CSI-%s-%06d', (new \DateTimeImmutable('now', new \DateTimeZone('America/Lima')))->format('Y'), $sequence);
+            $insert = $this->pdo->prepare("INSERT INTO requests (public_code, requester_id, registered_by, origin_channel, area_id, status_id, title, description, asset_code)
+                VALUES (:code, :requester, :actor, :channel, :area, (SELECT id FROM statuses WHERE code = 'pending'), :title, :description, :asset) RETURNING id");
+            $insert->execute(['code' => $code, 'requester' => $requesterId, 'actor' => $actorId, 'channel' => $channel,
+                'area' => $areaId, 'title' => $title, 'description' => $description, 'asset' => $assetCode]);
+            $requestId = (int) $insert->fetchColumn();
+            $history = $this->pdo->prepare("INSERT INTO request_history (request_id, actor_id, action, details) VALUES (:request, :actor, 'created', CAST(:details AS JSONB))");
+            $history->execute(['request' => $requestId, 'actor' => $actorId,
+                'details' => json_encode(['requester_id' => $requesterId, 'origin_channel' => $channel], JSON_THROW_ON_ERROR)]);
+            $this->pdo->commit();
+            return $code;
+        } catch (Throwable $exception) {
+            if ($this->pdo->inTransaction()) { $this->pdo->rollBack(); }
+            throw $exception;
+        }
+    }
+
+    public function activeWorkers(): array
+    {
+        $rows = $this->pdo->query("SELECT u.id, u.full_name AS name, u.area_id FROM users u JOIN roles r ON r.id = u.role_id WHERE r.code = 'worker' AND u.is_active = TRUE ORDER BY u.full_name, u.id")->fetchAll();
+        return array_map(static fn (array $row): array => ['id' => (int) $row['id'], 'name' => $row['name'], 'area_id' => $row['area_id'] === null ? null : (int) $row['area_id']], $rows);
     }
 
     public function listOwn(int $requesterId, int $limit, int $offset): array

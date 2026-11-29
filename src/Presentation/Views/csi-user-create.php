@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 $e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$roles = ['worker' => 'Trabajador', 'technician' => 'Técnico CSI (Locador)', 'csi_manager' => 'Responsable CSI (Ingeniero)', 'intern' => 'Practicante CSI'];
+$roles = ['worker' => 'Trabajador', 'technician' => 'Locador CSI', 'csi_manager' => 'Responsable CSI (Ingeniero)', 'intern' => 'Practicante CSI'];
 ?>
 <!doctype html>
 <html lang="es-PE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crear usuario | Soporte CSI</title><link rel="stylesheet" href="/assets/app.css"></head>

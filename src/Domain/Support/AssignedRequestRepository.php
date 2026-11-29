@@ -11,6 +11,9 @@ interface AssignedRequestRepository
 
     public function countAssigned(int $technicianId): int;
 
+    /** @return list<array<string,mixed>> Personal event summaries; no historical file access. */
+    public function personalActivity(int $technicianId, int $limit): array;
+
     /** @return array{pending:int,in_progress:int,resolved_today:int,resolved_total:int,assigned_total:int,current:?array,total:int,items:list<array<string,mixed>>,page:int,pages:int} */
     public function workspace(int $technicianId, string $tab, string $search, string $sort, int $page): array;
 
@@ -27,4 +30,6 @@ interface AssignedRequestRepository
     public function solution(string $code, int $requesterId): ?array;
 
     public function updateProgress(string $code, int $technicianId, string $status, string $observation, ?string $solution): bool;
+
+    public function recordAction(string $code, int $technicianId, string $action, string $observation, ?string $solution, ?string $reason, ?string $mode): bool;
 }

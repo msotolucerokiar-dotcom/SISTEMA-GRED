@@ -18,6 +18,66 @@ final class PdoTaskRepository implements TaskRepository
             $this->pdo->query("SELECT u.id, u.full_name AS name FROM users u JOIN roles r ON r.id = u.role_id WHERE r.code = 'intern' AND u.is_active = TRUE ORDER BY u.full_name")->fetchAll());
     }
 
+    public function technicians(): array
+    {
+        return array_map(static fn (array $row): array => ['id' => (int) $row['id'], 'name' => $row['name']],
+            $this->pdo->query("SELECT u.id, u.full_name AS name FROM users u JOIN roles r ON r.id = u.role_id WHERE r.code = 'technician' AND u.is_active = TRUE ORDER BY u.full_name")->fetchAll());
+    }
+
+    public function internsForSupervisor(int $technicianId): array
+    {
+        $query = $this->pdo->prepare("SELECT u.id, u.full_name AS name FROM intern_supervision s JOIN users u ON u.id = s.intern_id
+            JOIN roles r ON r.id = u.role_id WHERE s.technician_id = :technician AND s.ended_at IS NULL
+            AND u.is_active = TRUE AND r.code = 'intern' ORDER BY u.full_name, u.id");
+        $query->execute(['technician' => $technicianId]);
+        return array_map(static fn (array $row): array => ['id' => (int) $row['id'], 'name' => $row['name']], $query->fetchAll());
+    }
+
+    public function supervision(): array
+    {
+        return $this->pdo->query("SELECT s.technician_id, s.intern_id, t.full_name AS technician_name, i.full_name AS intern_name
+            FROM intern_supervision s JOIN users t ON t.id = s.technician_id JOIN users i ON i.id = s.intern_id
+            WHERE s.ended_at IS NULL ORDER BY t.full_name, i.full_name")->fetchAll();
+    }
+
+    public function changeSupervision(int $managerId, int $technicianId, int $internId, bool $grant): bool
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $users = $this->pdo->prepare("SELECT u.id, r.code FROM users u JOIN roles r ON r.id = u.role_id
+                WHERE u.id IN (:technician, :intern) AND u.is_active = TRUE FOR UPDATE OF u");
+            $users->execute(['technician' => $technicianId, 'intern' => $internId]);
+            $roles = array_column($users->fetchAll(), 'code', 'id');
+            if (($roles[$technicianId] ?? null) !== 'technician' || ($roles[$internId] ?? null) !== 'intern') {
+                $this->pdo->rollBack(); return false;
+            }
+            if ($grant) {
+                $query = $this->pdo->prepare('INSERT INTO intern_supervision (technician_id, intern_id, assigned_by)
+                    SELECT :technician, :intern, :manager WHERE NOT EXISTS
+                    (SELECT 1 FROM intern_supervision WHERE technician_id = :technician2 AND intern_id = :intern2 AND ended_at IS NULL)');
+                $query->execute(['technician' => $technicianId, 'intern' => $internId, 'manager' => $managerId,
+                    'technician2' => $technicianId, 'intern2' => $internId]);
+            } else {
+                $query = $this->pdo->prepare('UPDATE intern_supervision SET ended_at = NOW() WHERE technician_id = :technician AND intern_id = :intern AND ended_at IS NULL');
+                $query->execute(['technician' => $technicianId, 'intern' => $internId]);
+            }
+            $changed = $query->rowCount() > 0;
+            $this->pdo->commit(); return $changed;
+        } catch (Throwable $exception) { if ($this->pdo->inTransaction()) { $this->pdo->rollBack(); } throw $exception; }
+    }
+
+    public function pendingValidationFor(int $technicianId): array
+    {
+        $query = $this->pdo->prepare("SELECT t.id, t.instructions, t.work_note, t.created_at, r.public_code, r.title,
+            intern.full_name AS intern_name FROM request_tasks t JOIN requests r ON r.id = t.request_id
+            JOIN users intern ON intern.id = t.intern_id
+            JOIN request_assignments ra ON ra.request_id = r.id AND ra.ended_at IS NULL AND ra.technician_id = :technician
+            JOIN intern_supervision supervision ON supervision.intern_id = t.intern_id AND supervision.technician_id = :supervisor AND supervision.ended_at IS NULL
+            WHERE t.state = 'submitted' AND t.responsible_id = :responsible ORDER BY t.submitted_at ASC, t.id ASC");
+        $query->execute(['technician' => $technicianId, 'supervisor' => $technicianId, 'responsible' => $technicianId]);
+        return $query->fetchAll();
+    }
+
     public function listForIntern(int $internId): array
     {
         $query = $this->pdo->prepare('SELECT t.id, t.instructions, t.state, t.created_at, r.public_code, r.title, s.name AS status_name FROM request_tasks t JOIN requests r ON r.id = t.request_id JOIN statuses s ON s.id = r.status_id WHERE t.intern_id = :intern ORDER BY t.created_at DESC, t.id DESC');
@@ -27,7 +87,7 @@ final class PdoTaskRepository implements TaskRepository
 
     public function findForIntern(int $taskId, int $internId): ?array
     {
-        $query = $this->pdo->prepare('SELECT t.id, t.instructions, t.work_note, t.state, t.created_at, t.submitted_at, t.approved_at, r.public_code, r.title, r.description, s.name AS status_name, responsible.full_name AS responsible_name FROM request_tasks t JOIN requests r ON r.id = t.request_id JOIN statuses s ON s.id = r.status_id JOIN users responsible ON responsible.id = t.responsible_id WHERE t.id = :id AND t.intern_id = :intern');
+        $query = $this->pdo->prepare('SELECT t.id, t.instructions, t.work_note, t.review_note, t.state, t.created_at, t.submitted_at, t.approved_at, r.public_code, r.title, r.description, s.name AS status_name, responsible.full_name AS responsible_name FROM request_tasks t JOIN requests r ON r.id = t.request_id JOIN statuses s ON s.id = r.status_id JOIN users responsible ON responsible.id = t.responsible_id WHERE t.id = :id AND t.intern_id = :intern');
         $query->execute(['id' => $taskId, 'intern' => $internId]);
         $row = $query->fetch();
         return $row === false ? null : $row;
@@ -50,7 +110,7 @@ final class PdoTaskRepository implements TaskRepository
 
     public function tasksForRequest(string $code): array
     {
-        $query = $this->pdo->prepare('SELECT t.id, t.instructions, t.work_note, t.state, t.created_at, t.submitted_at, t.approved_at, intern.full_name AS intern_name, responsible.full_name AS responsible_name, validator.full_name AS validator_name FROM request_tasks t JOIN requests r ON r.id = t.request_id JOIN users intern ON intern.id = t.intern_id JOIN users responsible ON responsible.id = t.responsible_id LEFT JOIN users validator ON validator.id = t.approved_by WHERE r.public_code = :code ORDER BY t.id DESC');
+        $query = $this->pdo->prepare('SELECT t.id, t.instructions, t.work_note, t.review_note, t.state, t.created_at, t.submitted_at, t.approved_at, intern.full_name AS intern_name, responsible.full_name AS responsible_name, validator.full_name AS validator_name FROM request_tasks t JOIN requests r ON r.id = t.request_id JOIN users intern ON intern.id = t.intern_id JOIN users responsible ON responsible.id = t.responsible_id LEFT JOIN users validator ON validator.id = t.approved_by WHERE r.public_code = :code ORDER BY t.id DESC');
         $query->execute(['code' => $code]);
         return $query->fetchAll();
     }
@@ -70,7 +130,12 @@ final class PdoTaskRepository implements TaskRepository
             $intern = $this->pdo->prepare("SELECT u.id FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = :id AND u.is_active = TRUE AND r.code = 'intern' FOR SHARE OF u");
             $intern->execute(['id' => $internId]);
             if ($intern->fetchColumn() === false) { $this->pdo->rollBack(); return false; }
-            $existing = $this->pdo->prepare("SELECT 1 FROM request_tasks WHERE request_id = :request AND intern_id = :intern AND state IN ('assigned', 'submitted')");
+            if (!$manager) {
+                $relation = $this->pdo->prepare('SELECT 1 FROM intern_supervision WHERE technician_id = :technician AND intern_id = :intern AND ended_at IS NULL');
+                $relation->execute(['technician' => $actorId, 'intern' => $internId]);
+                if ($relation->fetchColumn() === false) { $this->pdo->rollBack(); return false; }
+            }
+            $existing = $this->pdo->prepare("SELECT 1 FROM request_tasks WHERE request_id = :request AND intern_id = :intern AND state IN ('assigned', 'submitted', 'returned')");
             $existing->execute(['request' => $row['id'], 'intern' => $internId]);
             if ($existing->fetchColumn() !== false) { $this->pdo->rollBack(); return false; }
             $insert = $this->pdo->prepare('INSERT INTO request_tasks (request_id, intern_id, responsible_id, delegated_by, instructions) VALUES (:request, :intern, :responsible, :actor, :instructions) RETURNING id');
@@ -95,8 +160,8 @@ final class PdoTaskRepository implements TaskRepository
             $task = $this->pdo->prepare("SELECT state, intern_id FROM request_tasks WHERE id = :id FOR UPDATE");
             $task->execute(['id' => $taskId]);
             $row = $task->fetch();
-            if ($row === false || $row['state'] !== 'assigned' || (int) $row['intern_id'] !== $internId) { $this->pdo->rollBack(); return false; }
-            $update = $this->pdo->prepare("UPDATE request_tasks SET work_note = :note, state = 'submitted', submitted_at = NOW() WHERE id = :id");
+            if ($row === false || !in_array($row['state'], ['assigned', 'returned'], true) || (int) $row['intern_id'] !== $internId) { $this->pdo->rollBack(); return false; }
+            $update = $this->pdo->prepare("UPDATE request_tasks SET work_note = :note, review_note = NULL, state = 'submitted', submitted_at = NOW() WHERE id = :id");
             $update->execute(['note' => $note, 'id' => $taskId]);
             $this->history($requestId, $internId, 'task_submitted', ['task_id' => $taskId, 'observation' => $note]);
             $this->pdo->commit();
@@ -120,7 +185,7 @@ final class PdoTaskRepository implements TaskRepository
             $assignment = $this->pdo->prepare('SELECT technician_id FROM request_assignments WHERE request_id = :id AND ended_at IS NULL');
             $assignment->execute(['id' => $requestId]);
             $currentResponsible = $assignment->fetchColumn();
-            if ($row === false || $row['state'] !== 'submitted' || $currentResponsible === false || (int) $row['responsible_id'] !== (int) $currentResponsible || (!$manager && (int) $currentResponsible !== $actorId)) {
+            if ($row === false || $row['state'] !== 'submitted' || $currentResponsible === false || (int) $row['responsible_id'] !== (int) $currentResponsible || (!$manager && ((int) $currentResponsible !== $actorId || !$this->supervisesTask($actorId, $taskId)))) {
                 $this->pdo->rollBack();
                 return false;
             }
@@ -133,6 +198,34 @@ final class PdoTaskRepository implements TaskRepository
             if ($this->pdo->inTransaction()) { $this->pdo->rollBack(); }
             throw $exception;
         }
+    }
+
+    public function returnForCorrection(int $taskId, int $actorId, bool $manager, string $reason): bool
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $requestId = $this->taskRequestId($taskId);
+            if ($requestId === null || !$this->lockOpenRequest($requestId)) { $this->pdo->rollBack(); return false; }
+            $task = $this->pdo->prepare('SELECT state, responsible_id FROM request_tasks WHERE id = :id FOR UPDATE');
+            $task->execute(['id' => $taskId]); $row = $task->fetch();
+            $assignment = $this->pdo->prepare('SELECT technician_id FROM request_assignments WHERE request_id = :id AND ended_at IS NULL');
+            $assignment->execute(['id' => $requestId]); $responsible = $assignment->fetchColumn();
+            if ($row === false || $row['state'] !== 'submitted' || $responsible === false || (int) $row['responsible_id'] !== (int) $responsible || (!$manager && ((int) $responsible !== $actorId || !$this->supervisesTask($actorId, $taskId)))) {
+                $this->pdo->rollBack(); return false;
+            }
+            $this->pdo->prepare("UPDATE request_tasks SET state = 'returned', review_note = :reason, returned_at = NOW() WHERE id = :id")
+                ->execute(['reason' => $reason, 'id' => $taskId]);
+            $this->history($requestId, $actorId, 'task_returned', ['task_id' => $taskId, 'observation' => $reason]);
+            $this->pdo->commit(); return true;
+        } catch (Throwable $exception) { if ($this->pdo->inTransaction()) { $this->pdo->rollBack(); } throw $exception; }
+    }
+
+    private function supervisesTask(int $technicianId, int $taskId): bool
+    {
+        $query = $this->pdo->prepare('SELECT 1 FROM intern_supervision s JOIN request_tasks t ON t.intern_id = s.intern_id
+            WHERE t.id = :task AND s.technician_id = :technician AND s.ended_at IS NULL');
+        $query->execute(['task' => $taskId, 'technician' => $technicianId]);
+        return $query->fetchColumn() !== false;
     }
 
     public function cancel(int $taskId, int $actorId, bool $manager): bool
@@ -148,7 +241,7 @@ final class PdoTaskRepository implements TaskRepository
             $assignment = $this->pdo->prepare('SELECT technician_id FROM request_assignments WHERE request_id = :id AND ended_at IS NULL');
             $assignment->execute(['id' => $requestId]);
             $currentResponsible = $assignment->fetchColumn();
-            if ($row === false || !in_array($row['state'], ['assigned', 'submitted'], true) || $currentResponsible === false || (int) $row['responsible_id'] !== (int) $currentResponsible || (!$manager && (int) $currentResponsible !== $actorId)) {
+            if ($row === false || !in_array($row['state'], ['assigned', 'submitted', 'returned'], true) || $currentResponsible === false || (int) $row['responsible_id'] !== (int) $currentResponsible || (!$manager && ((int) $currentResponsible !== $actorId || !$this->supervisesTask($actorId, $taskId)))) {
                 $this->pdo->rollBack(); return false;
             }
             $update = $this->pdo->prepare("UPDATE request_tasks SET state = 'cancelled', cancelled_at = NOW() WHERE id = :id");

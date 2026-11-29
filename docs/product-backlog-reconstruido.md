@@ -1,5 +1,7 @@
 # Product Backlog reconstruido — borrador para validación
 
+> Actualización local del 29/11/2026: se incorpora el alcance RF-L01–RF-L18 del Locador CSI V2 como incremento posterior a los sprints originales. La nueva especificación `docs/requirements/locador-v1.md` prevalece en este alcance. La distribución y prioridad formal por sprint requieren validación del Product Owner; esta implementación local no equivale a aprobación. Ver `docs/locador-v2-implementacion.md`.
+
 **Corte:** 22 de noviembre de 2026. **Estado:** propuesta reconstruida, pendiente de confirmación del Product Owner o responsable de planificación. La prioridad y el sprint de HU01–HU16 proceden del encargo inicial del proyecto aportado por el usuario; los planes de `docs/sprint-*-plan.md`, el código y las pruebas confirman entregas técnicas, no una aprobación formal del backlog vigente. No se han reasignado prioridades sin evidencia.
 
 ## Historias originales y distribución

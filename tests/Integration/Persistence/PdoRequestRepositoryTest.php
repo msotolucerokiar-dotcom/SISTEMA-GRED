@@ -34,7 +34,7 @@ final class PdoRequestRepositoryTest extends TestCase
             ]);
             $codes[] = $repository->create($users[0], $areaId, 'Problema de impresión', 'La impresora no responde al enviar documentos.', []);
             self::assertNotSame($codes[0], $codes[1]);
-            self::assertMatchesRegularExpression('/^SOL-[0-9]{4}-[0-9]{6,}$/', $codes[0]);
+            self::assertMatchesRegularExpression('/^CSI-[0-9]{4}-[0-9]{6,}$/', $codes[0]);
             self::assertSame(2, $repository->countOwn($users[0]));
             self::assertSame(0, $repository->countOwn($users[1]));
             self::assertSame(['pending' => 2], $repository->countOwnByStatus($users[0]));

@@ -157,7 +157,7 @@ final class PdoManagementRepository implements ManagementRepository
             }
             $end = $this->pdo->prepare('UPDATE request_assignments SET ended_at = NOW() WHERE request_id = :id AND ended_at IS NULL');
             $end->execute(['id' => $requestId]);
-            $cancelTasks = $this->pdo->prepare("UPDATE request_tasks SET state = 'cancelled', cancelled_at = NOW() WHERE request_id = :id AND state IN ('assigned', 'submitted')");
+            $cancelTasks = $this->pdo->prepare("UPDATE request_tasks SET state = 'cancelled', cancelled_at = NOW() WHERE request_id = :id AND state IN ('assigned', 'submitted', 'returned')");
             $cancelTasks->execute(['id' => $requestId]);
             if ($cancelTasks->rowCount() > 0) {
                 $this->history($requestId, $actorId, 'tasks_cancelled', ['count' => $cancelTasks->rowCount()]);

@@ -32,6 +32,7 @@ final class PdoTaskRepositoryTest extends TestCase
             }
             $code = $requests->create($ids[0], $requests->activeAreas()[0]['id'], 'Caso heredado', 'Tarea aún abierta.', []);
             self::assertTrue($management->assign($code, $ids[2], $ids[1]));
+            self::assertTrue($tasks->changeSupervision($ids[1], $ids[2], $ids[3], true));
             self::assertTrue($tasks->delegate($code, $ids[2], $ids[3], 'Revisar equipo.', false));
             $taskId = (int) $tasks->listForIntern($ids[3])[0]['id'];
             $pdo->prepare("UPDATE requests SET status_id = (SELECT id FROM statuses WHERE code = 'resolved') WHERE public_code = :code")
@@ -45,6 +46,7 @@ final class PdoTaskRepositoryTest extends TestCase
             if ($code !== null) {
                 $pdo->prepare('DELETE FROM requests WHERE public_code = :code')->execute(['code' => $code]);
             }
+            $pdo->prepare('DELETE FROM intern_supervision WHERE technician_id = :id')->execute(['id' => $ids[2]]);
             foreach ($ids as $id) {
                 $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $id]);
             }
@@ -72,6 +74,8 @@ final class PdoTaskRepositoryTest extends TestCase
             ]]);
             $code = $codes[0];
             self::assertTrue($management->assign($code, $ids[2], $ids[1]));
+            self::assertTrue($tasks->changeSupervision($ids[1], $ids[2], $ids[3], true));
+            self::assertTrue($tasks->changeSupervision($ids[1], $ids[2], $ids[4], true));
             self::assertTrue($tasks->delegate($code, $ids[2], $ids[3], 'Revisar el cableado de la impresora.', false));
             self::assertTrue($tasks->delegate($code, $ids[2], $ids[4], 'Comprobar el controlador de impresión.', false));
             self::assertFalse($tasks->delegate($code, $ids[4], $ids[4], 'No autorizado.', false));
@@ -89,6 +93,13 @@ final class PdoTaskRepositoryTest extends TestCase
             $technicianWorkload = array_values(array_filter($workload, static fn (array $member): bool => $member['id'] === $ids[2]))[0];
             self::assertSame(1, $technicianWorkload['waiting_count']);
             self::assertFalse($tasks->approve($taskId, $ids[4], false));
+            self::assertTrue($tasks->returnForCorrection($taskId, $ids[2], false, 'Agrega el resultado de la prueba de impresión.'));
+            self::assertSame('returned', $tasks->findForIntern($taskId, $ids[3])['state']);
+            $returnNotice = $pdo->prepare("SELECT COUNT(*) FROM notifications WHERE recipient_id = :intern AND title = 'Tarea devuelta para corrección'");
+            $returnNotice->execute(['intern' => $ids[3]]);
+            self::assertSame(1, (int) $returnNotice->fetchColumn());
+            self::assertFalse($assigned->updateProgress($code, $ids[2], 'resolved', 'No corresponde.', 'Trabajo incompleto.'));
+            self::assertTrue($tasks->submit($taskId, $ids[3], 'Cable reconectado y prueba de impresión satisfactoria.'));
             self::assertTrue($tasks->approve($taskId, $ids[2], false));
             $workload = $container->get(PdoInsightsRepository::class)->technicianWorkload();
             $technicianWorkload = array_values(array_filter($workload, static fn (array $member): bool => $member['id'] === $ids[2]))[0];
@@ -103,12 +114,16 @@ final class PdoTaskRepositoryTest extends TestCase
             $codes[] = $requests->create($ids[0], $area, 'Red lenta', 'La red está muy lenta.', []);
             $code2 = $codes[1];
             self::assertTrue($management->assign($code2, $ids[2], $ids[1]));
+            self::assertTrue($assigned->updateProgress($code2, $ids[2], 'in_progress', 'Inicié una revisión previa.', null));
             self::assertTrue($tasks->delegate($code2, $ids[1], $ids[3], 'Medir la conexión de red.', true));
             $cancelledId = (int) $tasks->listForIntern($ids[3])[0]['id'];
             self::assertTrue($management->assign($code2, $ids[1], $ids[1]));
             self::assertSame('cancelled', $tasks->findForIntern($cancelledId, $ids[3])['state']);
+            $personal = array_values(array_filter($assigned->personalActivity($ids[2], 50), static fn (array $event): bool => $event['public_code'] === $code2));
+            self::assertNotEmpty($personal);
+            self::assertFalse($personal[0]['can_open']);
             self::assertFalse($tasks->submit($cancelledId, $ids[3], 'Trabajo tardío.'));
-            self::assertTrue($assigned->updateProgress($code2, $ids[1], 'in_progress', 'Ingeniero atiende directamente.', null));
+            self::assertTrue($assigned->recordAction($code2, $ids[1], 'note', 'Ingeniero atiende directamente.', null, null, null));
 
             $codes[] = $requests->create($ids[0], $area, 'Equipo sin audio', 'No funciona el audio.', []);
             $code3 = $codes[2];
@@ -123,6 +138,7 @@ final class PdoTaskRepositoryTest extends TestCase
                 $delete = $pdo->prepare('DELETE FROM requests WHERE public_code = :code');
                 $delete->execute(['code' => $code]);
             }
+            $pdo->prepare('DELETE FROM intern_supervision WHERE technician_id = :id')->execute(['id' => $ids[2]]);
             foreach ($ids as $id) {
                 $delete = $pdo->prepare('DELETE FROM users WHERE id = :id');
                 $delete->execute(['id' => $id]);

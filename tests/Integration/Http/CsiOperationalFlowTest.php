@@ -43,7 +43,7 @@ final class CsiOperationalFlowTest extends TestCase
                 'description' => 'La impresora no responde en oficina.', 'area' => $area,
             ]), $worker);
             self::assertSame(303, $createdStatus);
-            preg_match('~Location: /requests/(SOL-[0-9]{4}-[0-9]+)~i', implode("\n", $createdHeaders), $createdCode);
+            preg_match('~Location: /requests/(CSI-[0-9]{4}-[0-9]+)~i', implode("\n", $createdHeaders), $createdCode);
             $code = $createdCode[1] ?? null;
             self::assertNotNull($code);
 
@@ -64,6 +64,10 @@ final class CsiOperationalFlowTest extends TestCase
             self::assertSame(303, $this->grant($manager, $managerCsrf, $ids[2], 'request.assign', '0'));
             self::assertSame(403, $this->request('GET', '/csi/requests', '', $technician)[0]);
             self::assertSame(200, $this->request('GET', '/technician/requests/' . $code, '', $technician)[0]);
+            self::assertSame(403, $this->request('POST', '/technician/requests/' . $code . '/action', http_build_query(['_csrf' => $techCsrf, 'action' => 'cancel', 'observation' => 'Sin autorización.']), $technician)[0]);
+            self::assertSame(419, $this->request('POST', '/technician/requests/' . $code . '/action', http_build_query(['action' => 'internal_note', 'observation' => 'Nota reservada.']), $technician)[0]);
+            self::assertSame(303, $this->request('POST', '/technician/requests/' . $code . '/action', http_build_query(['_csrf' => $techCsrf, 'action' => 'internal_note', 'observation' => 'Nota reservada para CSI.']), $technician)[0]);
+            self::assertStringNotContainsString('Nota reservada para CSI.', $this->request('GET', '/requests/' . $code, '', $worker)[1]);
             [$workspaceStatus, $workspaceHtml] = $this->request('GET', '/dashboard?tab=pending&search=' . rawurlencode($code) . '&sort=priority', '', $technician);
             self::assertSame(200, $workspaceStatus);
             self::assertStringContainsString($code, $workspaceHtml);
@@ -88,6 +92,12 @@ final class CsiOperationalFlowTest extends TestCase
             self::assertSame(403, $this->request('GET', '/csi/reports', '', $technician)[0]);
 
             self::assertSame(303, $this->grant($manager, $managerCsrf, $ids[2], 'request.delegate', '1'));
+            self::assertSame(403, $this->request('GET', '/csi/intern-supervision', '', $technician)[0]);
+            self::assertSame(403, $this->request('GET', '/technician/validations', '', $worker)[0]);
+            self::assertSame(200, $this->request('GET', '/csi/intern-supervision', '', $manager)[0]);
+            self::assertSame(419, $this->request('POST', '/csi/intern-supervision', http_build_query(['technician' => $ids[2], 'intern' => $ids[3], 'operation' => 'grant']), $manager)[0]);
+            self::assertSame(303, $this->request('POST', '/csi/intern-supervision', http_build_query(['_csrf' => $managerCsrf, 'technician' => $ids[2], 'intern' => $ids[3], 'operation' => 'grant']), $manager)[0]);
+            self::assertSame(200, $this->request('GET', '/technician/activity', '', $technician)[0]);
             self::assertSame(303, $this->request('POST', '/technician/requests/' . $code . '/delegate', http_build_query(['_csrf' => $techCsrf, 'intern' => $ids[3], 'instructions' => 'Revisar cable y conexión de la impresora.']), $technician)[0]);
             $taskId = (int) $container->get(PdoTaskRepository::class)->listForIntern($ids[3])[0]['id'];
             self::assertSame(403, $this->request('GET', '/intern/tasks/' . $taskId, '', $worker)[0]);
@@ -122,6 +132,7 @@ final class CsiOperationalFlowTest extends TestCase
             self::assertSame(['granted', 'revoked', 'granted', 'revoked', 'granted', 'revoked', 'granted', 'revoked'], $history->fetchAll(PDO::FETCH_COLUMN));
         } finally {
             if ($code !== null) { $delete = $pdo->prepare('DELETE FROM requests WHERE public_code = :code'); $delete->execute(['code' => $code]); }
+            if (isset($ids[2])) { $pdo->prepare('DELETE FROM intern_supervision WHERE technician_id = :id')->execute(['id' => $ids[2]]); }
             foreach ($ids as $id) { $delete = $pdo->prepare('DELETE FROM users WHERE id = :id'); $delete->execute(['id' => $id]); }
             foreach ($emails as $email) { $delete = $pdo->prepare('DELETE FROM login_attempts WHERE email = :email'); $delete->execute(['email' => $email]); }
         }

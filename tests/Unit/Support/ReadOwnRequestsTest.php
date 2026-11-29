@@ -30,6 +30,8 @@ final class ReadOwnRequestsTest extends TestCase
 
 final class ReadRepository implements RequestRepository
 {
+    public function activeWorkers(): array { return []; }
+    public function createForOther(int $requesterId, int $actorId, int $areaId, string $title, string $description, string $channel, ?string $assetCode): string { return 'CSI-2026-000001'; }
     public int $lastOffset = -1;
     public int $lastUserId = -1;
     public function create(int $requesterId, int $areaId, string $title, string $description, array $attachments): string { return ''; }

@@ -14,6 +14,9 @@ final class ChangeUserPermission
         'request.classify' => 'Clasificar y priorizar',
         'request.delegate' => 'Delegar a practicantes',
         'report.view' => 'Consultar reportes',
+        'request.register_for_other' => 'Registrar en nombre de un trabajador',
+        'request.cancel' => 'Cancelar con motivo',
+        'request.reopen' => 'Reabrir solicitudes solucionadas',
     ];
 
     public function __construct(private readonly UserPermissionRepository $permissions) {}

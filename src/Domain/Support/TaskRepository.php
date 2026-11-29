@@ -9,6 +9,20 @@ interface TaskRepository
     /** @return list<array{id:int,name:string}> */
     public function interns(): array;
 
+    /** @return list<array{id:int,name:string}> */
+    public function technicians(): array;
+
+    /** @return list<array{id:int,name:string}> */
+    public function internsForSupervisor(int $technicianId): array;
+
+    /** @return list<array<string,mixed>> */
+    public function supervision(): array;
+
+    public function changeSupervision(int $managerId, int $technicianId, int $internId, bool $grant): bool;
+
+    /** @return list<array<string,mixed>> */
+    public function pendingValidationFor(int $technicianId): array;
+
     /** @return list<array<string,mixed>> */
     public function listForIntern(int $internId): array;
 
@@ -29,6 +43,8 @@ interface TaskRepository
     public function submit(int $taskId, int $internId, string $note): bool;
 
     public function approve(int $taskId, int $actorId, bool $manager): bool;
+
+    public function returnForCorrection(int $taskId, int $actorId, bool $manager, string $reason): bool;
 
     public function cancel(int $taskId, int $actorId, bool $manager): bool;
 }

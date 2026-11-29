@@ -184,7 +184,7 @@ final class CsiManagementFlowTest extends TestCase
             self::assertStringNotContainsString($code, $unassigned);
             self::assertStringContainsString('Http technician', $detail);
             self::assertStringContainsString('Historial de acciones', $detail);
-            self::assertStringContainsString('Técnico asignado', $detail);
+            self::assertStringContainsString('Responsable de atención asignado', $detail);
             self::assertStringContainsString('Estado de atención', $detail);
             self::assertStringContainsString('Asignada · Http technician', $detail);
             [$status, $attentionList] = $this->request('GET', '/csi/requests?attention=needed', '', $managerCookie);
