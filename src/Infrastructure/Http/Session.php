@@ -62,8 +62,14 @@ final class Session
     public function authenticate(User $user): void
     {
         session_regenerate_id(true);
+        $_SESSION['session_version'] = $user->sessionVersion;
         $this->refresh($user);
         unset($_SESSION['csrf_token']);
+    }
+
+    public function sessionVersion(): ?int
+    {
+        return isset($_SESSION['session_version']) ? (int) $_SESSION['session_version'] : null;
     }
 
     public function refresh(User $user): void

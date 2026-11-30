@@ -59,7 +59,8 @@ $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $user = $session->user();
 if ($user !== null) {
     $current = $container->get(UserRepository::class)->findActiveById($user->id);
-    if ($current === null) {
+    $expectedVersion = $session->sessionVersion();
+    if ($current === null || ($expectedVersion !== null && $current->sessionVersion !== $expectedVersion)) {
         $session->destroy();
         $session = new Session();
         $user = null;
@@ -411,6 +412,111 @@ if (preg_match('~^/technician/tasks/([0-9]+)/(approve|cancel|return)$~D', $path,
     header('Location: ' . ($user->roleCode === 'csi_manager' ? '/csi/requests' : '/technician/validations') . '?task_updated=1', true, 303); exit;
 }
 
+if ($path === '/technician/users/new') {
+    if ($user === null) { header('Location: /#acceso', true, 303); exit; }
+    if (!$canAccess->execute($user, 'user.create_worker')) {
+        http_response_code(403);
+        $error = 'Tu cuenta no tiene permiso para crear cuentas de trabajadores.';
+        require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php';
+        exit;
+    }
+    if (!in_array($method, ['GET', 'POST'], true)) { http_response_code(405); header('Allow: GET, POST'); require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit; }
+    $areas = $container->get(RequestRepository::class)->activeAreas();
+    $form = ['full_name' => '', 'email' => '', 'area' => ''];
+    $formErrors = [];
+    if ($method === 'POST') {
+        foreach ($form as $field => $_) { $form[$field] = is_string($_POST[$field] ?? null) ? $_POST[$field] : ''; }
+        if (!$session->verifyCsrf($_POST['_csrf'] ?? null)) {
+            http_response_code(419);
+            $formErrors['form'] = 'El formulario venció. Recarga la página.';
+        } else {
+            $areaId = filter_var($form['area'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
+            if ($areaId !== null && !in_array($areaId, array_column($areas, 'id'), true)) {
+                http_response_code(422);
+                $formErrors['area'] = 'Selecciona una oficina válida.';
+            } else {
+                try {
+                    // Alta delegada estrictamente limitada a worker activo desde servidor
+                    $container->get(CreateUser::class)->execute(
+                        $form['full_name'], $form['email'], 'worker', '1',
+                        is_string($_POST['password'] ?? null) ? $_POST['password'] : '',
+                        is_string($_POST['confirmation'] ?? null) ? $_POST['confirmation'] : '',
+                        $areaId
+                    );
+                    header('Location: /technician/users/new?created=1', true, 303);
+                    exit;
+                } catch (InvalidRequest $exception) {
+                    http_response_code(422);
+                    $formErrors = $exception->errors;
+                }
+            }
+        }
+    }
+    require dirname(__DIR__) . '/src/Presentation/Views/technician-user-create.php';
+    exit;
+}
+
+if ($path === '/csi/team/transfer') {
+    if ($user === null) { header('Location: /#acceso', true, 303); exit; }
+    if ($user->roleCode !== 'csi_manager' || !$canAccess->execute($user, 'request.assign')) {
+        http_response_code(403); require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php'; exit;
+    }
+    if ($method !== 'POST') { http_response_code(405); header('Allow: POST'); require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit; }
+    if (!$session->verifyCsrf($_POST['_csrf'] ?? null)) { http_response_code(419); require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit; }
+    $code = is_string($_POST['code'] ?? null) ? trim($_POST['code']) : '';
+    $toTech = filter_var($_POST['technician'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
+    $reason = is_string($_POST['reason'] ?? null) ? trim($_POST['reason']) : '';
+    $taskPolicy = is_string($_POST['task_policy'] ?? null) ? trim($_POST['task_policy']) : '';
+    if (!preg_match('/^(?:SOL|CSI)-[0-9]{4}-[0-9]+$/D', $code) || $toTech < 1 || mb_strlen($reason) < 5) {
+        http_response_code(422);
+        $error = 'Selecciona una solicitud, un destinatario válido y un motivo de al menos 5 caracteres.';
+        require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit;
+    }
+    $res = $container->get(ManagementRepository::class)->transferRequest($code, $toTech, $user->id, $reason, $taskPolicy);
+    if ($res !== 'transferred') {
+        http_response_code($res === 'not_found' ? 404 : 409);
+        $error = match ($res) {
+            'needs_task_policy' => 'La solicitud tiene tareas abiertas. Elige una decisión explícita por tarea.',
+            'invalid_supervisor' => 'El destinatario o supervisor no cuenta con relación de supervisión vigente para las tareas abiertas.',
+            default => 'No se pudo transferir la solicitud.',
+        };
+        require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit;
+    }
+    header('Location: /dashboard?section=team&saved=transfer', true, 303);
+    exit;
+}
+
+if ($path === '/csi/catalog/areas' || $path === '/csi/catalog/categories') {
+    if ($user === null) { header('Location: /#acceso', true, 303); exit; }
+    if ($user->roleCode !== 'csi_manager' || !$canAccess->execute($user, 'catalog.manage')) {
+        http_response_code(403); require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php'; exit;
+    }
+    if ($method !== 'POST') { http_response_code(405); header('Allow: POST'); require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit; }
+    if (!$session->verifyCsrf($_POST['_csrf'] ?? null)) { http_response_code(419); require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit; }
+    $mgmt = $container->get(ManagementRepository::class);
+    $isArea = $path === '/csi/catalog/areas';
+    $op = is_string($_POST['operation'] ?? null) ? $_POST['operation'] : 'create';
+    if ($op === 'toggle') {
+        $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
+        $active = ($_POST['active'] ?? '') === '1';
+        $ok = $id > 0 && ($isArea ? $mgmt->setAreaActive($id, $active) : $mgmt->setCategoryActive($id, $active));
+        if (!$ok) { http_response_code(404); require dirname(__DIR__) . '/src/Presentation/Views/not-found.php'; exit; }
+    } else {
+        $name = is_string($_POST['name'] ?? null) ? trim($_POST['name']) : '';
+        if (mb_strlen($name) < 3 || mb_strlen($name) > 120) {
+            http_response_code(422); $error = 'Ingresa un nombre válido (3 a 120 caracteres).';
+            require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit;
+        }
+        $ok = $isArea ? $mgmt->createArea($name) : $mgmt->createCategory($name);
+        if (!$ok) {
+            http_response_code(409); $error = 'Ya existe un registro con ese nombre.';
+            require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit;
+        }
+    }
+    header('Location: /csi/users?tab=catalog&saved=catalog', true, 303);
+    exit;
+}
+
 if ($path === '/csi/users/new') {
     if ($user === null) { header('Location: /#acceso', true, 303); exit; }
     if ($user->roleCode !== 'csi_manager' || !$canAccess->execute($user, 'user.manage_roles')) { http_response_code(403); require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php'; exit; }
@@ -422,10 +528,12 @@ if ($path === '/csi/users/new') {
         if (!$session->verifyCsrf($_POST['_csrf'] ?? null)) { http_response_code(419); $formErrors['form'] = 'El formulario venció. Recarga la página.'; }
         else {
             try {
+                $areaId = filter_var($_POST['area'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
                 $container->get(CreateUser::class)->execute(
                     $newUserForm['full_name'], $newUserForm['email'], $newUserForm['role'], $newUserForm['active'],
                     is_string($_POST['password'] ?? null) ? $_POST['password'] : '',
-                    is_string($_POST['confirmation'] ?? null) ? $_POST['confirmation'] : ''
+                    is_string($_POST['confirmation'] ?? null) ? $_POST['confirmation'] : '',
+                    $areaId
                 );
                 header('Location: /csi/users?created=1', true, 303); exit;
             } catch (InvalidRequest $exception) { http_response_code(422); $formErrors = $exception->errors; }
@@ -435,7 +543,7 @@ if ($path === '/csi/users/new') {
     exit;
 }
 
-if ($path === '/csi/users' || preg_match('~^/csi/users/([0-9]+)(?:/(permissions))?$~D', $path, $userManagementMatch)) {
+if ($path === '/csi/users' || preg_match('~^/csi/users/([0-9]+)(?:/(permissions|reset-password))?$~D', $path, $userManagementMatch)) {
     if ($user === null) { header('Location: /#acceso', true, 303); exit; }
     if ($user->roleCode !== 'csi_manager' || !$canAccess->execute($user, 'user.manage_roles')) {
         http_response_code(403);
@@ -445,6 +553,7 @@ if ($path === '/csi/users' || preg_match('~^/csi/users/([0-9]+)(?:/(permissions)
     $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
     $editing = $path !== '/csi/users';
     $permissionAction = ($userManagementMatch[2] ?? null) === 'permissions';
+    $resetAction = ($userManagementMatch[2] ?? null) === 'reset-password';
     if ((!$editing && $method !== 'GET') || ($editing && $method !== 'POST')) {
         http_response_code(405);
         header('Allow: ' . ($editing ? 'POST' : 'GET'));
@@ -456,8 +565,27 @@ if ($path === '/csi/users' || preg_match('~^/csi/users/([0-9]+)(?:/(permissions)
         if (!$session->verifyCsrf($_POST['_csrf'] ?? null)) {
             http_response_code(419);
             $formErrors['form'] = 'El formulario venció. Recarga la página e inténtalo de nuevo.';
+        } elseif ($resetAction) {
+            $targetId = (int) $userManagementMatch[1];
+            $tempPassword = is_string($_POST['temp_password'] ?? null) ? $_POST['temp_password'] : '';
+            if ($targetId === $user->id) {
+                http_response_code(422);
+                $formErrors['user'] = 'Usa Perfil / Cambiar contraseña para tu propia cuenta.';
+            } elseif (strlen($tempPassword) < 12 || strlen($tempPassword) > 128) {
+                http_response_code(422);
+                $formErrors['password'] = 'La contraseña temporal debe tener entre 12 y 128 caracteres.';
+            } else {
+                $res = $container->get(\App\Domain\Authentication\UserAdministrationRepository::class)->resetPassword($user->id, $targetId, password_hash($tempPassword, PASSWORD_ARGON2ID));
+                if ($res === 'reset') {
+                    header('Location: /csi/users?page=' . $page . '&saved=reset', true, 303); exit;
+                }
+                http_response_code(404);
+                require dirname(__DIR__) . '/src/Presentation/Views/not-found.php';
+                exit;
+            }
         } else {
             try {
+                $areaId = filter_var($_POST['area'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
                 $updated = $permissionAction
                     ? $container->get(ChangeUserPermission::class)->execute(
                         $user->id, (int) $userManagementMatch[1],
@@ -467,7 +595,8 @@ if ($path === '/csi/users' || preg_match('~^/csi/users/([0-9]+)(?:/(permissions)
                     : $container->get(ChangeUserAccess::class)->execute(
                         $user->id, (int) $userManagementMatch[1],
                         is_string($_POST['role'] ?? null) ? $_POST['role'] : '',
-                        is_string($_POST['active'] ?? null) ? $_POST['active'] : ''
+                        is_string($_POST['active'] ?? null) ? $_POST['active'] : '',
+                        $areaId
                     );
                 if ($updated) { header('Location: /csi/users?page=' . $page . '&saved=1', true, 303); exit; }
                 http_response_code(404);

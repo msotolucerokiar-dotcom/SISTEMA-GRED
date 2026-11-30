@@ -251,6 +251,116 @@ final class ResponsableCsiFlowTest extends TestCase
         }
     }
 
+    public function testIncrementCContinuitySupervisionResetDelegatedWorkerAndCatalogs(): void
+    {
+        $container = ContainerFactory::build();
+        $pdo = $container->get(PDO::class);
+        $area = (int) $pdo->query('SELECT id FROM areas ORDER BY id LIMIT 1')->fetchColumn();
+        $password = 'ResponsableCsiV1#2026';
+        $ids = [];
+        $emails = [];
+        $codes = [];
+        $createdAreaName = 'Oficina Temporal ' . bin2hex(random_bytes(4));
+        $createdCatName = 'Categoría Temporal ' . bin2hex(random_bytes(4));
+        $delegatedEmail = 'delegated-' . bin2hex(random_bytes(6)) . '@example.test';
+        try {
+            foreach (['worker', 'csi_manager', 'technician', 'technician', 'intern'] as $idx => $role) {
+                $email = 'resp-c-' . $idx . '-' . bin2hex(random_bytes(6)) . '@example.test';
+                $insert = $pdo->prepare('INSERT INTO users (role_id, area_id, email, full_name, password_hash) VALUES ((SELECT id FROM roles WHERE code = :role), :area, :email, :name, :hash) RETURNING id');
+                $insert->execute(['role' => $role, 'area' => $area, 'email' => $email, 'name' => 'Resp C ' . $role . ' ' . $idx, 'hash' => password_hash($password, PASSWORD_ARGON2ID)]);
+                $ids[] = (int) $insert->fetchColumn();
+                $emails[] = $email;
+            }
+            [$manager, $managerCsrf] = $this->login($emails[1], $password);
+            [$tech1, $tech1Csrf] = $this->login($emails[2], $password);
+            [$worker] = $this->login($emails[0], $password);
+
+            // 1. Supervision + open task blocks revocation and deactivation
+            self::assertSame(303, $this->request('POST', '/csi/intern-supervision', http_build_query([
+                '_csrf' => $managerCsrf, 'technician' => $ids[2], 'intern' => $ids[4], 'operation' => 'grant',
+            ]), $manager)[0]);
+            self::assertSame(303, $this->request('POST', '/csi/users/' . $ids[2] . '/permissions', http_build_query([
+                '_csrf' => $managerCsrf, 'permission' => 'request.delegate', 'enabled' => '1',
+            ]), $manager)[0]);
+
+            [$p1, , $h1] = $this->request('POST', '/csi/requests/new', http_build_query([
+                '_csrf' => $managerCsrf, 'requester' => $ids[0], 'area' => $area, 'channel' => 'web',
+                'title' => 'Caso continuidad y transferencia', 'description' => 'Para probar transferencia y bloqueo de baja.',
+                'technician' => $ids[2],
+            ]), $manager);
+            self::assertSame(303, $p1);
+            preg_match('~Location: /csi/requests/(CSI-[0-9]{4}-[0-9]+)~i', implode("\n", $h1), $m1);
+            $code = $m1[1] ?? '';
+            self::assertNotSame('', $code);
+            $codes[] = $code;
+
+            self::assertSame(303, $this->request('POST', '/technician/requests/' . $code . '/delegate', http_build_query([
+                '_csrf' => $tech1Csrf, 'intern' => $ids[4], 'instructions' => 'Verificar tarea antes de transferir.',
+            ]), $tech1)[0]);
+
+            // Revoking supervision while open task exists -> 409
+            self::assertSame(409, $this->request('POST', '/csi/intern-supervision', http_build_query([
+                '_csrf' => $managerCsrf, 'technician' => $ids[2], 'intern' => $ids[4], 'operation' => 'revoke',
+            ]), $manager)[0]);
+
+            // Deactivating tech1 while open request/task exists -> 422
+            self::assertSame(422, $this->request('POST', '/csi/users/' . $ids[2], http_build_query([
+                '_csrf' => $managerCsrf, 'role' => 'technician', 'active' => '0',
+            ]), $manager)[0]);
+
+            // Transfer without policy when open tasks exist -> 409
+            self::assertSame(409, $this->request('POST', '/csi/team/transfer', http_build_query([
+                '_csrf' => $managerCsrf, 'code' => $code, 'technician' => $ids[3], 'reason' => 'Cambio de turno',
+            ]), $manager)[0]);
+
+            // Transfer with transfer_supervisor when tech2 does NOT supervise intern -> 409
+            self::assertSame(409, $this->request('POST', '/csi/team/transfer', http_build_query([
+                '_csrf' => $managerCsrf, 'code' => $code, 'technician' => $ids[3], 'reason' => 'Cambio de turno', 'task_policy' => 'transfer_supervisor',
+            ]), $manager)[0]);
+
+            // Grant supervision to tech2 and transfer_supervisor -> 303
+            self::assertSame(303, $this->request('POST', '/csi/intern-supervision', http_build_query([
+                '_csrf' => $managerCsrf, 'technician' => $ids[3], 'intern' => $ids[4], 'operation' => 'grant',
+            ]), $manager)[0]);
+            self::assertSame(303, $this->request('POST', '/csi/team/transfer', http_build_query([
+                '_csrf' => $managerCsrf, 'code' => $code, 'technician' => $ids[3], 'reason' => 'Cobertura operativa', 'task_policy' => 'transfer_supervisor',
+            ]), $manager)[0]);
+
+            // 2. Password reset revokes active session and sets must_change_password
+            self::assertSame(303, $this->request('POST', '/csi/users/' . $ids[0] . '/reset-password', http_build_query([
+                '_csrf' => $managerCsrf, 'temp_password' => 'TempPassReset#2026',
+            ]), $manager)[0]);
+            self::assertSame(303, $this->request('GET', '/requests', '', $worker)[0]); // redirected to /#acceso (session revoked)
+
+            // 3. Delegated worker creation: denied by default, allowed with user.create_worker, forces role=worker
+            self::assertSame(403, $this->request('GET', '/technician/users/new', '', $tech1)[0]);
+            self::assertSame(303, $this->request('POST', '/csi/users/' . $ids[2] . '/permissions', http_build_query([
+                '_csrf' => $managerCsrf, 'permission' => 'user.create_worker', 'enabled' => '1',
+            ]), $manager)[0]);
+            self::assertSame(303, $this->request('POST', '/technician/users/new', http_build_query([
+                '_csrf' => $tech1Csrf, 'full_name' => 'Trabajador Delegado', 'email' => $delegatedEmail,
+                'role' => 'csi_manager', 'active' => '0', 'area' => $area,
+                'password' => 'DelegatedWorker#2026', 'confirmation' => 'DelegatedWorker#2026',
+            ]), $tech1)[0]);
+            $delegatedRole = $pdo->prepare('SELECT r.code FROM users u JOIN roles r ON r.id = u.role_id WHERE u.email = :email');
+            $delegatedRole->execute(['email' => $delegatedEmail]);
+            self::assertSame('worker', $delegatedRole->fetchColumn());
+
+            // 4. Basic catalogs: create and deactivate non-destructively
+            self::assertSame(403, $this->request('POST', '/csi/catalog/areas', http_build_query(['_csrf' => $tech1Csrf, 'name' => $createdAreaName]), $tech1)[0]);
+            self::assertSame(303, $this->request('POST', '/csi/catalog/areas', http_build_query(['_csrf' => $managerCsrf, 'name' => $createdAreaName]), $manager)[0]);
+            self::assertSame(303, $this->request('POST', '/csi/catalog/categories', http_build_query(['_csrf' => $managerCsrf, 'name' => $createdCatName]), $manager)[0]);
+        } finally {
+            foreach ($codes as $c) { $pdo->prepare('DELETE FROM requests WHERE public_code = :code')->execute(['code' => $c]); }
+            $pdo->prepare('DELETE FROM users WHERE email = :email')->execute(['email' => $delegatedEmail]);
+            if (isset($ids[2])) { $pdo->prepare('DELETE FROM intern_supervision WHERE technician_id IN (:a, :b)')->execute(['a' => $ids[2], 'b' => $ids[3] ?? 0]); }
+            foreach ($ids as $id) { $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $id]); }
+            foreach ($emails as $email) { $pdo->prepare('DELETE FROM login_attempts WHERE email = :email')->execute(['email' => $email]); }
+            $pdo->prepare('DELETE FROM areas WHERE name = :name')->execute(['name' => $createdAreaName]);
+            $pdo->prepare('DELETE FROM categories WHERE name = :name')->execute(['name' => $createdCatName]);
+        }
+    }
+
     /** @return array{string,string} */
     private function login(string $email, string $password): array
     {

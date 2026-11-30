@@ -14,7 +14,8 @@ final readonly class User
         public string $roleCode,
         public string $roleName,
         public array $permissions,
-        public bool $mustChangePassword = false
+        public bool $mustChangePassword = false,
+        public int $sessionVersion = 1
     ) {
     }
 

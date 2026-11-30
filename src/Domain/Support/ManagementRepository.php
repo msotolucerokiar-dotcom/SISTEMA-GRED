@@ -32,4 +32,13 @@ interface ManagementRepository
     /** @return list<array<string,mixed>> */
     public function listAvailableForSelfAssign(int $limit = 30): array;
     public function selfAssign(string $code, int $technicianId): bool;
+    public function transferRequest(string $code, int $toTechnicianId, int $actorId, string $reason, string $taskPolicy): string;
+    /** @return list<array{id:int,name:string,is_active:bool}> */
+    public function allAreas(): array;
+    public function createArea(string $name): bool;
+    public function setAreaActive(int $id, bool $active): bool;
+    /** @return list<array{id:int,name:string,is_active:bool}> */
+    public function allCategories(): array;
+    public function createCategory(string $name): bool;
+    public function setCategoryActive(int $id, bool $active): bool;
 }

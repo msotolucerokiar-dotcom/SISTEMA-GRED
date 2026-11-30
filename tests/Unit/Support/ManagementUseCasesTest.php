@@ -105,4 +105,16 @@ final class FakeManagementRepository implements ManagementRepository
     public function classifyType(string $code, string $type, int $actorId): bool { $this->classified = [$code, $type, $actorId]; return true; }
     public function assign(string $code, int $technicianId, int $actorId, string $reason = ''): bool { $this->assigned = [$code, $technicianId, $actorId]; return true; }
     public function manage(string $code, int $actorId, ?string $type, ?int $categoryId, ?int $priorityId, ?int $technicianId, string $reason = ''): bool { return true; }
+    public function recordSupportNote(string $code, int $actorId, string $note, ?string $supportMode = null): bool { return true; }
+    public function resumeWaitingAsManager(string $code, int $actorId, string $note): bool { return true; }
+    public function setAvailability(int $userId, bool $available, ?string $note = null): bool { return true; }
+    public function listAvailableForSelfAssign(int $limit = 30): array { return []; }
+    public function selfAssign(string $code, int $technicianId): bool { return true; }
+    public function transferRequest(string $code, int $toTechnicianId, int $actorId, string $reason, string $taskPolicy): string { return 'transferred'; }
+    public function allAreas(): array { return []; }
+    public function createArea(string $name): bool { return true; }
+    public function setAreaActive(int $id, bool $active): bool { return true; }
+    public function allCategories(): array { return []; }
+    public function createCategory(string $name): bool { return true; }
+    public function setCategoryActive(int $id, bool $active): bool { return true; }
 }
