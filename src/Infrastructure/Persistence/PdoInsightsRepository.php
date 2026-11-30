@@ -9,7 +9,8 @@ use PDO;
 
 final class PdoInsightsRepository implements InsightsRepository
 {
-    private const LIST_COLUMNS = 'r.public_code, r.title, r.description, r.created_at, r.updated_at, s.name AS status_name, s.code AS status_code,
+    private const LIST_COLUMNS = 'r.public_code, r.title, r.description, r.created_at, r.updated_at, r.request_type, r.origin_channel,
+        r.category_id, r.priority_id, ra.technician_id, s.name AS status_name, s.code AS status_code,
         a.name AS area_name, u.full_name AS requester_name, c.name AS category_name,
         p.name AS priority_name, tech.full_name AS technician_name';
 
@@ -68,8 +69,8 @@ final class PdoInsightsRepository implements InsightsRepository
             'title_desc' => 'r.title DESC',
             'area_asc' => 'a.name ASC',
             'area_desc' => 'a.name DESC',
-            'priority_asc' => 'p.sort_order ASC NULLS LAST',
-            'priority_desc' => 'p.sort_order DESC NULLS LAST',
+            'priority_asc' => 'p.sort_order ASC NULLS LAST, r.created_at ASC',
+            'priority_desc' => 'p.sort_order DESC NULLS LAST, r.created_at ASC',
             'technician_asc' => 'tech.full_name ASC NULLS LAST',
             'technician_desc' => 'tech.full_name DESC NULLS LAST',
             'status_asc' => 's.name ASC',
@@ -98,9 +99,9 @@ final class PdoInsightsRepository implements InsightsRepository
 
     public function attentionNeeded(int $limit): array
     {
-        $query = $this->pdo->prepare('SELECT ' . self::LIST_COLUMNS . ', r.category_id, r.priority_id, ra.technician_id' . self::JOINS .
-            ' WHERE s.is_terminal = FALSE AND (ra.request_id IS NULL OR r.category_id IS NULL OR r.priority_id IS NULL)
-              ORDER BY r.created_at ASC, r.id ASC LIMIT :limit');
+        $query = $this->pdo->prepare('SELECT ' . self::LIST_COLUMNS . self::JOINS .
+            ' WHERE s.is_terminal = FALSE AND (ra.request_id IS NULL OR r.request_type IS NULL OR r.category_id IS NULL OR r.priority_id IS NULL)
+              ORDER BY p.sort_order DESC NULLS LAST, r.created_at ASC, r.id ASC LIMIT :limit');
         $query->bindValue('limit', $limit, PDO::PARAM_INT);
         $query->execute();
         return $query->fetchAll();
@@ -276,15 +277,16 @@ final class PdoInsightsRepository implements InsightsRepository
             $params['requester_search'] = $params['search'];
             $params['area_search'] = $params['search'];
         }
-        foreach (['status' => 'r.status_id', 'area' => 'r.area_id', 'category' => 'r.category_id', 'priority' => 'r.priority_id', 'technician' => 'ra.technician_id'] as $key => $column) {
-            if ($filters[$key] !== null) { $clauses[] = $column . ' = :' . $key; $params[$key] = $filters[$key]; }
+        foreach (['status' => 'r.status_id', 'area' => 'r.area_id', 'category' => 'r.category_id', 'priority' => 'r.priority_id', 'technician' => 'ra.technician_id', 'type' => 'r.request_type', 'channel' => 'r.origin_channel'] as $key => $column) {
+            if (($filters[$key] ?? null) !== null) { $clauses[] = $column . ' = :' . $key; $params[$key] = $filters[$key]; }
         }
         if (($filters['assignment'] ?? null) === 'unassigned') { $clauses[] = 'ra.request_id IS NULL'; }
         if (($filters['assignment'] ?? null) === 'assigned') { $clauses[] = 'ra.request_id IS NOT NULL'; }
-        if (($filters['attention'] ?? null) === 'needed') { $clauses[] = 's.is_terminal = FALSE AND (ra.request_id IS NULL OR r.category_id IS NULL OR r.priority_id IS NULL)'; }
+        if (($filters['attention'] ?? null) === 'needed') { $clauses[] = 's.is_terminal = FALSE AND (ra.request_id IS NULL OR r.request_type IS NULL OR r.category_id IS NULL OR r.priority_id IS NULL)'; }
         if (($filters['validation'] ?? null) === 'pending') { $clauses[] = "EXISTS (SELECT 1 FROM request_tasks validation_task WHERE validation_task.request_id = r.id AND validation_task.state = 'submitted')"; }
         if (($filters['alert'] ?? null) === 'missing_priority') { $clauses[] = 'r.priority_id IS NULL AND s.is_terminal = FALSE'; }
         if (($filters['alert'] ?? null) === 'missing_category') { $clauses[] = 'r.category_id IS NULL AND s.is_terminal = FALSE'; }
+        if (($filters['alert'] ?? null) === 'missing_type') { $clauses[] = 'r.request_type IS NULL AND s.is_terminal = FALSE'; }
         if (($filters['alert'] ?? null) === 'stale') { $clauses[] = "ra.request_id IS NOT NULL AND s.is_terminal = FALSE AND GREATEST(r.updated_at, ra.assigned_at, COALESCE((SELECT MAX(h.created_at) FROM request_history h WHERE h.request_id = r.id), r.created_at)) < NOW() - INTERVAL '48 hours'"; }
         if (($filters['open'] ?? false) === true) { $clauses[] = 's.is_terminal = FALSE'; }
         if ($filters['from'] !== null) { $clauses[] = "r.created_at >= (CAST(:from_date AS DATE) AT TIME ZONE 'America/Lima')"; $params['from_date'] = $filters['from']; }

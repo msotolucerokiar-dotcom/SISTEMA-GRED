@@ -40,15 +40,21 @@ final class PdoManagementRepository implements ManagementRepository
     public function find(string $code): ?array
     {
         $query = $this->pdo->prepare(
-            'SELECT r.public_code, r.title, r.description, r.created_at, r.category_id, r.priority_id, r.request_type,
+            'SELECT r.public_code, r.title, r.description, r.created_at, r.updated_at, r.category_id, r.priority_id, r.request_type,
+                    r.origin_channel, r.asset_code, r.service_mode, r.effective_at, r.registered_by,
+                    reg.full_name AS registered_by_name,
                     s.name AS status_name, s.code AS status_code, a.name AS area_name, u.full_name AS requester_name,
                     u.email AS requester_email, c.name AS category_name, p.name AS priority_name,
-                    tech.id AS technician_id, tech.full_name AS technician_name
+                    tech.id AS technician_id, tech.full_name AS technician_name,
+                    sol.solution, sol.created_at AS solved_at
              FROM requests r JOIN statuses s ON s.id = r.status_id JOIN areas a ON a.id = r.area_id
-             JOIN users u ON u.id = r.requester_id LEFT JOIN categories c ON c.id = r.category_id
+             JOIN users u ON u.id = r.requester_id
+             LEFT JOIN users reg ON reg.id = r.registered_by
+             LEFT JOIN categories c ON c.id = r.category_id
              LEFT JOIN priorities p ON p.id = r.priority_id
              LEFT JOIN request_assignments ra ON ra.request_id = r.id AND ra.ended_at IS NULL
              LEFT JOIN users tech ON tech.id = ra.technician_id
+             LEFT JOIN LATERAL (SELECT solution, created_at FROM request_solutions WHERE request_id = r.id ORDER BY id DESC LIMIT 1) sol ON TRUE
              WHERE r.public_code = :code'
         );
         $query->execute(['code' => $code]);
@@ -147,7 +153,7 @@ final class PdoManagementRepository implements ManagementRepository
         }
     }
 
-    public function assign(string $code, int $technicianId, int $actorId): bool
+    public function assign(string $code, int $technicianId, int $actorId, string $reason = ''): bool
     {
         $this->pdo->beginTransaction();
         try {
@@ -181,9 +187,73 @@ final class PdoManagementRepository implements ManagementRepository
             }
             $insert = $this->pdo->prepare('INSERT INTO request_assignments (request_id, technician_id, assigned_by) VALUES (:request, :technician, :actor)');
             $insert->execute(['request' => $requestId, 'technician' => $technicianId, 'actor' => $actorId]);
-            $this->history($requestId, $actorId, $previousId === false ? 'assigned' : 'reassigned', [
-                'technician_id' => $technicianId, 'previous_technician_id' => $previousId === false ? null : (int) $previousId,
-            ]);
+            $details = [
+                'technician_id' => $technicianId,
+                'previous_technician_id' => $previousId === false ? null : (int) $previousId,
+            ];
+            if (trim($reason) !== '') {
+                $details['reason'] = trim($reason);
+            }
+            $this->history($requestId, $actorId, $previousId === false ? 'assigned' : 'reassigned', $details);
+            $this->pdo->commit();
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->pdo->inTransaction()) { $this->pdo->rollBack(); }
+            throw $exception;
+        }
+    }
+
+    public function manage(string $code, int $actorId, ?string $type, ?int $categoryId, ?int $priorityId, ?int $technicianId, string $reason = ''): bool
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $requestId = $this->lockRequest($code);
+            if ($requestId === null) {
+                $this->pdo->rollBack();
+                return false;
+            }
+            if ($type !== null || $categoryId !== null || $priorityId !== null) {
+                $update = $this->pdo->prepare('UPDATE requests SET request_type = COALESCE(:type, request_type), category_id = COALESCE(:category, category_id), priority_id = COALESCE(:priority, priority_id), updated_at = NOW() WHERE id = :id');
+                $update->execute(['type' => $type, 'category' => $categoryId, 'priority' => $priorityId, 'id' => $requestId]);
+                $this->history($requestId, $actorId, 'classified', array_filter([
+                    'request_type' => $type,
+                    'category_id' => $categoryId,
+                    'priority_id' => $priorityId,
+                ], static fn (mixed $v): bool => $v !== null));
+            }
+            if ($technicianId !== null) {
+                $technician = $this->pdo->prepare(
+                    "SELECT u.id FROM users u JOIN roles r ON r.id = u.role_id
+                     WHERE u.id = :id AND u.is_active = TRUE AND r.code IN ('technician', 'csi_manager') FOR SHARE OF u"
+                );
+                $technician->execute(['id' => $technicianId]);
+                if ($technician->fetchColumn() === false) {
+                    $this->pdo->rollBack();
+                    return false;
+                }
+                $previous = $this->pdo->prepare('SELECT technician_id FROM request_assignments WHERE request_id = :id AND ended_at IS NULL');
+                $previous->execute(['id' => $requestId]);
+                $previousId = $previous->fetchColumn();
+                if ($previousId === false || (int) $previousId !== $technicianId) {
+                    $this->pdo->prepare('UPDATE request_assignments SET ended_at = NOW() WHERE request_id = :id AND ended_at IS NULL')
+                        ->execute(['id' => $requestId]);
+                    $cancelTasks = $this->pdo->prepare("UPDATE request_tasks SET state = 'cancelled', cancelled_at = NOW() WHERE request_id = :id AND state IN ('assigned', 'submitted', 'returned')");
+                    $cancelTasks->execute(['id' => $requestId]);
+                    if ($cancelTasks->rowCount() > 0) {
+                        $this->history($requestId, $actorId, 'tasks_cancelled', ['count' => $cancelTasks->rowCount()]);
+                    }
+                    $this->pdo->prepare('INSERT INTO request_assignments (request_id, technician_id, assigned_by) VALUES (:request, :technician, :actor)')
+                        ->execute(['request' => $requestId, 'technician' => $technicianId, 'actor' => $actorId]);
+                    $details = [
+                        'technician_id' => $technicianId,
+                        'previous_technician_id' => $previousId === false ? null : (int) $previousId,
+                    ];
+                    if (trim($reason) !== '') {
+                        $details['reason'] = trim($reason);
+                    }
+                    $this->history($requestId, $actorId, $previousId === false ? 'assigned' : 'reassigned', $details);
+                }
+            }
             $this->pdo->commit();
             return true;
         } catch (Throwable $exception) {

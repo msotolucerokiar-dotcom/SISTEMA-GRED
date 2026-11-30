@@ -40,6 +40,25 @@ final class Session
         return is_string($token) && isset($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $token);
     }
 
+    public function issueSubmissionToken(string $scope): string
+    {
+        $token = bin2hex(random_bytes(16));
+        $_SESSION['submission_tokens'][$scope] = $token;
+        return $token;
+    }
+
+    public function consumeSubmissionToken(string $scope, ?string $token): bool
+    {
+        if (!is_string($token) || $token === '' || !isset($_SESSION['submission_tokens'][$scope])) {
+            return false;
+        }
+        $valid = hash_equals((string) $_SESSION['submission_tokens'][$scope], $token);
+        if ($valid) {
+            unset($_SESSION['submission_tokens'][$scope]);
+        }
+        return $valid;
+    }
+
     public function authenticate(User $user): void
     {
         session_regenerate_id(true);

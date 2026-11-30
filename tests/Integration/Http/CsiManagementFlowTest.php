@@ -173,6 +173,8 @@ final class CsiManagementFlowTest extends TestCase
             self::assertStringContainsString('value="' . $priority . '" selected', $urgentList);
             [$status] = $this->request('POST', '/csi/requests/' . $code . '/classify', http_build_query(['_csrf' => $csrf, 'category' => $category, 'priority' => $priority]), $managerCookie);
             self::assertSame(303, $status);
+            [$status] = $this->request('POST', '/csi/requests/' . $code . '/classify-type', http_build_query(['_csrf' => $csrf, 'type' => 'incident']), $managerCookie);
+            self::assertSame(303, $status);
             [$status, , $actionHeaders] = $this->request('POST', '/csi/requests/' . $code . '/assign', http_build_query(['_csrf' => $csrf, 'technician' => $users[2], 'return_to' => 'dashboard']), $managerCookie);
             self::assertSame(303, $status);
             self::assertStringContainsString('/dashboard?saved=assign', implode(' ', $actionHeaders));

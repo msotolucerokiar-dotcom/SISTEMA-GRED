@@ -764,7 +764,79 @@ if ($path === '/csi/activity') {
     exit;
 }
 
-if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{4}-[0-9]+)(?:/(classify|classify-category|classify-priority|classify-type|assign|delegate))?$~D', $path, $managerMatch)) {
+if ($path === '/csi/requests/new') {
+    if ($user === null) {
+        header('Location: /#acceso', true, 303);
+        exit;
+    }
+    if (!$canAccess->execute($user, 'request.register_for_other')) {
+        http_response_code(403);
+        $error = 'Tu cuenta no tiene permiso para registrar solicitudes por terceros.';
+        require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php';
+        exit;
+    }
+    if (!in_array($method, ['GET', 'POST'], true)) {
+        http_response_code(405);
+        header('Allow: GET, POST');
+        require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php';
+        exit;
+    }
+    $requestRepo = $container->get(RequestRepository::class);
+    $managementRepo = $container->get(ManagementRepository::class);
+    $workers = $requestRepo->activeWorkers();
+    $areas = $requestRepo->activeAreas();
+    $categories = $managementRepo->categories();
+    $priorities = $managementRepo->priorities();
+    $technicians = $managementRepo->technicians();
+    $form = ['requester' => '', 'area' => '', 'channel' => '', 'asset' => '', 'title' => '', 'description' => '', 'type' => '', 'category' => '', 'priority' => '', 'technician' => '', 'initial_note' => ''];
+    $formErrors = [];
+    if ($method === 'POST') {
+        foreach ($form as $field => $_) {
+            $form[$field] = is_string($_POST[$field] ?? null) ? $_POST[$field] : '';
+        }
+        $subToken = is_string($_POST['_submission_token'] ?? null) ? $_POST['_submission_token'] : null;
+        if (!$session->verifyCsrf($_POST['_csrf'] ?? null)) {
+            http_response_code(419);
+            $formErrors['form'] = 'El formulario venció. Recarga la página e inténtalo de nuevo.';
+        } elseif ($subToken !== null && !$session->consumeSubmissionToken('csi_request_new', $subToken)) {
+            http_response_code(409);
+            $formErrors['form'] = 'Esta solicitud ya fue enviada. Verifica la bandeja antes de registrar nuevamente.';
+        } else {
+            try {
+                $code = $container->get(\App\Application\Support\CreateRequestForOther::class)->execute(
+                    $user->id,
+                    (int) $form['requester'],
+                    (int) $form['area'],
+                    $form['title'],
+                    $form['description'],
+                    $form['channel'],
+                    $form['asset'],
+                    [
+                        'type' => $form['type'],
+                        'category_id' => $form['category'],
+                        'priority_id' => $form['priority'],
+                        'technician_id' => $form['technician'],
+                        'initial_note' => $form['initial_note'],
+                        'can_classify' => $canAccess->execute($user, 'request.classify'),
+                        'can_assign' => $canAccess->execute($user, 'request.assign'),
+                        'valid_categories' => array_column($categories, 'id'),
+                        'valid_priorities' => array_column($priorities, 'id'),
+                        'valid_technicians' => array_column($technicians, 'id'),
+                    ]
+                );
+                header('Location: /csi/requests/' . rawurlencode($code) . '?saved=created', true, 303);
+                exit;
+            } catch (InvalidRequest $exception) {
+                http_response_code(422);
+                $formErrors = $exception->errors;
+            }
+        }
+    }
+    require dirname(__DIR__) . '/src/Presentation/Views/csi-request-new.php';
+    exit;
+}
+
+if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{4}-[0-9]+)(?:/(classify|classify-category|classify-priority|classify-type|assign|manage|delegate))?$~D', $path, $managerMatch)) {
     if ($user === null) {
         header('Location: /#acceso', true, 303);
         exit;
@@ -779,7 +851,12 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
         exit;
     }
     $action = $managerMatch[2] ?? null;
-    $actionPermission = match ($action) { 'classify', 'classify-category', 'classify-priority', 'classify-type' => 'request.classify', 'delegate' => 'request.delegate', default => 'request.assign' };
+    $actionPermission = match ($action) {
+        'classify', 'classify-category', 'classify-priority', 'classify-type' => 'request.classify',
+        'delegate' => 'request.delegate',
+        'manage' => ($canClassify ? 'request.classify' : 'request.assign'),
+        default => 'request.assign',
+    };
     if ($action !== null && (!$canAccess->execute($user, $actionPermission) || $method !== 'POST')) {
         http_response_code($method === 'POST' ? 403 : 405);
         if ($method !== 'POST') { header('Allow: POST'); }
@@ -888,15 +965,50 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
                         (int) (filter_var($_POST['intern'] ?? null, FILTER_VALIDATE_INT) ?: 0),
                         is_string($_POST['instructions'] ?? null) ? $_POST['instructions'] : '', $user->roleCode === 'csi_manager'
                     ),
+                    'manage' => (function () use ($container, $code, $user, $canClassify, $canAssign): bool {
+                        $type = is_string($_POST['type'] ?? null) ? trim($_POST['type']) : '';
+                        $categoryId = filter_var($_POST['category'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
+                        $priorityId = filter_var($_POST['priority'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
+                        $technicianId = filter_var($_POST['technician'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
+                        $reason = is_string($_POST['reason'] ?? null) ? trim($_POST['reason']) : '';
+                        $managementRepo = $container->get(ManagementRepository::class);
+                        if (($type !== '' || $categoryId !== null || $priorityId !== null) && !$canClassify) {
+                            throw new InvalidRequest(['classification' => 'No tienes permiso para clasificar solicitudes.']);
+                        }
+                        if ($type !== '' && !in_array($type, ['incident', 'service', 'consultation'], true)) {
+                            throw new InvalidRequest(['classification' => 'Selecciona un tipo de solicitud válido.']);
+                        }
+                        if ($categoryId !== null && !in_array($categoryId, array_column($managementRepo->categories(), 'id'), true)) {
+                            throw new InvalidRequest(['classification' => 'Selecciona una categoría válida.']);
+                        }
+                        if ($priorityId !== null && !in_array($priorityId, array_column($managementRepo->priorities(), 'id'), true)) {
+                            throw new InvalidRequest(['classification' => 'Selecciona una prioridad válida.']);
+                        }
+                        if ($technicianId !== null) {
+                            if (!$canAssign) {
+                                throw new InvalidRequest(['assignment' => 'No tienes permiso para asignar solicitudes.']);
+                            }
+                            if (!in_array($technicianId, array_column($managementRepo->technicians(), 'id'), true)) {
+                                throw new InvalidRequest(['assignment' => 'Selecciona un responsable activo válido.']);
+                            }
+                        }
+                        if ($type === '' && $categoryId === null && $priorityId === null && $technicianId === null) {
+                            throw new InvalidRequest(['form' => 'Selecciona al menos un dato para actualizar.']);
+                        }
+                        return $managementRepo->manage($code, $user->id, $type === '' ? null : $type, $categoryId, $priorityId, $technicianId, $reason);
+                    })(),
                     default => $container->get(AssignRequest::class)->execute(
                         $code,
                         (int) (filter_var($_POST['technician'] ?? null, FILTER_VALIDATE_INT) ?: 0),
-                        $user->id
+                        $user->id,
+                        is_string($_POST['reason'] ?? null) ? $_POST['reason'] : ''
                     ),
                 };
                 if ($updated) {
-                    $returnToDashboard = $user->roleCode === 'csi_manager' && in_array($action, ['assign', 'classify', 'classify-category', 'classify-priority', 'classify-type'], true) && ($_POST['return_to'] ?? null) === 'dashboard';
-                    header('Location: ' . ($returnToDashboard ? '/dashboard?saved=' . $action : '/csi/requests/' . $code . '?saved=' . $action), true, 303);
+                    $returnToDashboard = $user->roleCode === 'csi_manager' && in_array($action, ['assign', 'classify', 'classify-category', 'classify-priority', 'classify-type', 'manage'], true) && ($_POST['return_to'] ?? null) === 'dashboard';
+                    $returnQuery = is_string($_POST['return_query'] ?? null) ? trim($_POST['return_query']) : '';
+                    $suffix = $returnQuery !== '' ? '&return=' . rawurlencode($returnQuery) : '';
+                    header('Location: ' . ($returnToDashboard ? '/dashboard?saved=' . $action : '/csi/requests/' . $code . '?saved=' . $action . $suffix), true, 303);
                     exit;
                 }
                 if ($action === 'delegate') { http_response_code(409); $formErrors['delegate'] = 'No se pudo delegar: verifica la asignación, el estado y las tareas pendientes.'; }
