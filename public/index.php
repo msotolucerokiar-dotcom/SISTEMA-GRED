@@ -276,6 +276,7 @@ if ($path === '/dashboard') {
             ...$managerFilters, 'priority' => (int) $urgentPriorityId, 'assignment' => 'unassigned', 'open' => true,
         ]);
         $managerAttention = $insights->attentionNeeded(5);
+        $managerImpediments = $insights->waitingImpediments(5);
         $managerWorkload = $insights->technicianWorkload();
         if (($_GET['section'] ?? null) === 'team') {
             $teamTab = in_array($_GET['tab'] ?? null, ['workload', 'tasks', 'validation'], true) ? $_GET['tab'] : 'workload';

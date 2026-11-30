@@ -89,6 +89,8 @@ final class FakeRequestRepository implements RequestRepository
     public bool $fail = false;
     public function activeWorkers(): array { return []; }
     public function createForOther(int $requesterId, int $actorId, int $areaId, string $title, string $description, string $channel, ?string $assetCode, array $options = []): string { return 'CSI-2026-000001'; }
+    public function createRetrospective(int $requesterId, int $actorId, int $areaId, string $title, string $description, string $channel, ?string $assetCode, string $solution, string $mode, ?string $effectiveAt, array $options = []): string { return 'CSI-2026-000002'; }
+    public function hasPotentialDuplicate(int $requesterId, string $title): bool { return false; }
     public function activeAreas(): array { return [['id' => 1, 'name' => 'Sede central']]; }
     public function create(int $requesterId, int $areaId, string $title, string $description, array $attachments): string
     {

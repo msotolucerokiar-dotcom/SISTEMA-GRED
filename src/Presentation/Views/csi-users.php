@@ -13,7 +13,7 @@ $pageUrl = static fn (int $number): string => '/csi/users?' . http_build_query([
 ?>
 <!doctype html>
 <html lang="es-PE">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administraci&oacute;n | Soporte CSI</title><link rel="stylesheet" href="/assets/app.css?v=<?= (int) filemtime(dirname(__DIR__, 3) . '/public/assets/app.css') ?>"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administraci&oacute;n | Soporte CSI</title><link rel="stylesheet" href="/assets/app.css?v=<?= (int) filemtime(dirname(__DIR__, 3) . '/public/assets/app.css') ?>"><link rel="stylesheet" href="/assets/manager-v1.css?v=<?= (int) filemtime(dirname(__DIR__, 3) . '/public/assets/manager-v1.css') ?>"></head>
 <body class="manager-panel csi-list-page admin-users-page min-h-screen bg-paper text-ink">
 <a href="#contenido" class="sr-only focus:not-sr-only">Saltar al contenido</a>
 <header class="manager-topbar"><div class="manager-topbar__inner">
