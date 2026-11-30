@@ -2,7 +2,7 @@
 
 **Rama:** `revision/responsable-csi-v1` (base `main` `c6e4301445fd02757d192486df6bc89270b7cb4e`)  
 **Estado:** Implementación funcional, de seguridad e integración completada para revisión técnica. **No equivale a aprobación institucional**; las decisiones provisionales (`P`, `D`) conservan control por permisos explícitos y reglas conservadoras hasta confirmación de la GRED Lambayeque.  
-**Resultado PHPUnit final:** `OK (60 tests, 947 assertions)` (PHP 8.3.36, PHPUnit 11.5.57). Salida auténtica en [phpunit-final-2026-11-30.txt](evidencias-responsable-v1/phpunit-final-2026-11-30.txt).  
+**Resultado PHPUnit final (post-auditoría correctiva):** `OK (61 tests, 985 assertions)` (PHP 8.3.36, PHPUnit 11.5.57). Salida auténtica en [phpunit-auditoria-2026-11-30.txt](evidencias-responsable-v1/phpunit-auditoria-2026-11-30.txt). Informe de auditoría correctiva en [responsable-csi-v1-auditoria-correctiva.md](responsable-csi-v1-auditoria-correctiva.md).  
 **Compilación frontend:** `npm.cmd run build:assets` correcto (`app.css` + GSAP).
 
 ---
@@ -66,6 +66,7 @@
 - [015_responsable_csi_foundations.sql](../database/migrations/015_responsable_csi_foundations.sql): `requests.effective_at`, `users.is_available`, `users.availability_note`, permisos `request.self_assign`, `request.retrospective`, `user.create_worker`, `catalog.manage`.
 - [016_responsable_notifications.sql](../database/migrations/016_responsable_notifications.sql): trigger `notify_responsable_action()` para `support_note`, `retrospective_resolved` y `self_assigned`.
 - [017_responsable_csi_continuity_and_catalogs.sql](../database/migrations/017_responsable_csi_continuity_and_catalogs.sql): `users.session_version` para revocación inmediata de sesiones tras restablecimiento de contraseña.
+- [018_responsable_csi_audit_and_continuity.sql](../database/migrations/018_responsable_csi_audit_and_continuity.sql): `users.created_by` y tabla `user_admin_audit` para trazabilidad administrativa sin almacenar contraseñas.
 
 ---
 

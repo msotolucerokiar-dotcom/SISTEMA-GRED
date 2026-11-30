@@ -433,6 +433,114 @@ final class ResponsableCsiFlowTest extends TestCase
         }
     }
 
+    public function testFinalAuditCorrectionsSafeReassignmentWorkloadAndUiWiring(): void
+    {
+        $container = ContainerFactory::build();
+        $pdo = $container->get(PDO::class);
+        $area = (int) $pdo->query('SELECT id FROM areas ORDER BY id LIMIT 1')->fetchColumn();
+        $password = 'ResponsableCsiV1#2026';
+        $ids = [];
+        $emails = [];
+        $codes = [];
+        try {
+            foreach (['worker', 'csi_manager', 'technician', 'technician', 'intern'] as $idx => $role) {
+                $email = 'audit-e-' . $idx . '-' . bin2hex(random_bytes(6)) . '@example.test';
+                $insert = $pdo->prepare('INSERT INTO users (role_id, area_id, email, full_name, password_hash) VALUES ((SELECT id FROM roles WHERE code = :role), :area, :email, :name, :hash) RETURNING id');
+                $insert->execute(['role' => $role, 'area' => $area, 'email' => $email, 'name' => 'Audit E ' . $role . ' ' . $idx, 'hash' => password_hash($password, PASSWORD_ARGON2ID)]);
+                $ids[] = (int) $insert->fetchColumn();
+                $emails[] = $email;
+            }
+            [$manager, $managerCsrf] = $this->login($emails[1], $password);
+            [$tech1, $tech1Csrf] = $this->login($emails[2], $password);
+            [$intern, $internCsrf] = $this->login($emails[4], $password);
+
+            // Grant supervision and delegation to tech1
+            self::assertSame(303, $this->request('POST', '/csi/intern-supervision', http_build_query([
+                '_csrf' => $managerCsrf, 'technician' => $ids[2], 'intern' => $ids[4], 'operation' => 'grant',
+            ]), $manager)[0]);
+            self::assertSame(303, $this->request('POST', '/csi/users/' . $ids[2] . '/permissions', http_build_query([
+                '_csrf' => $managerCsrf, 'permission' => 'request.delegate', 'enabled' => '1',
+            ]), $manager)[0]);
+
+            [$p1, , $h1] = $this->request('POST', '/csi/requests/new', http_build_query([
+                '_csrf' => $managerCsrf, 'requester' => $ids[0], 'area' => $area, 'channel' => 'web',
+                'title' => 'Caso reasignación segura con tarea', 'description' => 'Prueba de política explícita de transferencia.',
+                'technician' => $ids[2],
+            ]), $manager);
+            self::assertSame(303, $p1);
+            preg_match('~Location: /csi/requests/(CSI-[0-9]{4}-[0-9]+)~i', implode("\n", $h1), $m1);
+            $code = $m1[1] ?? '';
+            self::assertNotSame('', $code);
+            $codes[] = $code;
+
+            self::assertSame(303, $this->request('POST', '/technician/requests/' . $code . '/delegate', http_build_query([
+                '_csrf' => $tech1Csrf, 'intern' => $ids[4], 'instructions' => 'Revisar equipo antes de transferir.',
+            ]), $tech1)[0]);
+
+            // 1. Ordinary reassign without task_policy must return 409 and NOT cancel task
+            self::assertSame(409, $this->request('POST', '/csi/requests/' . $code . '/assign', http_build_query([
+                '_csrf' => $managerCsrf, 'technician' => $ids[3],
+            ]), $manager)[0]);
+            self::assertSame(409, $this->request('POST', '/csi/requests/' . $code . '/manage', http_build_query([
+                '_csrf' => $managerCsrf, 'technician' => $ids[3],
+            ]), $manager)[0]);
+            $taskRow = $pdo->query("SELECT state, responsible_id FROM request_tasks WHERE intern_id = " . $ids[4] . " ORDER BY id DESC LIMIT 1")->fetch();
+            self::assertSame('assigned', $taskRow['state']);
+            self::assertSame($ids[2], (int) $taskRow['responsible_id']);
+
+            // 2. Reassign with keep_if_valid keeps supervisor tech1 and succeeds (303)
+            self::assertSame(303, $this->request('POST', '/csi/requests/' . $code . '/assign', http_build_query([
+                '_csrf' => $managerCsrf, 'technician' => $ids[3], 'task_policy' => 'keep_if_valid', 'reason' => 'Apoyo de otro locador',
+            ]), $manager)[0]);
+            self::assertSame($ids[3], (int) $container->get(PdoManagementRepository::class)->find($code)['technician_id']);
+            $taskAfterKeep = $pdo->query("SELECT state, responsible_id FROM request_tasks WHERE intern_id = " . $ids[4] . " ORDER BY id DESC LIMIT 1")->fetch();
+            self::assertSame('assigned', $taskAfterKeep['state']);
+            self::assertSame($ids[2], (int) $taskAfterKeep['responsible_id']);
+
+            // Reassign back to tech1 so request responsible matches task supervisor before submit/return
+            self::assertSame(303, $this->request('POST', '/csi/requests/' . $code . '/assign', http_build_query([
+                '_csrf' => $managerCsrf, 'technician' => $ids[2], 'task_policy' => 'keep_if_valid', 'reason' => 'Retorno al supervisor original',
+            ]), $manager)[0]);
+
+            // 3. Submit & return task so state = returned, then verify team view shows 'Devuelta para corrección' & neutral 48h label
+            $taskId = (int) $pdo->query("SELECT id FROM request_tasks WHERE intern_id = " . $ids[4] . " ORDER BY id DESC LIMIT 1")->fetchColumn();
+            self::assertSame(303, $this->request('POST', '/intern/tasks/' . $taskId . '/submit', http_build_query([
+                '_csrf' => $internCsrf, 'work_note' => 'Avance inicial de prueba.',
+            ]), $intern)[0]);
+            self::assertSame(303, $this->request('POST', '/technician/tasks/' . $taskId . '/return', http_build_query([
+                '_csrf' => $tech1Csrf, 'reason' => 'Completar detalles de verificación.',
+            ]), $tech1)[0]);
+
+            [$teamStatus, $teamHtml] = $this->request('GET', '/dashboard?section=team&tab=tasks', '', $manager);
+            self::assertSame(200, $teamStatus);
+            self::assertStringContainsString('Devuelta para corrección', $teamHtml);
+            self::assertStringContainsString('Sin actualización (48 h)', $teamHtml);
+            self::assertStringNotContainsString('Solicitudes con demora', $teamHtml);
+
+            // 4. Cancel tasks policy without reason -> 409; with reason -> 303
+            self::assertSame(409, $this->request('POST', '/csi/requests/' . $code . '/assign', http_build_query([
+                '_csrf' => $managerCsrf, 'technician' => $ids[3], 'task_policy' => 'cancel_with_reason', 'reason' => '',
+            ]), $manager)[0]);
+            self::assertSame(303, $this->request('POST', '/csi/requests/' . $code . '/assign', http_build_query([
+                '_csrf' => $managerCsrf, 'technician' => $ids[3], 'task_policy' => 'cancel_with_reason', 'reason' => 'Tarea reemplazada por atención directa.',
+            ]), $manager)[0]);
+
+            // 5. Admin tabs (catalog & audit) real & non-disabled, audit shows actor & never password
+            [$catTabStatus, $catTabHtml] = $this->request('GET', '/csi/users?tab=catalog', '', $manager);
+            self::assertSame(200, $catTabStatus);
+            self::assertStringContainsString('/csi/catalog/areas', $catTabHtml);
+            [$auditStatus, $auditHtml] = $this->request('GET', '/csi/users?tab=audit', '', $manager);
+            self::assertSame(200, $auditStatus);
+            self::assertStringContainsString('supervision_granted', $auditHtml);
+            self::assertStringNotContainsString($password, $auditHtml);
+        } finally {
+            foreach ($codes as $c) { $pdo->prepare('DELETE FROM requests WHERE public_code = :code')->execute(['code' => $c]); }
+            if (isset($ids[2])) { $pdo->prepare('DELETE FROM intern_supervision WHERE technician_id IN (:a, :b)')->execute(['a' => $ids[2], 'b' => $ids[3] ?? 0]); }
+            foreach ($ids as $id) { $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $id]); }
+            foreach ($emails as $email) { $pdo->prepare('DELETE FROM login_attempts WHERE email = :email')->execute(['email' => $email]); }
+        }
+    }
+
     /** @return array{string,string} */
     private function login(string $email, string $password): array
     {

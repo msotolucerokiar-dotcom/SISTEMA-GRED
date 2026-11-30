@@ -21,6 +21,16 @@ $csrf = $session->csrfToken();
   <p class="text-xs font-bold uppercase tracking-wider text-institutional-700">CSI / Autoasignación provisional</p>
   <h1 class="mt-2 text-3xl font-extrabold">Solicitudes disponibles sin asignar</h1>
   <p class="mt-2 text-sm text-slate-600">Se muestran únicamente los datos mínimos de solicitudes elegibles. Al tomar un caso pasarás a ser su responsable asignado.</p>
+  <?php if (isset($_GET['saved']) && $_GET['saved'] === 'availability'): ?><p role="status" class="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-900">Disponibilidad operativa actualizada.</p><?php endif; ?>
+  <form method="post" action="/csi/team/availability" class="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
+    <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
+    <input type="hidden" name="user_id" value="<?= (int) $user->id ?>">
+    <input type="hidden" name="return_to" value="available">
+    <span class="text-sm font-semibold">Mi disponibilidad operativa:</span>
+    <select name="available" aria-label="Mi disponibilidad" class="min-h-10 rounded-lg border border-slate-300 px-3 text-sm"><option value="1">Disponible</option><option value="0">No disponible temporal</option></select>
+    <input type="text" name="note" maxlength="160" placeholder="Motivo opcional (ej. Comisión)" class="min-h-10 flex-1 rounded-lg border border-slate-300 px-3 text-sm">
+    <button type="submit" class="min-h-10 rounded-lg border border-institutional-700 px-3 text-sm font-bold text-institutional-700">Actualizar disponibilidad</button>
+  </form>
   <?php if ($availableError !== ''): ?><p role="alert" class="mt-5 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-900"><?= $e($availableError) ?></p><?php endif; ?>
   <?php if ($available === []): ?>
     <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-600">No hay solicitudes abiertas sin asignar en este momento.</section>

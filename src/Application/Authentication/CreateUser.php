@@ -13,7 +13,7 @@ final class CreateUser
 
     public function __construct(private readonly UserAdministrationRepository $users) {}
 
-    public function execute(string $fullName, string $email, string $role, string $active, string $password, string $confirmation, ?int $areaId = null): void
+    public function execute(string $fullName, string $email, string $role, string $active, string $password, string $confirmation, ?int $areaId = null, ?int $createdBy = null): void
     {
         $fullName = trim($fullName);
         $email = mb_strtolower(trim($email));
@@ -26,7 +26,7 @@ final class CreateUser
         if ($password !== $confirmation) { $errors['confirmation'] = 'Las contraseñas no coinciden.'; }
         if ($errors !== []) { throw new InvalidRequest($errors); }
 
-        if (!$this->users->createUser($email, $fullName, password_hash($password, PASSWORD_ARGON2ID), $role, $active === '1', $areaId)) {
+        if (!$this->users->createUser($email, $fullName, password_hash($password, PASSWORD_ARGON2ID), $role, $active === '1', $areaId, $createdBy)) {
             throw new InvalidRequest(['email' => 'Ya existe una cuenta registrada con este correo.']);
         }
     }

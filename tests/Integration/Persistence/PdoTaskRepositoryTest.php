@@ -118,7 +118,9 @@ final class PdoTaskRepositoryTest extends TestCase
             self::assertTrue($assigned->updateProgress($code2, $ids[2], 'in_progress', 'Inicié una revisión previa.', null));
             self::assertTrue($tasks->delegate($code2, $ids[1], $ids[3], 'Medir la conexión de red.', true));
             $cancelledId = (int) $tasks->listForIntern($ids[3])[0]['id'];
-            self::assertTrue($management->assign($code2, $ids[1], $ids[1]));
+            self::assertFalse($management->assign($code2, $ids[1], $ids[1]));
+            self::assertSame('assigned', $tasks->findForIntern($cancelledId, $ids[3])['state']);
+            self::assertSame('transferred', $management->transferRequest($code2, $ids[1], $ids[1], 'Asumido por el ingeniero con cancelación explícita.', 'cancel_with_reason'));
             self::assertSame('cancelled', $tasks->findForIntern($cancelledId, $ids[3])['state']);
             $personal = array_values(array_filter($assigned->personalActivity($ids[2], 50), static fn (array $event): bool => $event['public_code'] === $code2));
             self::assertNotEmpty($personal);

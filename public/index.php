@@ -281,7 +281,17 @@ if ($path === '/dashboard') {
         if (($_GET['section'] ?? null) === 'team') {
             $teamTab = in_array($_GET['tab'] ?? null, ['workload', 'tasks', 'validation'], true) ? $_GET['tab'] : 'workload';
             $teamFollowUp = $insights->managerFollowUp(20);
-            $teamTasks = $insights->activeDelegatedTasks(50);
+            $teamTaskRepo = $container->get(TaskRepository::class);
+            $teamTaskFilters = [
+                'state' => is_string($_GET['task_state'] ?? null) ? trim($_GET['task_state']) : '',
+                'intern' => filter_var($_GET['task_intern'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0,
+                'supervisor' => filter_var($_GET['task_supervisor'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0,
+            ];
+            $teamTasks = $teamTaskRepo->allTasksForManager($teamTaskFilters, 50, 0);
+            $teamValidationsOwn = $teamTaskRepo->pendingValidationFor($user->id);
+            $teamValidationsGlobal = $teamTaskRepo->pendingValidationGlobal();
+            $teamInterns = $teamTaskRepo->interns();
+            $teamSupervisions = $teamTaskRepo->supervision();
             $teamStaleCount = $insights->countFiltered([...$managerFilters, 'alert' => 'stale']);
             $teamStaleExample = $teamStaleCount > 0 ? ($insights->listFiltered([...$managerFilters, 'alert' => 'stale'], 1, 0)[0] ?? null) : null;
         }
@@ -361,8 +371,13 @@ if ($path === '/csi/intern-supervision') {
             $grant = ($_POST['operation'] ?? null) === 'grant';
             $revoke = ($_POST['operation'] ?? null) === 'revoke';
             if (!$technicianId || !$internId || (!$grant && !$revoke)) { http_response_code(422); $formErrors[] = 'Selecciona un locador, un practicante y una acción válida.'; }
-            elseif (!$taskRepository->changeSupervision($user->id, $technicianId, $internId, $grant)) { http_response_code(409); $formErrors[] = 'No se pudo actualizar la supervisión. Revisa las cuentas y la relación vigente.'; }
-            else { header('Location: /csi/intern-supervision?saved=1', true, 303); exit; }
+            elseif (!$taskRepository->changeSupervision($user->id, $technicianId, $internId, $grant)) { http_response_code(409); $formErrors[] = 'No se pudo actualizar la supervisión. Revisa si existen tareas pendientes bajo esa relación.'; }
+            else {
+                $container->get(\App\Domain\Authentication\UserAdministrationRepository::class)->recordAdminAudit(
+                    $user->id, $technicianId, $grant ? 'supervision_granted' : 'supervision_revoked', 'success', ['intern_id' => $internId]
+                );
+                header('Location: /csi/intern-supervision?saved=1', true, 303); exit;
+            }
         }
     }
     $supervision = $taskRepository->supervision();
@@ -451,7 +466,8 @@ if ($path === '/technician/users/new') {
                         $form['full_name'], $form['email'], 'worker', '1',
                         is_string($_POST['password'] ?? null) ? $_POST['password'] : '',
                         is_string($_POST['confirmation'] ?? null) ? $_POST['confirmation'] : '',
-                        $areaId
+                        $areaId,
+                        $user->id
                     );
                     header('Location: /technician/users/new?created=1', true, 303);
                     exit;
@@ -511,6 +527,24 @@ if ($path === '/csi/catalog/areas' || $path === '/csi/catalog/categories') {
         $active = ($_POST['active'] ?? '') === '1';
         $ok = $id > 0 && ($isArea ? $mgmt->setAreaActive($id, $active) : $mgmt->setCategoryActive($id, $active));
         if (!$ok) { http_response_code(404); require dirname(__DIR__) . '/src/Presentation/Views/not-found.php'; exit; }
+        $container->get(\App\Domain\Authentication\UserAdministrationRepository::class)->recordAdminAudit(
+            $user->id, null, $isArea ? 'catalog_area_toggled' : 'catalog_category_toggled', 'success', ['id' => $id, 'active' => $active]
+        );
+    } elseif ($op === 'update') {
+        $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
+        $name = is_string($_POST['name'] ?? null) ? trim($_POST['name']) : '';
+        if ($id < 1 || mb_strlen($name) < 3 || mb_strlen($name) > 120) {
+            http_response_code(422); $error = 'Ingresa un nombre válido (3 a 120 caracteres).';
+            require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit;
+        }
+        $ok = $isArea ? $mgmt->updateArea($id, $name) : $mgmt->updateCategory($id, $name);
+        if (!$ok) {
+            http_response_code(409); $error = 'No se pudo actualizar el registro o el nombre ya existe.';
+            require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit;
+        }
+        $container->get(\App\Domain\Authentication\UserAdministrationRepository::class)->recordAdminAudit(
+            $user->id, null, $isArea ? 'catalog_area_updated' : 'catalog_category_updated', 'success', ['id' => $id, 'name' => $name]
+        );
     } else {
         $name = is_string($_POST['name'] ?? null) ? trim($_POST['name']) : '';
         if (mb_strlen($name) < 3 || mb_strlen($name) > 120) {
@@ -522,6 +556,9 @@ if ($path === '/csi/catalog/areas' || $path === '/csi/catalog/categories') {
             http_response_code(409); $error = 'Ya existe un registro con ese nombre.';
             require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit;
         }
+        $container->get(\App\Domain\Authentication\UserAdministrationRepository::class)->recordAdminAudit(
+            $user->id, null, $isArea ? 'catalog_area_created' : 'catalog_category_created', 'success', ['name' => $name]
+        );
     }
     header('Location: /csi/users?tab=catalog&saved=catalog', true, 303);
     exit;
@@ -543,7 +580,8 @@ if ($path === '/csi/users/new') {
                     $newUserForm['full_name'], $newUserForm['email'], $newUserForm['role'], $newUserForm['active'],
                     is_string($_POST['password'] ?? null) ? $_POST['password'] : '',
                     is_string($_POST['confirmation'] ?? null) ? $_POST['confirmation'] : '',
-                    $areaId
+                    $areaId,
+                    $user->id
                 );
                 header('Location: /csi/users?created=1', true, 303); exit;
             } catch (InvalidRequest $exception) { http_response_code(422); $formErrors = $exception->errors; }
@@ -634,6 +672,11 @@ if ($path === '/csi/users' || preg_match('~^/csi/users/([0-9]+)(?:/(permissions|
             $permissionHistoryByUser[$account['id']] = $permissionRepository->historyFor($account['id']);
         }
     }
+    $adminTab = in_array($_GET['tab'] ?? null, ['users', 'catalog', 'audit'], true) ? $_GET['tab'] : 'users';
+    $managementCatalogs = $container->get(ManagementRepository::class);
+    $catalogAreas = $managementCatalogs->allAreas();
+    $catalogCategories = $managementCatalogs->allCategories();
+    $adminAudit = $container->get(\App\Domain\Authentication\UserAdministrationRepository::class)->adminAuditLog(50);
     $notifications = $container->get(PdoNotificationRepository::class);
     $notificationUnread = $notifications->unreadCount($user->id);
     $notificationRecent = $notifications->listFor($user->id, 5);
@@ -958,7 +1001,7 @@ if ($path === '/csi/team/availability') {
     if (!$container->get(ManagementRepository::class)->setAvailability($targetId, $available, $note === '' ? null : $note)) {
         http_response_code(409); require dirname(__DIR__) . '/src/Presentation/Views/not-found.php'; exit;
     }
-    header('Location: /dashboard?section=team&saved=availability', true, 303);
+    header('Location: ' . (($_POST['return_to'] ?? '') === 'available' ? '/technician/available?saved=availability' : '/dashboard?section=team&saved=availability'), true, 303);
     exit;
 }
 
@@ -1245,6 +1288,7 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
                         $priorityId = filter_var($_POST['priority'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
                         $technicianId = filter_var($_POST['technician'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
                         $reason = is_string($_POST['reason'] ?? null) ? trim($_POST['reason']) : '';
+                        $taskPolicy = is_string($_POST['task_policy'] ?? null) ? trim($_POST['task_policy']) : '';
                         $managementRepo = $container->get(ManagementRepository::class);
                         if (($type !== '' || $categoryId !== null || $priorityId !== null) && !$canClassify) {
                             throw new InvalidRequest(['classification' => 'No tienes permiso para clasificar solicitudes.']);
@@ -1269,13 +1313,14 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
                         if ($type === '' && $categoryId === null && $priorityId === null && $technicianId === null) {
                             throw new InvalidRequest(['form' => 'Selecciona al menos un dato para actualizar.']);
                         }
-                        return $managementRepo->manage($code, $user->id, $type === '' ? null : $type, $categoryId, $priorityId, $technicianId, $reason);
+                        return $managementRepo->manage($code, $user->id, $type === '' ? null : $type, $categoryId, $priorityId, $technicianId, $reason, $taskPolicy);
                     })(),
                     default => $container->get(AssignRequest::class)->execute(
                         $code,
                         (int) (filter_var($_POST['technician'] ?? null, FILTER_VALIDATE_INT) ?: 0),
                         $user->id,
-                        is_string($_POST['reason'] ?? null) ? $_POST['reason'] : ''
+                        is_string($_POST['reason'] ?? null) ? $_POST['reason'] : '',
+                        is_string($_POST['task_policy'] ?? null) ? $_POST['task_policy'] : ''
                     ),
                 };
                 if ($updated) {
@@ -1286,6 +1331,10 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
                     exit;
                 }
                 if ($action === 'delegate') { http_response_code(409); $formErrors['delegate'] = 'No se pudo delegar: verifica la asignación, el estado y las tareas pendientes.'; }
+                elseif (in_array($action, ['assign', 'manage'], true) && $container->get(ManagementRepository::class)->find($code) !== null) {
+                    http_response_code(409);
+                    $formErrors['assignment'] = 'No se pudo reasignar: si existen tareas abiertas, selecciona una decisión explícita de transferencia (y motivo si se cancelan).';
+                }
                 else { http_response_code(404); require dirname(__DIR__) . '/src/Presentation/Views/not-found.php'; exit; }
             } catch (FinishedRequest $exception) {
                 http_response_code(409);

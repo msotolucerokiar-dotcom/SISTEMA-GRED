@@ -48,18 +48,22 @@ final class PdoUserAdministrationRepository implements UserAdministrationReposit
         $query->bindValue('area_value', $areaId, PDO::PARAM_INT);
     }
 
-    public function createUser(string $email, string $fullName, string $passwordHash, string $roleCode, bool $active, ?int $areaId = null): bool
+    public function createUser(string $email, string $fullName, string $passwordHash, string $roleCode, bool $active, ?int $areaId = null, ?int $createdBy = null): bool
     {
         try {
-            $query = $this->pdo->prepare('INSERT INTO users (email, full_name, password_hash, role_id, area_id, is_active, must_change_password) SELECT :email, :full_name, :password_hash, id, :area_id, :active, TRUE FROM roles WHERE code = :role RETURNING id');
+            $query = $this->pdo->prepare('INSERT INTO users (email, full_name, password_hash, role_id, area_id, is_active, must_change_password, created_by) SELECT :email, :full_name, :password_hash, id, :area_id, :active, TRUE, :created_by FROM roles WHERE code = :role RETURNING id');
             $query->bindValue('email', $email);
             $query->bindValue('full_name', $fullName);
             $query->bindValue('password_hash', $passwordHash);
             $query->bindValue('area_id', $areaId, $areaId === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
             $query->bindValue('active', $active ? 'true' : 'false');
+            $query->bindValue('created_by', $createdBy, $createdBy === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
             $query->bindValue('role', $roleCode);
             $query->execute();
-            return $query->fetchColumn() !== false;
+            $newId = $query->fetchColumn();
+            if ($newId === false) { return false; }
+            $this->recordAdminAudit($createdBy, (int) $newId, 'user_created', 'success', ['role' => $roleCode, 'active' => $active, 'area_id' => $areaId]);
+            return true;
         } catch (PDOException $exception) {
             if ($exception->getCode() === '23505') { return false; }
             throw $exception;
@@ -113,6 +117,7 @@ final class PdoUserAdministrationRepository implements UserAdministrationReposit
                 $remove->execute(['user' => $userId]);
             }
             $this->pdo->commit();
+            $this->recordAdminAudit($actorId, $userId, 'user_access_updated', 'success', ['role' => $roleCode, 'active' => $active, 'area_id' => $areaId]);
             return 'updated';
         } catch (Throwable $exception) {
             if ($this->pdo->inTransaction()) { $this->pdo->rollBack(); }
@@ -124,6 +129,35 @@ final class PdoUserAdministrationRepository implements UserAdministrationReposit
     {
         $query = $this->pdo->prepare('UPDATE users SET password_hash = :hash, must_change_password = TRUE, session_version = session_version + 1, updated_at = NOW() WHERE id = :id');
         $query->execute(['hash' => $tempPasswordHash, 'id' => $userId]);
-        return $query->rowCount() > 0 ? 'reset' : 'not_found';
+        $ok = $query->rowCount() > 0;
+        $this->recordAdminAudit($actorId, $userId, 'password_reset', $ok ? 'success' : 'not_found');
+        return $ok ? 'reset' : 'not_found';
+    }
+
+    public function recordAdminAudit(?int $actorId, ?int $targetUserId, string $operation, string $result, array $details = []): void
+    {
+        try {
+            $q = $this->pdo->prepare('INSERT INTO user_admin_audit (actor_id, target_user_id, operation, result, details) VALUES (:actor, :target, :op, :res, CAST(:det AS JSONB))');
+            $q->bindValue('actor', $actorId, $actorId === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+            $q->bindValue('target', $targetUserId, $targetUserId === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+            $q->bindValue('op', $operation);
+            $q->bindValue('res', $result);
+            $q->bindValue('det', json_encode($details, JSON_THROW_ON_ERROR));
+            $q->execute();
+        } catch (Throwable) {
+            // Do not fail primary operation if audit table is unavailable in legacy test setup
+        }
+    }
+
+    public function adminAuditLog(int $limit = 50): array
+    {
+        $q = $this->pdo->prepare('SELECT a.id, a.operation, a.result, a.details, a.created_at, actor.full_name AS actor_name, target.full_name AS target_name
+            FROM user_admin_audit a
+            LEFT JOIN users actor ON actor.id = a.actor_id
+            LEFT JOIN users target ON target.id = a.target_user_id
+            ORDER BY a.created_at DESC, a.id DESC LIMIT :limit');
+        $q->bindValue('limit', max(1, min($limit, 200)), PDO::PARAM_INT);
+        $q->execute();
+        return $q->fetchAll();
     }
 }

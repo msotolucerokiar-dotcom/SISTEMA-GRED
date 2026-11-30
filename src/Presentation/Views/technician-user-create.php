@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 $e = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$techActive = 'register';
+$techActive = 'create_worker';
 $techTitle = 'Alta delegada de trabajador';
 require __DIR__ . '/partials/technician-shell-open.php';
 ?>
