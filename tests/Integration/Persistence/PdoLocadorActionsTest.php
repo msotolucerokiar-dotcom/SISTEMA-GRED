@@ -60,6 +60,13 @@ final class PdoLocadorActionsTest extends TestCase
             $management = $container->get(PdoManagementRepository::class);
             $codes[] = $requests->create($ids[0], $area, 'Equipo sin red', 'No logra acceder a internet.', []);
             self::assertTrue($management->assign($codes[0], $ids[2], $ids[1]));
+            self::assertFalse($assigned->recordAssetCode($codes[0], $ids[3], 'EQ-42'));
+            self::assertTrue($assigned->recordAssetCode($codes[0], $ids[2], 'EQ-42'));
+            self::assertSame('EQ-42', $assigned->findAssigned($codes[0], $ids[2])['asset_code']);
+            self::assertTrue($management->classifyType($codes[0], 'incident', $ids[1]));
+            $typeQuery = $pdo->prepare('SELECT request_type FROM requests WHERE public_code = :code');
+            $typeQuery->execute(['code' => $codes[0]]);
+            self::assertSame('incident', $typeQuery->fetchColumn());
             self::assertFalse($assigned->recordAction($codes[0], $ids[3], 'quick', 'Revisé el cable.', 'Quedó conectado.', null, 'remote'));
             self::assertFalse($assigned->recordAction($codes[0], $ids[2], 'wait', 'Aún no empieza.', null, 'Faltan piezas', null));
             self::assertTrue($assigned->updateProgress($codes[0], $ids[2], 'in_progress', 'Inicié la atención.', null));

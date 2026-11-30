@@ -17,7 +17,7 @@ final class GetTechnicianWorkspace
             ? $input['tab'] : 'active';
         $search = is_string($input['search'] ?? null) ? trim($input['search']) : '';
         $search = mb_substr($search, 0, 100);
-        $sort = ($input['sort'] ?? null) === 'priority' ? 'priority' : 'recent';
+        $sort = ($input['sort'] ?? null) === 'recent' ? 'recent' : 'priority';
         $page = filter_var($input['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
         return [...$this->requests->workspace($technicianId, $tab, $search, $sort, $page),
             'tab' => $tab, 'search' => $search, 'sort' => $sort];

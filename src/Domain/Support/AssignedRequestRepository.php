@@ -32,4 +32,6 @@ interface AssignedRequestRepository
     public function updateProgress(string $code, int $technicianId, string $status, string $observation, ?string $solution): bool;
 
     public function recordAction(string $code, int $technicianId, string $action, string $observation, ?string $solution, ?string $reason, ?string $mode): bool;
+
+    public function recordAssetCode(string $code, int $technicianId, string $assetCode): bool;
 }

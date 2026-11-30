@@ -1,0 +1,14 @@
+Fecha local: 2026-11-29 (America/Bogota)
+Versión probada: árbol de trabajo local posterior a 12e62cb
+Comando: docker compose exec -T app composer test
+
+PHPUnit 11.5.57 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.36
+Configuration: /var/www/app/phpunit.xml
+
+........................................................          56 / 56 (100%)
+
+Time: 01:01.047, Memory: 12.00 MB
+
+OK (56 tests, 814 assertions)

@@ -1,12 +1,4 @@
-.locador-screen{background:#f4f5f2!important;color:#222b2b!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-.locador-screen>header{background:#222b2b!important}
-.locador-screen a,.locador-screen .text-institutional-700{color:#164e4a!important}
-.locador-screen>header a{color:#fff!important}
-.locador-screen .bg-institutional-700{background:#164e4a!important}
-.locador-screen .border-institutional-700{border-color:#164e4a!important}
-.locador-screen .bg-institutional-50{background:#eaf3ef!important}
-.locador-screen .border-institutional-100{border-color:#dce2de!important}
-.locador-screen .shadow-card{box-shadow:0 4px 16px #132b2812!important}
-.locador-screen section,.locador-screen form.bg-white{border-color:#dce2de!important}
-.locador-screen input:focus-visible,.locador-screen select:focus-visible,.locador-screen textarea:focus-visible,.locador-screen button:focus-visible,.locador-screen a:focus-visible{outline:3px solid #287d76!important;outline-offset:2px}
-.locador-screen button{cursor:pointer}
+/* The technician workspace owns layout and navigation. These rules are limited to its forms. */
+.tech-app .tech-main input,.tech-app .tech-main select,.tech-app .tech-main textarea{border-color:#dce2de}
+.tech-app .tech-main input:focus-visible,.tech-app .tech-main select:focus-visible,.tech-app .tech-main textarea:focus-visible{outline:3px solid #287d76;outline-offset:2px}
+.tech-app .tech-main button{cursor:pointer}

@@ -525,7 +525,7 @@ if ($path === '/technician/requests/new') {
     exit;
 }
 
-if ($path === '/technician/requests' || preg_match('~^/technician/requests/((?:SOL|CSI)-[0-9]{4}-[0-9]+)(?:/(progress|delegate|action))?$~D', $path, $technicalMatch)) {
+if ($path === '/technician/requests' || preg_match('~^/technician/requests/((?:SOL|CSI)-[0-9]{4}-[0-9]+)(?:/(progress|delegate|action|asset))?$~D', $path, $technicalMatch)) {
     if ($user === null) {
         header('Location: /#acceso', true, 303);
         exit;
@@ -542,8 +542,12 @@ if ($path === '/technician/requests' || preg_match('~^/technician/requests/((?:S
             require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php';
             exit;
         }
-        $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
-        $listing = $container->get(ListAssignedRequests::class)->execute($user->id, $page);
+        $listing = $container->get(\App\Application\Support\GetTechnicianWorkspace::class)->execute($user->id, [
+            'tab' => is_string($_GET['tab'] ?? null) ? $_GET['tab'] : 'all',
+            'search' => is_string($_GET['search'] ?? null) ? $_GET['search'] : '',
+            'sort' => is_string($_GET['sort'] ?? null) ? $_GET['sort'] : 'recent',
+            'page' => $_GET['page'] ?? 1,
+        ]);
         require dirname(__DIR__) . '/src/Presentation/Views/technician-request-list.php';
         exit;
     }
@@ -551,13 +555,14 @@ if ($path === '/technician/requests' || preg_match('~^/technician/requests/((?:S
     $updating = str_ends_with($path, '/progress');
     $delegating = str_ends_with($path, '/delegate');
     $actioning = str_ends_with($path, '/action');
-    if ((($updating || $delegating || $actioning) && $method !== 'POST') || (!$updating && !$delegating && !$actioning && $method !== 'GET')) {
+    $recordingAsset = str_ends_with($path, '/asset');
+    if ((($updating || $delegating || $actioning || $recordingAsset) && $method !== 'POST') || (!$updating && !$delegating && !$actioning && !$recordingAsset && $method !== 'GET')) {
         http_response_code(405);
-        header('Allow: ' . (($updating || $delegating || $actioning) ? 'POST' : 'GET'));
+        header('Allow: ' . (($updating || $delegating || $actioning || $recordingAsset) ? 'POST' : 'GET'));
         require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php';
         exit;
     }
-    if ($updating && !$canAccess->execute($user, 'request.update_status')) {
+    if (($updating || $recordingAsset) && !$canAccess->execute($user, 'request.update_status')) {
         http_response_code(403);
         require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php';
         exit;
@@ -574,6 +579,13 @@ if ($path === '/technician/requests' || preg_match('~^/technician/requests/((?:S
     }
     $formErrors = [];
     $form = ['observation' => '', 'solution' => ''];
+    if ($recordingAsset) {
+        $assetCode = is_string($_POST['asset'] ?? null) ? trim($_POST['asset']) : '';
+        if (!$session->verifyCsrf($_POST['_csrf'] ?? null)) { http_response_code(419); $formErrors['asset'] = 'El formulario venció. Recarga la página.'; }
+        elseif ($assetCode === '' || mb_strlen($assetCode) > 80) { http_response_code(422); $formErrors['asset'] = 'Ingresa un código patrimonial de hasta 80 caracteres.'; }
+        elseif ($container->get(AssignedRequestRepository::class)->recordAssetCode($code, $user->id, $assetCode)) { header('Location: /technician/requests/' . $code . '?saved=1#resumen', true, 303); exit; }
+        else { http_response_code(409); $formErrors['asset'] = 'La solicitud cambió de estado o ya no está asignada a tu cuenta.'; }
+    }
     if ($actioning) {
         $form = ['observation' => is_string($_POST['observation'] ?? null) ? $_POST['observation'] : '',
             'solution' => is_string($_POST['solution'] ?? null) ? $_POST['solution'] : ''];
@@ -745,7 +757,7 @@ if ($path === '/csi/activity') {
     exit;
 }
 
-if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{4}-[0-9]+)(?:/(classify|classify-category|classify-priority|assign|delegate))?$~D', $path, $managerMatch)) {
+if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{4}-[0-9]+)(?:/(classify|classify-category|classify-priority|classify-type|assign|delegate))?$~D', $path, $managerMatch)) {
     if ($user === null) {
         header('Location: /#acceso', true, 303);
         exit;
@@ -757,7 +769,7 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
         exit;
     }
     $action = $managerMatch[2] ?? null;
-    $actionPermission = match ($action) { 'classify', 'classify-category', 'classify-priority' => 'request.classify', 'delegate' => 'request.delegate', default => 'request.assign' };
+    $actionPermission = match ($action) { 'classify', 'classify-category', 'classify-priority', 'classify-type' => 'request.classify', 'delegate' => 'request.delegate', default => 'request.assign' };
     if ($action !== null && (!$canAccess->execute($user, $actionPermission) || $method !== 'POST')) {
         http_response_code($method === 'POST' ? 403 : 405);
         if ($method !== 'POST') { header('Allow: POST'); }
@@ -846,6 +858,9 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
                     'classify-priority' => $container->get(ClassifyRequest::class)->executePartial(
                         $code, null, (int) (filter_var($_POST['priority'] ?? null, FILTER_VALIDATE_INT) ?: 0), $user->id
                     ),
+                    'classify-type' => $container->get(ClassifyRequest::class)->executeType(
+                        $code, is_string($_POST['type'] ?? null) ? $_POST['type'] : '', $user->id
+                    ),
                     'delegate' => $container->get(DelegateTask::class)->execute(
                         $code, $user->id,
                         (int) (filter_var($_POST['intern'] ?? null, FILTER_VALIDATE_INT) ?: 0),
@@ -858,7 +873,7 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
                     ),
                 };
                 if ($updated) {
-                    $returnToDashboard = $user->roleCode === 'csi_manager' && in_array($action, ['assign', 'classify', 'classify-category', 'classify-priority'], true) && ($_POST['return_to'] ?? null) === 'dashboard';
+                    $returnToDashboard = $user->roleCode === 'csi_manager' && in_array($action, ['assign', 'classify', 'classify-category', 'classify-priority', 'classify-type'], true) && ($_POST['return_to'] ?? null) === 'dashboard';
                     header('Location: ' . ($returnToDashboard ? '/dashboard?saved=' . $action : '/csi/requests/' . $code . '?saved=' . $action), true, 303);
                     exit;
                 }

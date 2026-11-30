@@ -72,8 +72,15 @@ final class CsiOperationalFlowTest extends TestCase
             self::assertSame(200, $workspaceStatus);
             self::assertStringContainsString($code, $workspaceHtml);
             self::assertStringContainsString('Mi estación técnica', $workspaceHtml);
+            self::assertStringContainsString('tech-current-empty', $workspaceHtml);
             self::assertStringContainsString('Iniciar atención', $workspaceHtml);
+            self::assertStringContainsString('#atencion-rapida', $workspaceHtml);
             self::assertStringNotContainsString('href="/csi/users"', $workspaceHtml);
+            [$listStatus, $listHtml] = $this->request('GET', '/technician/requests?tab=pending&search=' . rawurlencode($code) . '&sort=recent', '', $technician);
+            self::assertSame(200, $listStatus);
+            self::assertStringContainsString('Catálogo completo de atenciones', $listHtml);
+            self::assertStringContainsString($code, $listHtml);
+            self::assertStringContainsString('#atencion-rapida', $listHtml);
             [$emptyStatus, $emptyHtml] = $this->request('GET', '/dashboard?tab=pending&search=' . rawurlencode('sin-coincidencias-' . $code), '', $technician);
             self::assertSame(200, $emptyStatus);
             self::assertStringContainsString('No hay solicitudes con estos filtros', $emptyHtml);
@@ -99,6 +106,7 @@ final class CsiOperationalFlowTest extends TestCase
             self::assertSame(303, $this->request('POST', '/csi/intern-supervision', http_build_query(['_csrf' => $managerCsrf, 'technician' => $ids[2], 'intern' => $ids[3], 'operation' => 'grant']), $manager)[0]);
             self::assertSame(200, $this->request('GET', '/technician/activity', '', $technician)[0]);
             self::assertSame(303, $this->request('POST', '/technician/requests/' . $code . '/delegate', http_build_query(['_csrf' => $techCsrf, 'intern' => $ids[3], 'instructions' => 'Revisar cable y conexión de la impresora.']), $technician)[0]);
+            self::assertStringNotContainsString('id="atencion-rapida"', $this->request('GET', '/technician/requests/' . $code, '', $technician)[1]);
             $taskId = (int) $container->get(PdoTaskRepository::class)->listForIntern($ids[3])[0]['id'];
             self::assertSame(403, $this->request('GET', '/intern/tasks/' . $taskId, '', $worker)[0]);
             self::assertSame(200, $this->request('GET', '/intern/tasks/' . $taskId, '', $intern)[0]);
