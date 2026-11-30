@@ -12,6 +12,13 @@ if (!isset($notificationUnread, $notificationRecent)) {
     $notificationUnread = $techNotifications->unreadCount($user->id);
     $notificationRecent = $techNotifications->listFor($user->id, 5);
 }
+if (!isset($techCanValidate)) {
+    $techTasksRepo = $container->get(\App\Domain\Support\TaskRepository::class);
+    $techCanValidate = $user->can('request.view_assigned')
+        && ($user->can('request.delegate')
+            || $techTasksRepo->internsForSupervisor($user->id) !== []
+            || $techTasksRepo->pendingValidationFor($user->id) !== []);
+}
 $techAssetRoot = dirname(__DIR__, 4) . '/public/assets/';
 ?>
 <!doctype html><html lang="es-PE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?= $e($techTitle) ?> | CSI GRED</title>

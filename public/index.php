@@ -379,15 +379,21 @@ if ($path === '/technician/activity') {
 
 if ($path === '/technician/validations') {
     if ($user === null) { header('Location: /#acceso', true, 303); exit; }
-    if (!$canAccess->execute($user, 'request.view_assigned')) { http_response_code(403); require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php'; exit; }
+    $taskRepo = $container->get(TaskRepository::class);
+    $canValidate = $canAccess->execute($user, 'request.view_assigned')
+        && ($canAccess->execute($user, 'request.delegate') || $taskRepo->internsForSupervisor($user->id) !== [] || $taskRepo->pendingValidationFor($user->id) !== []);
+    if (!$canValidate) { http_response_code(403); require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php'; exit; }
     if ($method !== 'GET') { http_response_code(405); header('Allow: GET'); require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit; }
-    $validations = $container->get(TaskRepository::class)->pendingValidationFor($user->id);
+    $validations = $taskRepo->pendingValidationFor($user->id);
     require dirname(__DIR__) . '/src/Presentation/Views/technician-validations.php'; exit;
 }
 
 if (preg_match('~^/technician/tasks/([0-9]+)/(approve|cancel|return)$~D', $path, $approveMatch)) {
     if ($user === null) { header('Location: /#acceso', true, 303); exit; }
-    if (!$canAccess->execute($user, 'request.view_assigned') || $method !== 'POST') {
+    $taskRepo = $container->get(TaskRepository::class);
+    $canValidate = $canAccess->execute($user, 'request.view_assigned')
+        && ($canAccess->execute($user, 'request.delegate') || $taskRepo->internsForSupervisor($user->id) !== [] || $taskRepo->pendingValidationFor($user->id) !== []);
+    if (!$canValidate || $method !== 'POST') {
         http_response_code($method === 'POST' ? 403 : 405);
         require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit;
     }
@@ -627,7 +633,8 @@ if ($path === '/technician/requests' || preg_match('~^/technician/requests/((?:S
                 $updated = $container->get(UpdateAssignedRequest::class)->execute(
                     $user->id, $code,
                     is_string($_POST['status'] ?? null) ? $_POST['status'] : '',
-                    $form['observation'], $form['solution']
+                    $form['observation'], $form['solution'],
+                    is_string($_POST['mode'] ?? null) ? $_POST['mode'] : ''
                 );
                 if ($updated) {
                     header('Location: /technician/requests/' . $code . '?saved=1', true, 303);
@@ -762,7 +769,10 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
         header('Location: /#acceso', true, 303);
         exit;
     }
-    if (!$canAccess->execute($user, 'request.view_all') && !$canAccess->execute($user, 'request.assign') && !$canAccess->execute($user, 'request.classify')) {
+    $canViewAll = $canAccess->execute($user, 'request.view_all');
+    $canAssign = $canAccess->execute($user, 'request.assign');
+    $canClassify = $canAccess->execute($user, 'request.classify');
+    if (!$canViewAll && !$canAssign && !$canClassify) {
         http_response_code(403);
         $error = 'Tu cuenta no tiene permiso para supervisar solicitudes.';
         require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php';
@@ -783,6 +793,12 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
         exit;
     }
     if ($path === '/csi/requests') {
+        if (!$canViewAll && !$canAssign) {
+            http_response_code(403);
+            $error = 'Tu cuenta no tiene permiso para consultar todas las solicitudes.';
+            require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php';
+            exit;
+        }
         $listPeriod = is_string($_GET['period'] ?? null) ? $_GET['period'] : '';
         if ($listPeriod === 'all') { unset($_GET['from'], $_GET['to']); }
         if (in_array($listPeriod, ['today', '7days', 'month'], true)) {
@@ -838,6 +854,12 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
         exit;
     }
     $code = $managerMatch[1];
+    if (!$canViewAll && !$canAssign && $container->get(AssignedRequestRepository::class)->findAssigned($code, $user->id) === null) {
+        http_response_code(403);
+        $error = 'Solo puedes clasificar solicitudes asignadas a tu cuenta.';
+        require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php';
+        exit;
+    }
     $formErrors = [];
     if ($action !== null) {
         if (!$session->verifyCsrf($_POST['_csrf'] ?? null)) {
@@ -907,7 +929,7 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
 }
 
 if (preg_match('~^/csi/attachments/([0-9]+)$~D', $path, $managerAttachmentMatch)) {
-    if ($user === null || $method !== 'GET' || (!$canAccess->execute($user, 'request.view_all') && !$canAccess->execute($user, 'request.assign') && !$canAccess->execute($user, 'request.classify'))) {
+    if ($user === null || $method !== 'GET' || !$canAccess->execute($user, 'request.view_all')) {
         http_response_code(404);
         exit;
     }

@@ -182,7 +182,7 @@ final class PdoAssignedRequestRepository implements AssignedRequestRepository
         return $row === false ? null : $row;
     }
 
-    public function updateProgress(string $code, int $technicianId, string $status, string $observation, ?string $solution): bool
+    public function updateProgress(string $code, int $technicianId, string $status, string $observation, ?string $solution, ?string $mode = null): bool
     {
         $this->pdo->beginTransaction();
         try {
@@ -214,17 +214,19 @@ final class PdoAssignedRequestRepository implements AssignedRequestRepository
                     return false;
                 }
             }
-            $update = $this->pdo->prepare('UPDATE requests SET status_id = (SELECT id FROM statuses WHERE code = :status), updated_at = NOW() WHERE id = :id');
-            $update->execute(['status' => $status, 'id' => $request['id']]);
+            $update = $this->pdo->prepare('UPDATE requests SET status_id = (SELECT id FROM statuses WHERE code = :status), service_mode = COALESCE(:mode, service_mode), updated_at = NOW() WHERE id = :id');
+            $update->execute(['status' => $status, 'mode' => $mode, 'id' => $request['id']]);
             if ($status === 'resolved') {
                 $insert = $this->pdo->prepare('INSERT INTO request_solutions (request_id, author_id, solution) VALUES (:request, :author, :solution)');
                 $insert->execute(['request' => $request['id'], 'author' => $technicianId, 'solution' => $solution]);
             }
             $history = $this->pdo->prepare('INSERT INTO request_history (request_id, actor_id, action, details) VALUES (:request, :actor, :action, CAST(:details AS JSONB))');
+            $details = ['from' => $currentCode, 'to' => $status, 'observation' => $observation !== '' ? $observation : 'Solución registrada.'];
+            if ($mode !== null) { $details['mode'] = $mode; }
             $history->execute([
                 'request' => $request['id'], 'actor' => $technicianId,
                 'action' => $status === 'resolved' ? 'resolved' : 'started',
-                'details' => json_encode(['from' => $currentCode, 'to' => $status, 'observation' => $observation], JSON_THROW_ON_ERROR),
+                'details' => json_encode($details, JSON_THROW_ON_ERROR),
             ]);
             $this->pdo->commit();
             return true;
@@ -279,7 +281,7 @@ final class PdoAssignedRequestRepository implements AssignedRequestRepository
             if ($mode !== null) { $details['mode'] = $mode; }
             if ($action === 'internal_note') { $details['visibility'] = 'internal'; }
             if ($action === 'quick') {
-                $history->execute(['request' => $request['id'], 'actor' => $technicianId, 'action' => 'quick_started', 'details' => json_encode(['from' => 'pending', 'to' => 'in_progress', 'observation' => $observation, 'quick' => true], JSON_THROW_ON_ERROR)]);
+                $history->execute(['request' => $request['id'], 'actor' => $technicianId, 'action' => 'quick_started', 'details' => json_encode(['from' => 'pending', 'to' => 'in_progress', 'observation' => $observation !== '' ? $observation : 'Inicio en atención rápida.', 'mode' => $mode, 'quick' => true], JSON_THROW_ON_ERROR)]);
                 $history->execute(['request' => $request['id'], 'actor' => $technicianId, 'action' => 'resolved', 'details' => json_encode(['from' => 'in_progress', 'to' => 'resolved', 'observation' => $solution, 'mode' => $mode, 'quick' => true], JSON_THROW_ON_ERROR)]);
             } else {
                 $history->execute(['request' => $request['id'], 'actor' => $technicianId, 'action' => $action, 'details' => json_encode($details, JSON_THROW_ON_ERROR)]);
