@@ -764,6 +764,108 @@ if ($path === '/csi/activity') {
     exit;
 }
 
+if ($path === '/technician/available' || preg_match('~^/technician/available/((?:SOL|CSI)-[0-9]{4}-[0-9]+)/take$~D', $path, $availableMatch)) {
+    if ($user === null) { header('Location: /#acceso', true, 303); exit; }
+    if (!$canAccess->execute($user, 'request.self_assign') || !$canAccess->execute($user, 'request.view_assigned')) {
+        http_response_code(403);
+        $error = 'Tu cuenta no tiene permiso para autoasignarse solicitudes.';
+        require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php';
+        exit;
+    }
+    $managementRepo = $container->get(ManagementRepository::class);
+    $availableError = '';
+    if (isset($availableMatch[1])) {
+        if ($method !== 'POST') {
+            http_response_code(405); header('Allow: POST');
+            require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit;
+        }
+        if (!$session->verifyCsrf($_POST['_csrf'] ?? null)) {
+            http_response_code(419);
+            $availableError = 'El formulario venció. Recarga la página.';
+        } elseif ($managementRepo->selfAssign($availableMatch[1], $user->id)) {
+            header('Location: /technician/requests/' . rawurlencode($availableMatch[1]) . '?saved=1', true, 303);
+            exit;
+        } else {
+            http_response_code(409);
+            $availableError = 'La solicitud ya fue asignada a otro integrante o dejó de estar disponible.';
+        }
+    } elseif ($method !== 'GET') {
+        http_response_code(405); header('Allow: GET');
+        require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit;
+    }
+    $available = $managementRepo->listAvailableForSelfAssign(30);
+    require dirname(__DIR__) . '/src/Presentation/Views/technician-available.php';
+    exit;
+}
+
+if ($path === '/csi/team/availability') {
+    if ($user === null) { header('Location: /#acceso', true, 303); exit; }
+    if ($method !== 'POST') { http_response_code(405); header('Allow: POST'); require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit; }
+    $targetId = filter_var($_POST['user_id'] ?? $user->id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
+    $isSelf = $targetId === $user->id && in_array($user->roleCode, ['technician', 'csi_manager'], true);
+    if (!$isSelf && !$canAccess->execute($user, 'request.assign') && !$canAccess->execute($user, 'user.manage_roles')) {
+        http_response_code(403); require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php'; exit;
+    }
+    if (!$session->verifyCsrf($_POST['_csrf'] ?? null)) { http_response_code(419); require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit; }
+    $available = ($_POST['available'] ?? '') === '1';
+    $note = is_string($_POST['note'] ?? null) ? mb_substr(trim($_POST['note']), 0, 160) : '';
+    if (!$container->get(ManagementRepository::class)->setAvailability($targetId, $available, $note === '' ? null : $note)) {
+        http_response_code(409); require dirname(__DIR__) . '/src/Presentation/Views/not-found.php'; exit;
+    }
+    header('Location: /dashboard?section=team&saved=availability', true, 303);
+    exit;
+}
+
+if ($path === '/csi/requests/retrospective') {
+    if ($user === null) { header('Location: /#acceso', true, 303); exit; }
+    if (!$canAccess->execute($user, 'request.retrospective')) {
+        http_response_code(403);
+        $error = 'Tu cuenta no tiene permiso para registrar atenciones retrospectivas.';
+        require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php';
+        exit;
+    }
+    if (!in_array($method, ['GET', 'POST'], true)) { http_response_code(405); header('Allow: GET, POST'); require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit; }
+    $requestRepo = $container->get(RequestRepository::class);
+    $managementRepo = $container->get(ManagementRepository::class);
+    $workers = $requestRepo->activeWorkers();
+    $areas = $requestRepo->activeAreas();
+    $categories = $managementRepo->categories();
+    $priorities = $managementRepo->priorities();
+    $form = ['requester' => '', 'area' => '', 'channel' => '', 'mode' => '', 'effective_date' => '', 'asset' => '', 'title' => '', 'description' => '', 'solution' => '', 'type' => '', 'category' => '', 'priority' => ''];
+    $formErrors = [];
+    if ($method === 'POST') {
+        foreach ($form as $field => $_) { $form[$field] = is_string($_POST[$field] ?? null) ? $_POST[$field] : ''; }
+        if (!$session->verifyCsrf($_POST['_csrf'] ?? null)) {
+            http_response_code(419);
+            $formErrors['form'] = 'El formulario venció. Recarga la página.';
+        } else {
+            try {
+                $code = $container->get(\App\Application\Support\RegisterRetrospectiveRequest::class)->execute(
+                    $user->id, (int) $form['requester'], (int) $form['area'],
+                    $form['title'], $form['description'], $form['channel'], $form['asset'],
+                    $form['solution'], $form['mode'], $form['effective_date'],
+                    [
+                        'type' => $form['type'],
+                        'category_id' => $form['category'],
+                        'priority_id' => $form['priority'],
+                        'can_classify' => $canAccess->execute($user, 'request.classify'),
+                        'valid_categories' => array_column($categories, 'id'),
+                        'valid_priorities' => array_column($priorities, 'id'),
+                        'confirm_duplicate' => ($_POST['confirm_duplicate'] ?? '') === '1',
+                    ]
+                );
+                header('Location: /csi/requests/' . rawurlencode($code) . '?saved=retrospective', true, 303);
+                exit;
+            } catch (InvalidRequest $exception) {
+                http_response_code(422);
+                $formErrors = $exception->errors;
+            }
+        }
+    }
+    require dirname(__DIR__) . '/src/Presentation/Views/csi-request-retrospective.php';
+    exit;
+}
+
 if ($path === '/csi/requests/new') {
     if ($user === null) {
         header('Location: /#acceso', true, 303);
@@ -836,7 +938,7 @@ if ($path === '/csi/requests/new') {
     exit;
 }
 
-if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{4}-[0-9]+)(?:/(classify|classify-category|classify-priority|classify-type|assign|manage|delegate))?$~D', $path, $managerMatch)) {
+if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{4}-[0-9]+)(?:/(classify|classify-category|classify-priority|classify-type|assign|manage|support|take|resume|delegate))?$~D', $path, $managerMatch)) {
     if ($user === null) {
         header('Location: /#acceso', true, 303);
         exit;
@@ -854,6 +956,7 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
     $actionPermission = match ($action) {
         'classify', 'classify-category', 'classify-priority', 'classify-type' => 'request.classify',
         'delegate' => 'request.delegate',
+        'support', 'resume' => 'request.view_all',
         'manage' => ($canClassify ? 'request.classify' : 'request.assign'),
         default => 'request.assign',
     };
@@ -965,6 +1068,31 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
                         (int) (filter_var($_POST['intern'] ?? null, FILTER_VALIDATE_INT) ?: 0),
                         is_string($_POST['instructions'] ?? null) ? $_POST['instructions'] : '', $user->roleCode === 'csi_manager'
                     ),
+                    'support' => (function () use ($container, $code, $user): bool {
+                        $note = is_string($_POST['observation'] ?? null) ? trim($_POST['observation']) : '';
+                        $mode = is_string($_POST['support_mode'] ?? null) ? trim($_POST['support_mode']) : '';
+                        if (mb_strlen($note) < 5 || mb_strlen($note) > 2000) {
+                            throw new InvalidRequest(['support' => 'Escribe la orientación o apoyo técnico en 5 a 2000 caracteres.']);
+                        }
+                        if ($mode !== '' && !in_array($mode, ['remote', 'in_person'], true)) {
+                            throw new InvalidRequest(['support' => 'Selecciona una modalidad de apoyo válida.']);
+                        }
+                        return $container->get(ManagementRepository::class)->recordSupportNote($code, $user->id, $note, $mode === '' ? null : $mode);
+                    })(),
+                    'resume' => (function () use ($container, $code, $user): bool {
+                        $note = is_string($_POST['observation'] ?? null) ? trim($_POST['observation']) : '';
+                        if (mb_strlen($note) < 5 || mb_strlen($note) > 2000) {
+                            throw new InvalidRequest(['resume' => 'Indica el motivo o coordinación para reanudar en 5 a 2000 caracteres.']);
+                        }
+                        return $container->get(ManagementRepository::class)->resumeWaitingAsManager($code, $user->id, $note);
+                    })(),
+                    'take' => (function () use ($container, $code, $user): bool {
+                        $reason = is_string($_POST['reason'] ?? null) ? trim($_POST['reason']) : '';
+                        if (mb_strlen($reason) < 5 || mb_strlen($reason) > 500) {
+                            throw new InvalidRequest(['assignment' => 'Indica el motivo para asumir la atención (5 a 500 caracteres).']);
+                        }
+                        return $container->get(AssignRequest::class)->execute($code, $user->id, $user->id, $reason);
+                    })(),
                     'manage' => (function () use ($container, $code, $user, $canClassify, $canAssign): bool {
                         $type = is_string($_POST['type'] ?? null) ? trim($_POST['type']) : '';
                         $categoryId = filter_var($_POST['category'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;

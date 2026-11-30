@@ -12,6 +12,11 @@ interface RequestRepository
     /** @param array{type?:?string,category_id?:?int,priority_id?:?int,technician_id?:?int,initial_note?:?string} $options */
     public function createForOther(int $requesterId, int $actorId, int $areaId, string $title, string $description, string $channel, ?string $assetCode, array $options = []): string;
 
+    /** @param array{type?:?string,category_id?:?int,priority_id?:?int} $options */
+    public function createRetrospective(int $requesterId, int $actorId, int $areaId, string $title, string $description, string $channel, ?string $assetCode, string $solution, string $mode, ?string $effectiveAt, array $options = []): string;
+
+    public function hasPotentialDuplicate(int $requesterId, string $title): bool;
+
     /** @return list<array{id:int,name:string,area_id:?int}> */
     public function activeWorkers(): array;
 

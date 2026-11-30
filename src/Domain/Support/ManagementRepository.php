@@ -26,4 +26,10 @@ interface ManagementRepository
     public function classifyType(string $code, string $type, int $actorId): bool;
     public function assign(string $code, int $technicianId, int $actorId, string $reason = ''): bool;
     public function manage(string $code, int $actorId, ?string $type, ?int $categoryId, ?int $priorityId, ?int $technicianId, string $reason = ''): bool;
+    public function recordSupportNote(string $code, int $actorId, string $note, ?string $supportMode = null): bool;
+    public function resumeWaitingAsManager(string $code, int $actorId, string $note): bool;
+    public function setAvailability(int $userId, bool $available, ?string $note = null): bool;
+    /** @return list<array<string,mixed>> */
+    public function listAvailableForSelfAssign(int $limit = 30): array;
+    public function selfAssign(string $code, int $technicianId): bool;
 }

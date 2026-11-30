@@ -262,6 +262,112 @@ final class PdoManagementRepository implements ManagementRepository
         }
     }
 
+    public function recordSupportNote(string $code, int $actorId, string $note, ?string $supportMode = null): bool
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $requestId = $this->lockRequest($code);
+            if ($requestId === null) {
+                $this->pdo->rollBack();
+                return false;
+            }
+            $this->pdo->prepare('UPDATE requests SET updated_at = NOW() WHERE id = :id')->execute(['id' => $requestId]);
+            $details = ['observation' => $note, 'visibility' => 'internal'];
+            if ($supportMode !== null) {
+                $details['support_mode'] = $supportMode;
+            }
+            $this->history($requestId, $actorId, 'support_note', $details);
+            $this->pdo->commit();
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->pdo->inTransaction()) { $this->pdo->rollBack(); }
+            throw $exception;
+        }
+    }
+
+    public function resumeWaitingAsManager(string $code, int $actorId, string $note): bool
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $query = $this->pdo->prepare("SELECT r.id FROM requests r JOIN statuses s ON s.id = r.status_id WHERE r.public_code = :code AND s.code = 'waiting' FOR UPDATE OF r");
+            $query->execute(['code' => $code]);
+            $requestId = $query->fetchColumn();
+            if ($requestId === false) {
+                $this->pdo->rollBack();
+                return false;
+            }
+            $this->pdo->prepare("UPDATE requests SET status_id = (SELECT id FROM statuses WHERE code = 'in_progress'), updated_at = NOW() WHERE id = :id")
+                ->execute(['id' => $requestId]);
+            $this->history((int) $requestId, $actorId, 'resume', ['from' => 'waiting', 'to' => 'in_progress', 'observation' => $note, 'manager_coordinated' => '1']);
+            $this->pdo->commit();
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->pdo->inTransaction()) { $this->pdo->rollBack(); }
+            throw $exception;
+        }
+    }
+
+    public function setAvailability(int $userId, bool $available, ?string $note = null): bool
+    {
+        $query = $this->pdo->prepare("UPDATE users SET is_available = :available, availability_note = :note, updated_at = NOW()
+            WHERE id = :id AND is_active = TRUE AND role_id IN (SELECT id FROM roles WHERE code IN ('technician', 'csi_manager'))");
+        $query->bindValue('available', $available, PDO::PARAM_BOOL);
+        $query->bindValue('note', $note, $note === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $query->bindValue('id', $userId, PDO::PARAM_INT);
+        $query->execute();
+        return $query->rowCount() > 0;
+    }
+
+    public function listAvailableForSelfAssign(int $limit = 30): array
+    {
+        $query = $this->pdo->prepare("SELECT r.public_code, r.title, r.created_at, a.name AS area_name, p.name AS priority_name, p.code AS priority_code
+            FROM requests r
+            JOIN statuses s ON s.id = r.status_id
+            JOIN areas a ON a.id = r.area_id
+            LEFT JOIN priorities p ON p.id = r.priority_id
+            LEFT JOIN request_assignments ra ON ra.request_id = r.id AND ra.ended_at IS NULL
+            WHERE s.is_terminal = FALSE AND ra.id IS NULL
+            ORDER BY p.sort_order DESC NULLS LAST, r.created_at ASC, r.id ASC
+            LIMIT :limit");
+        $query->bindValue('limit', max(1, min($limit, 100)), PDO::PARAM_INT);
+        $query->execute();
+        return $query->fetchAll();
+    }
+
+    public function selfAssign(string $code, int $technicianId): bool
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $requestQuery = $this->pdo->prepare('SELECT r.id, s.is_terminal FROM requests r JOIN statuses s ON s.id = r.status_id WHERE r.public_code = :code FOR UPDATE OF r');
+            $requestQuery->execute(['code' => $code]);
+            $request = $requestQuery->fetch();
+            if ($request === false || (bool) $request['is_terminal']) {
+                $this->pdo->rollBack();
+                return false;
+            }
+            $existing = $this->pdo->prepare('SELECT 1 FROM request_assignments WHERE request_id = :id AND ended_at IS NULL FOR UPDATE');
+            $existing->execute(['id' => $request['id']]);
+            if ($existing->fetchColumn() !== false) {
+                $this->pdo->rollBack();
+                return false;
+            }
+            $userCheck = $this->pdo->prepare("SELECT 1 FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = :id AND u.is_active = TRUE AND r.code IN ('technician', 'csi_manager')");
+            $userCheck->execute(['id' => $technicianId]);
+            if ($userCheck->fetchColumn() === false) {
+                $this->pdo->rollBack();
+                return false;
+            }
+            $this->pdo->prepare('INSERT INTO request_assignments (request_id, technician_id, assigned_by) VALUES (:request, :technician, :actor)')
+                ->execute(['request' => $request['id'], 'technician' => $technicianId, 'actor' => $technicianId]);
+            $this->history((int) $request['id'], $technicianId, 'self_assigned', ['technician_id' => $technicianId]);
+            $this->pdo->commit();
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->pdo->inTransaction()) { $this->pdo->rollBack(); }
+            throw $exception;
+        }
+    }
+
     /** @return list<array{id:int,name:string}> */
     private function options(string $sql): array
     {

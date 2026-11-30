@@ -121,6 +121,59 @@ final class PdoRequestRepository implements RequestRepository
         }
     }
 
+    public function hasPotentialDuplicate(int $requesterId, string $title): bool
+    {
+        $query = $this->pdo->prepare("SELECT 1 FROM requests WHERE requester_id = :requester AND LOWER(TRIM(title)) = LOWER(TRIM(:title)) AND created_at >= NOW() - INTERVAL '7 days' LIMIT 1");
+        $query->execute(['requester' => $requesterId, 'title' => $title]);
+        return $query->fetchColumn() !== false;
+    }
+
+    /** @param array{type?:?string,category_id?:?int,priority_id?:?int} $options */
+    public function createRetrospective(int $requesterId, int $actorId, int $areaId, string $title, string $description, string $channel, ?string $assetCode, string $solution, string $mode, ?string $effectiveAt, array $options = []): string
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $worker = $this->pdo->prepare("SELECT 1 FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = :id AND u.is_active = TRUE AND r.code = 'worker' FOR SHARE OF u");
+            $worker->execute(['id' => $requesterId]);
+            if ($worker->fetchColumn() === false) { throw new \InvalidArgumentException('Solicitante no disponible.'); }
+            $type = $options['type'] ?? null;
+            $categoryId = $options['category_id'] ?? null;
+            $priorityId = $options['priority_id'] ?? null;
+            $sequence = (int) $this->pdo->query("SELECT nextval('request_public_number_seq')")->fetchColumn();
+            $code = sprintf('CSI-%s-%06d', (new \DateTimeImmutable('now', new \DateTimeZone('America/Lima')))->format('Y'), $sequence);
+            $insert = $this->pdo->prepare("INSERT INTO requests (public_code, requester_id, registered_by, origin_channel, area_id, status_id, category_id, priority_id, request_type, title, description, asset_code, service_mode, effective_at)
+                VALUES (:code, :requester, :actor, :channel, :area, (SELECT id FROM statuses WHERE code = 'resolved'), :category, :priority, :type, :title, :description, :asset, :mode, :effective_at) RETURNING id");
+            $insert->execute([
+                'code' => $code, 'requester' => $requesterId, 'actor' => $actorId, 'channel' => $channel,
+                'area' => $areaId, 'category' => $categoryId, 'priority' => $priorityId, 'type' => $type,
+                'title' => $title, 'description' => $description, 'asset' => $assetCode,
+                'mode' => $mode, 'effective_at' => $effectiveAt,
+            ]);
+            $requestId = (int) $insert->fetchColumn();
+            $this->pdo->prepare('INSERT INTO request_assignments (request_id, technician_id, assigned_by) VALUES (:request, :technician, :actor)')
+                ->execute(['request' => $requestId, 'technician' => $actorId, 'actor' => $actorId]);
+            $this->pdo->prepare('INSERT INTO request_solutions (request_id, author_id, solution) VALUES (:request, :author, :solution)')
+                ->execute(['request' => $requestId, 'author' => $actorId, 'solution' => $solution]);
+            $details = [
+                'requester_id' => $requesterId,
+                'origin_channel' => $channel,
+                'mode' => $mode,
+                'observation' => $solution,
+                'retrospective' => true,
+            ];
+            if ($effectiveAt !== null) {
+                $details['effective_at'] = $effectiveAt;
+            }
+            $this->pdo->prepare("INSERT INTO request_history (request_id, actor_id, action, details) VALUES (:request, :actor, 'retrospective_resolved', CAST(:details AS JSONB))")
+                ->execute(['request' => $requestId, 'actor' => $actorId, 'details' => json_encode($details, JSON_THROW_ON_ERROR)]);
+            $this->pdo->commit();
+            return $code;
+        } catch (Throwable $exception) {
+            if ($this->pdo->inTransaction()) { $this->pdo->rollBack(); }
+            throw $exception;
+        }
+    }
+
     public function activeWorkers(): array
     {
         $rows = $this->pdo->query("SELECT u.id, u.full_name AS name, u.area_id FROM users u JOIN roles r ON r.id = u.role_id WHERE r.code = 'worker' AND u.is_active = TRUE ORDER BY u.full_name, u.id")->fetchAll();

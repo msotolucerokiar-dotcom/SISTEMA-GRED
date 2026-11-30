@@ -134,6 +134,123 @@ final class ResponsableCsiFlowTest extends TestCase
         }
     }
 
+    public function testIncrementBOperationsWaitingRetrospectiveAvailabilityAndSelfAssign(): void
+    {
+        $container = ContainerFactory::build();
+        $pdo = $container->get(PDO::class);
+        $area = (int) $pdo->query('SELECT id FROM areas ORDER BY id LIMIT 1')->fetchColumn();
+        $password = 'ResponsableCsiV1#2026';
+        $ids = [];
+        $emails = [];
+        $codes = [];
+        try {
+            foreach (['worker', 'csi_manager', 'technician'] as $role) {
+                $email = 'resp-b-' . bin2hex(random_bytes(8)) . '@example.test';
+                $insert = $pdo->prepare('INSERT INTO users (role_id, area_id, email, full_name, password_hash) VALUES ((SELECT id FROM roles WHERE code = :role), :area, :email, :name, :hash) RETURNING id');
+                $insert->execute(['role' => $role, 'area' => $area, 'email' => $email, 'name' => 'Resp B ' . $role, 'hash' => password_hash($password, PASSWORD_ARGON2ID)]);
+                $ids[] = (int) $insert->fetchColumn();
+                $emails[] = $email;
+            }
+            [$manager, $managerCsrf] = $this->login($emails[1], $password);
+            [$technician, $techCsrf] = $this->login($emails[2], $password);
+
+            // 1. Self-assign denied by default for technician
+            self::assertSame(403, $this->request('GET', '/technician/available', '', $technician)[0]);
+
+            // Create unassigned request via manager
+            [$p1, , $h1] = $this->request('POST', '/csi/requests/new', http_build_query([
+                '_csrf' => $managerCsrf,
+                'requester' => $ids[0],
+                'area' => $area,
+                'channel' => 'in_person',
+                'title' => 'Caso para autoasignación y espera',
+                'description' => 'Descripción para probar autoasignación, apoyo y espera.',
+                'initial_note' => 'NOTA_PRIVADA_NO_VISIBLE_ANTES_DE_TOMAR',
+            ]), $manager);
+            self::assertSame(303, $p1);
+            preg_match('~Location: /csi/requests/(CSI-[0-9]{4}-[0-9]+)~i', implode("\n", $h1), $m1);
+            $code = $m1[1] ?? '';
+            self::assertNotSame('', $code);
+            $codes[] = $code;
+
+            // Grant request.self_assign to technician, verify minimal list hides private note, take atomically, second take -> 409
+            self::assertSame(303, $this->request('POST', '/csi/users/' . $ids[2] . '/permissions', http_build_query([
+                '_csrf' => $managerCsrf, 'permission' => 'request.self_assign', 'enabled' => '1',
+            ]), $manager)[0]);
+            [$availStatus, $availHtml] = $this->request('GET', '/technician/available', '', $technician);
+            self::assertSame(200, $availStatus);
+            self::assertStringContainsString($code, $availHtml);
+            self::assertStringNotContainsString('NOTA_PRIVADA_NO_VISIBLE_ANTES_DE_TOMAR', $availHtml);
+            self::assertSame(303, $this->request('POST', '/technician/available/' . $code . '/take', http_build_query(['_csrf' => $techCsrf]), $technician)[0]);
+            self::assertSame(409, $this->request('POST', '/technician/available/' . $code . '/take', http_build_query(['_csrf' => $techCsrf]), $technician)[0]);
+
+            // 2. Technician starts & puts in waiting; check workload separates waiting from submitted
+            self::assertSame(303, $this->request('POST', '/technician/requests/' . $code . '/progress', http_build_query([
+                '_csrf' => $techCsrf, 'status' => 'in_progress', 'observation' => 'Revisión inicial.', 'mode' => 'in_person',
+            ]), $technician)[0]);
+            self::assertSame(303, $this->request('POST', '/technician/requests/' . $code . '/action', http_build_query([
+                '_csrf' => $techCsrf, 'action' => 'wait', 'reason' => 'Dependencia externa', 'observation' => 'Esperando repuesto de red.',
+            ]), $technician)[0]);
+
+            $insights = $container->get(PdoInsightsRepository::class);
+            $workloadRow = array_values(array_filter($insights->technicianWorkload(), static fn (array $r): bool => $r['id'] === $ids[2]))[0] ?? null;
+            self::assertNotNull($workloadRow);
+            self::assertSame(1, $workloadRow['waiting_count']);
+            self::assertContains($code, array_column($insights->waitingImpediments(20), 'public_code'));
+
+            // 3. Manager posts support note without changing status or owner, then resumes waiting
+            self::assertSame(303, $this->request('POST', '/csi/requests/' . $code . '/support', http_build_query([
+                '_csrf' => $managerCsrf, 'observation' => 'Coordinado con almacén para entrega.', 'support_mode' => 'remote',
+            ]), $manager)[0]);
+            $detailAfterSupport = $container->get(PdoManagementRepository::class)->find($code);
+            self::assertSame('waiting', $detailAfterSupport['status_code']);
+            self::assertSame($ids[2], (int) $detailAfterSupport['technician_id']);
+            self::assertSame(303, $this->request('POST', '/csi/requests/' . $code . '/resume', http_build_query([
+                '_csrf' => $managerCsrf, 'observation' => 'Repuesto entregado, continuar atención.',
+            ]), $manager)[0]);
+            self::assertSame('in_progress', $container->get(PdoManagementRepository::class)->find($code)['status_code']);
+
+            // 4. Availability toggle separate from is_active
+            self::assertSame(303, $this->request('POST', '/csi/team/availability', http_build_query([
+                '_csrf' => $managerCsrf, 'user_id' => $ids[2], 'available' => '0', 'note' => 'Comisión externa',
+            ]), $manager)[0]);
+            $workloadAfterAvail = array_values(array_filter($insights->technicianWorkload(), static fn (array $r): bool => $r['id'] === $ids[2]))[0];
+            self::assertFalse($workloadAfterAvail['is_available']);
+            self::assertSame('Comisión externa', $workloadAfterAvail['availability_note']);
+
+            // 5. Retrospective registration: denied for technician, future date -> 422, valid -> 303 resolved
+            self::assertSame(403, $this->request('GET', '/csi/requests/retrospective', '', $technician)[0]);
+            self::assertSame(422, $this->request('POST', '/csi/requests/retrospective', http_build_query([
+                '_csrf' => $managerCsrf, 'requester' => $ids[0], 'area' => $area, 'channel' => 'phone',
+                'mode' => 'remote', 'effective_date' => '2099-01-01', 'title' => 'Atención futura inválida',
+                'description' => 'No debe aceptarse fecha futura.', 'solution' => 'Solución de prueba.',
+            ]), $manager)[0]);
+            [$rStatus, , $rHeaders] = $this->request('POST', '/csi/requests/retrospective', http_build_query([
+                '_csrf' => $managerCsrf, 'requester' => $ids[0], 'area' => $area, 'channel' => 'phone',
+                'mode' => 'remote', 'effective_date' => '2026-11-28', 'title' => 'Atención retrospectiva real',
+                'description' => 'Se atendió por soporte remoto directo.', 'solution' => 'Se restableció la configuración de red.',
+            ]), $manager);
+            self::assertSame(303, $rStatus);
+            preg_match('~Location: /csi/requests/(CSI-[0-9]{4}-[0-9]+)~i', implode("\n", $rHeaders), $rm);
+            $retroCode = $rm[1] ?? '';
+            self::assertNotSame('', $retroCode);
+            $codes[] = $retroCode;
+            $retroDetail = $container->get(PdoManagementRepository::class)->find($retroCode);
+            self::assertSame('resolved', $retroDetail['status_code']);
+            self::assertSame('remote', $retroDetail['service_mode']);
+        } finally {
+            foreach ($codes as $c) {
+                $pdo->prepare('DELETE FROM requests WHERE public_code = :code')->execute(['code' => $c]);
+            }
+            foreach ($ids as $id) {
+                $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $id]);
+            }
+            foreach ($emails as $email) {
+                $pdo->prepare('DELETE FROM login_attempts WHERE email = :email')->execute(['email' => $email]);
+            }
+        }
+    }
+
     /** @return array{string,string} */
     private function login(string $email, string $password): array
     {

@@ -110,23 +110,23 @@ final class PdoInsightsRepository implements InsightsRepository
     public function technicianWorkload(): array
     {
         $summary = $this->pdo->query("SELECT u.id, u.full_name AS name, role.code AS role_code,
+                u.is_available, u.availability_note,
                 COUNT(r.id) FILTER (WHERE s.is_terminal = FALSE) AS open_count,
                 COUNT(r.id) FILTER (WHERE s.code = 'pending') AS pending_count,
                 COUNT(r.id) FILTER (WHERE s.code = 'in_progress') AS in_progress_count,
-                COUNT(r.id) FILTER (WHERE s.code = 'in_progress' AND EXISTS (
-                    SELECT 1 FROM request_tasks t WHERE t.request_id = r.id AND t.state = 'submitted'
-                )) AS waiting_count,
+                COUNT(r.id) FILTER (WHERE s.code = 'waiting') AS waiting_count,
                 COUNT(r.id) FILTER (WHERE s.code = 'resolved') AS resolved_count,
                 COUNT(r.id) FILTER (WHERE s.is_terminal = FALSE AND GREATEST(r.updated_at, ra.assigned_at,
                     COALESCE((SELECT MAX(h.created_at) FROM request_history h WHERE h.request_id = r.id), r.created_at)) < NOW() - INTERVAL '48 hours') AS stale_count,
-                COUNT(r.id) FILTER (WHERE s.is_terminal = FALSE AND p.code IN ('high', 'urgent')) AS high_priority_count
+                COUNT(r.id) FILTER (WHERE s.is_terminal = FALSE AND p.code IN ('high', 'urgent')) AS high_priority_count,
+                MAX(GREATEST(r.updated_at, ra.assigned_at)) AS last_activity_at
             FROM users u JOIN roles role ON role.id = u.role_id
             LEFT JOIN request_assignments ra ON ra.technician_id = u.id AND ra.ended_at IS NULL
             LEFT JOIN requests r ON r.id = ra.request_id
             LEFT JOIN statuses s ON s.id = r.status_id
             LEFT JOIN priorities p ON p.id = r.priority_id
             WHERE u.is_active = TRUE AND role.code IN ('technician', 'csi_manager')
-            GROUP BY u.id, role.code
+            GROUP BY u.id, role.code, u.is_available, u.availability_note
             ORDER BY open_count DESC, u.full_name ASC")->fetchAll();
         $cases = $this->pdo->query('SELECT technician_id, public_code, title, status_name FROM (
                 SELECT ra.technician_id, r.public_code, r.title, s.name AS status_name,
@@ -143,13 +143,35 @@ final class PdoInsightsRepository implements InsightsRepository
         }
         return array_map(static fn (array $row): array => [
             'id' => (int) $row['id'], 'name' => $row['name'], 'role_code' => $row['role_code'],
+            'is_available' => (bool) $row['is_available'], 'availability_note' => $row['availability_note'],
             'open_count' => (int) $row['open_count'], 'pending_count' => (int) $row['pending_count'],
             'in_progress_count' => (int) $row['in_progress_count'], 'resolved_count' => (int) $row['resolved_count'],
             'waiting_count' => (int) $row['waiting_count'],
             'high_priority_count' => (int) $row['high_priority_count'],
             'stale_count' => (int) $row['stale_count'],
+            'last_activity_at' => $row['last_activity_at'],
             'cases' => $casesByTechnician[(int) $row['id']] ?? [],
         ], $summary);
+    }
+
+    /** @return list<array<string,mixed>> */
+    public function waitingImpediments(int $limit): array
+    {
+        $query = $this->pdo->prepare("SELECT r.public_code, r.title, r.updated_at, a.name AS area_name,
+                tech.full_name AS technician_name,
+                (SELECT h.details->>'reason' FROM request_history h WHERE h.request_id = r.id AND h.action = 'wait' ORDER BY h.id DESC LIMIT 1) AS wait_reason,
+                (SELECT h.details->>'observation' FROM request_history h WHERE h.request_id = r.id AND h.action IN ('wait', 'impediment', 'support_note') ORDER BY h.id DESC LIMIT 1) AS last_note
+            FROM requests r
+            JOIN statuses s ON s.id = r.status_id
+            JOIN areas a ON a.id = r.area_id
+            LEFT JOIN request_assignments ra ON ra.request_id = r.id AND ra.ended_at IS NULL
+            LEFT JOIN users tech ON tech.id = ra.technician_id
+            WHERE s.code = 'waiting'
+            ORDER BY r.updated_at ASC, r.id ASC
+            LIMIT :limit");
+        $query->bindValue('limit', $limit, PDO::PARAM_INT);
+        $query->execute();
+        return $query->fetchAll();
     }
 
     public function activeDelegatedTasks(int $limit): array

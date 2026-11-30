@@ -10,8 +10,8 @@
 |---|---|---|---|
 | Preparación | Rama, baseline PHPUnit, lectura de especificaciones | Completado | Baseline 56/833 OK |
 | A | Fundamentos y gestión de solicitudes (`RF-R02–R07, R24; R01, R04–R06, R13, R17`) | Completado | Migración 015, `/csi/requests/new`, `/manage`, filtros `type`/`channel`, expediente V2; 57/57 OK |
-| B | Operación y colaboración (`RF-R08–R13, R26; R03, R07–R09, R13–R14`) | En progreso | — |
-| C | Continuidad, equipo y administración (`RF-R14–R16, R21–R25; R10–R13, R18–R19, R22`) | Pendiente | — |
+| B | Operación y colaboración (`RF-R08–R13, R26; R03, R07–R09, R13–R14`) | Completado | Migración 016, `waiting` separado de `submitted`, `/support`, `/resume`, `/take`, `/retrospective`, `/csi/team/availability`, `/technician/available`; `ResponsableCsiFlowTest` 2/2 (62 assertions) |
+| C | Continuidad, equipo y administración (`RF-R14–R16, R21–R25; R10–R13, R18–R19, R22`) | En progreso | — |
 | D | Actividad, indicadores y reportes (`RF-R01, R17–R20; R02, R05, R15–R16`) | Pendiente | — |
 | E | Interfaz aprobada, integración, verificación responsive y publicación (`RF-R01–R26; R20–R24`) | Pendiente | — |
 

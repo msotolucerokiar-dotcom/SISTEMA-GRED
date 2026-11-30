@@ -124,6 +124,7 @@ final class ContainerFactory
              GetTechnicianWorkspace::class => new GetTechnicianWorkspace($assigned),
              RecordTechnicianAction::class => new RecordTechnicianAction($assigned),
              CreateRequestForOther::class => new CreateRequestForOther($requests),
+             \App\Application\Support\RegisterRetrospectiveRequest::class => new \App\Application\Support\RegisterRetrospectiveRequest($requests),
             UpdateAssignedRequest::class => new UpdateAssignedRequest($assigned),
             TaskRepository::class => $tasks,
             PdoTaskRepository::class => $tasks,
