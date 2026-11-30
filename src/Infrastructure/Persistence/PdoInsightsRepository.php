@@ -189,9 +189,11 @@ final class PdoInsightsRepository implements InsightsRepository
         return $query->fetchAll();
     }
 
-    public function recentActivityForManager(int $limit, int $offset = 0): array
+    /** @param array<string,mixed> $filters */
+    public function recentActivityForManager(int $limit, int $offset = 0, array $filters = []): array
     {
-        $query = $this->pdo->prepare("SELECT h.id, h.action, h.created_at AS event_at, r.public_code,
+        [$where, $params] = $this->activityWhere($filters);
+        $query = $this->pdo->prepare("SELECT h.id, h.action, h.details, h.created_at AS event_at, r.public_code, r.title,
                 actor.full_name AS actor_name, requester.full_name AS requester_name,
                 area.name AS area_name, assigned.full_name AS technician_name,
                 previous.full_name AS previous_name, intern.full_name AS intern_name
@@ -203,17 +205,131 @@ final class PdoInsightsRepository implements InsightsRepository
             LEFT JOIN users assigned ON assigned.id = NULLIF(h.details->>'technician_id', '')::bigint
             LEFT JOIN users previous ON previous.id = NULLIF(h.details->>'previous_technician_id', '')::bigint
             LEFT JOIN request_tasks task ON task.id = NULLIF(h.details->>'task_id', '')::bigint
-            LEFT JOIN users intern ON intern.id = task.intern_id
+            LEFT JOIN users intern ON intern.id = task.intern_id" . $where . "
             ORDER BY h.created_at DESC, h.id DESC LIMIT :limit OFFSET :offset");
+        $this->bind($query, $params);
         $query->bindValue('limit', $limit, PDO::PARAM_INT);
         $query->bindValue('offset', $offset, PDO::PARAM_INT);
         $query->execute();
         return $query->fetchAll();
     }
 
-    public function countActivityForManager(): int
+    /** @param array<string,mixed> $filters */
+    public function countActivityForManager(array $filters = []): int
     {
-        return (int) $this->pdo->query('SELECT COUNT(*) FROM request_history')->fetchColumn();
+        [$where, $params] = $this->activityWhere($filters);
+        $query = $this->pdo->prepare('SELECT COUNT(*) FROM request_history h JOIN requests r ON r.id = h.request_id' . $where);
+        $query->execute($params);
+        return (int) $query->fetchColumn();
+    }
+
+    /** @param array<string,mixed> $filters @return array{string,array<string,mixed>} */
+    private function activityWhere(array $filters): array
+    {
+        $clauses = [];
+        $params = [];
+        $search = is_string($filters['search'] ?? null) ? trim($filters['search']) : '';
+        if ($search !== '') {
+            $clauses[] = "(r.public_code ILIKE :act_search OR r.title ILIKE :act_title OR COALESCE(h.details->>'observation', '') ILIKE :act_obs)";
+            $term = '%' . $this->escapeLike($search) . '%';
+            $params['act_search'] = $term;
+            $params['act_title'] = $term;
+            $params['act_obs'] = $term;
+        }
+        $action = is_string($filters['action'] ?? null) ? trim($filters['action']) : '';
+        if ($action !== '') {
+            $clauses[] = 'h.action = :act_action';
+            $params['act_action'] = $action;
+        }
+        $actor = filter_var($filters['actor'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
+        if ($actor > 0) {
+            $clauses[] = 'h.actor_id = :act_actor';
+            $params['act_actor'] = $actor;
+        }
+        foreach (['from', 'to'] as $key) {
+            $val = is_string($filters[$key] ?? null) ? trim($filters[$key]) : '';
+            if ($val !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/D', $val)) {
+                if ($key === 'from') {
+                    $clauses[] = "h.created_at >= (CAST(:act_from AS DATE) AT TIME ZONE 'America/Lima')";
+                    $params['act_from'] = $val;
+                } else {
+                    $clauses[] = "h.created_at < ((CAST(:act_to AS DATE) + INTERVAL '1 day') AT TIME ZONE 'America/Lima')";
+                    $params['act_to'] = $val;
+                }
+            }
+        }
+        return [$clauses === [] ? '' : ' WHERE ' . implode(' AND ', $clauses), $params];
+    }
+
+    public function operationalReport(array $filters): array
+    {
+        $from = is_string($filters['from'] ?? null) ? $filters['from'] : (new \DateTimeImmutable('-30 days', new \DateTimeZone('America/Lima')))->format('Y-m-d');
+        $to = is_string($filters['to'] ?? null) ? $filters['to'] : (new \DateTimeImmutable('today', new \DateTimeZone('America/Lima')))->format('Y-m-d');
+
+        $cohortTotal = $this->countFiltered($filters);
+        $cohortStatuses = $this->countByStatus($filters);
+
+        $eventQuery = $this->pdo->prepare("SELECT
+                COUNT(*) FILTER (WHERE h.action IN ('assigned', 'reassigned', 'self_assigned')) AS assignments_events,
+                COUNT(DISTINCT h.request_id) FILTER (WHERE h.action IN ('assigned', 'reassigned', 'self_assigned')) AS assignments_cases,
+                COUNT(DISTINCT h.request_id) FILTER (WHERE h.action IN ('started', 'quick_started')) AS first_attention_cases,
+                COUNT(*) FILTER (WHERE h.action IN ('resolved', 'retrospective_resolved')) AS resolved_events,
+                COUNT(DISTINCT h.request_id) FILTER (WHERE h.action IN ('resolved', 'retrospective_resolved')) AS resolved_cases,
+                COUNT(*) FILTER (WHERE h.action = 'reopen') AS reopened_events,
+                COUNT(DISTINCT h.request_id) FILTER (WHERE h.action = 'reopen') AS reopened_cases,
+                COUNT(*) FILTER (WHERE h.action = 'task_approved') AS tasks_approved_events
+            FROM request_history h
+            WHERE h.created_at >= (CAST(:from_date AS DATE) AT TIME ZONE 'America/Lima')
+              AND h.created_at < ((CAST(:to_date AS DATE) + INTERVAL '1 day') AT TIME ZONE 'America/Lima')");
+        $eventQuery->execute(['from_date' => $from, 'to_date' => $to]);
+        $events = $eventQuery->fetch() ?: [];
+
+        $actorQuery = $this->pdo->prepare("SELECT u.id, u.full_name AS name,
+                COUNT(*) AS total_events,
+                COUNT(DISTINCT h.request_id) AS unique_cases,
+                COUNT(*) FILTER (WHERE h.action IN ('started', 'quick_started')) AS started_events,
+                COUNT(*) FILTER (WHERE h.action IN ('resolved', 'retrospective_resolved')) AS resolved_events,
+                COUNT(*) FILTER (WHERE h.action = 'reopen') AS reopened_events
+            FROM request_history h
+            JOIN users u ON u.id = h.actor_id
+            WHERE h.created_at >= (CAST(:from_date AS DATE) AT TIME ZONE 'America/Lima')
+              AND h.created_at < ((CAST(:to_date AS DATE) + INTERVAL '1 day') AT TIME ZONE 'America/Lima')
+            GROUP BY u.id, u.full_name
+            ORDER BY total_events DESC, u.full_name ASC");
+        $actorQuery->execute(['from_date' => $from, 'to_date' => $to]);
+        $byActor = array_map(static fn (array $r): array => [
+            'id' => (int) $r['id'],
+            'name' => $r['name'],
+            'total_events' => (int) $r['total_events'],
+            'unique_cases' => (int) $r['unique_cases'],
+            'started_events' => (int) $r['started_events'],
+            'resolved_events' => (int) $r['resolved_events'],
+            'reopened_events' => (int) $r['reopened_events'],
+        ], $actorQuery->fetchAll());
+
+        [$where, $params] = $this->where($filters);
+        $areaQuery = $this->pdo->prepare('SELECT a.name, COUNT(*) AS total' . self::JOINS . $where . ' GROUP BY a.id, a.name ORDER BY total DESC, a.name ASC');
+        $areaQuery->execute($params);
+        $byArea = array_map(static fn (array $r): array => ['name' => $r['name'], 'total' => (int) $r['total']], $areaQuery->fetchAll());
+
+        $modeQuery = $this->pdo->prepare("SELECT COALESCE(r.service_mode, 'unregistered') AS mode, COUNT(*) AS total" . self::JOINS . $where . " GROUP BY COALESCE(r.service_mode, 'unregistered') ORDER BY total DESC");
+        $modeQuery->execute($params);
+        $byMode = array_map(static fn (array $r): array => ['mode' => $r['mode'], 'total' => (int) $r['total']], $modeQuery->fetchAll());
+
+        $snapshot = $this->pdo->query("SELECT
+                COUNT(*) FILTER (WHERE s.code = 'pending') AS pending,
+                COUNT(*) FILTER (WHERE s.code = 'in_progress') AS in_progress,
+                COUNT(*) FILTER (WHERE s.code = 'waiting') AS waiting,
+                (SELECT COUNT(*) FROM request_tasks WHERE state = 'submitted') AS tasks_submitted
+            FROM requests r JOIN statuses s ON s.id = r.status_id")->fetch() ?: [];
+
+        return [
+            'range' => ['from' => $from, 'to' => $to],
+            'cohort' => ['total' => $cohortTotal, 'statuses' => $cohortStatuses, 'by_area' => $byArea, 'by_mode' => $byMode],
+            'flow' => array_map('intval', $events),
+            'by_actor' => $byActor,
+            'current_snapshot' => array_map('intval', $snapshot),
+        ];
     }
 
     public function managerFollowUp(int $limit): array

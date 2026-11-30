@@ -33,10 +33,17 @@ interface InsightsRepository
     /** @return list<array<string,mixed>> */
     public function activeDelegatedTasks(int $limit): array;
 
-    /** @return list<array<string,mixed>> */
-    public function recentActivityForManager(int $limit, int $offset = 0): array;
+    /** @param array<string,mixed> $filters @return list<array<string,mixed>> */
+    public function recentActivityForManager(int $limit, int $offset = 0, array $filters = []): array;
 
-    public function countActivityForManager(): int;
+    /** @param array<string,mixed> $filters */
+    public function countActivityForManager(array $filters = []): int;
+
+    /** @return list<array<string,mixed>> */
+    public function waitingImpediments(int $limit): array;
+
+    /** @param array<string,mixed> $filters @return array<string,mixed> */
+    public function operationalReport(array $filters): array;
 
     /** @return array{in_progress:list<array<string,mixed>>,updates:list<array<string,mixed>>,reassigned:list<array<string,mixed>>,resolved:list<array<string,mixed>>,pending_validation:list<array<string,mixed>>} */
     public function managerFollowUp(int $limit): array;

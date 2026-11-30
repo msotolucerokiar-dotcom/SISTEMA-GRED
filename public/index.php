@@ -374,7 +374,16 @@ if ($path === '/technician/activity') {
     if ($user === null) { header('Location: /#acceso', true, 303); exit; }
     if (!$canAccess->execute($user, 'request.view_assigned')) { http_response_code(403); require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php'; exit; }
     if ($method !== 'GET') { http_response_code(405); header('Allow: GET'); require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit; }
-    $activity = $container->get(AssignedRequestRepository::class)->personalActivity($user->id, 50);
+    $activitySearch = is_string($_GET['search'] ?? null) ? mb_substr(trim($_GET['search']), 0, 100) : '';
+    $activityType = is_string($_GET['type'] ?? null) ? trim($_GET['type']) : '';
+    $activityPage = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
+    $activityResult = $container->get(AssignedRequestRepository::class)->personalActivityPaginated(
+        $user->id,
+        ['search' => $activitySearch, 'type' => $activityType],
+        $activityPage,
+        20
+    );
+    $activity = $activityResult['items'];
     require dirname(__DIR__) . '/src/Presentation/Views/technician-activity.php'; exit;
 }
 
@@ -883,11 +892,18 @@ if ($path === '/csi/activity') {
     }
     if ($method !== 'GET') { http_response_code(405); header('Allow: GET'); require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit; }
     $insights = $container->get(InsightsRepository::class);
-    $activityTotal = $insights->countActivityForManager();
+    $activityFilters = [
+        'search' => is_string($_GET['search'] ?? null) ? mb_substr(trim($_GET['search']), 0, 100) : '',
+        'action' => is_string($_GET['event'] ?? null) ? trim($_GET['event']) : '',
+        'actor' => filter_var($_GET['actor'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0,
+        'from' => is_string($_GET['from'] ?? null) ? trim($_GET['from']) : '',
+        'to' => is_string($_GET['to'] ?? null) ? trim($_GET['to']) : '',
+    ];
+    $activityTotal = $insights->countActivityForManager($activityFilters);
     $activityPages = max(1, (int) ceil($activityTotal / 20));
     $activityPage = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
     $activityPage = min($activityPage, $activityPages);
-    $managerActivity = $insights->recentActivityForManager(20, ($activityPage - 1) * 20);
+    $managerActivity = $insights->recentActivityForManager(20, ($activityPage - 1) * 20, $activityFilters);
     $activityFullPage = true;
     require dirname(__DIR__) . '/src/Presentation/Views/manager-activity-page.php';
     exit;

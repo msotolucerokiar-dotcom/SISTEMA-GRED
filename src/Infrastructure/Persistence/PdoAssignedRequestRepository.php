@@ -50,6 +50,39 @@ final class PdoAssignedRequestRepository implements AssignedRequestRepository
         return $query->fetchAll();
     }
 
+    public function personalActivityPaginated(int $technicianId, array $filters, int $page, int $limit = 20): array
+    {
+        $where = ' WHERE h.actor_id = :actor';
+        $params = ['actor' => $technicianId];
+        $search = is_string($filters['search'] ?? null) ? trim($filters['search']) : '';
+        if ($search !== '') {
+            $where .= ' AND (r.public_code ILIKE :search_code OR r.title ILIKE :search_title)';
+            $term = '%' . $search . '%';
+            $params['search_code'] = $term;
+            $params['search_title'] = $term;
+        }
+        $type = is_string($filters['type'] ?? null) ? trim($filters['type']) : '';
+        if ($type !== '') {
+            $where .= ' AND h.action = :action';
+            $params['action'] = $type;
+        }
+        $count = $this->pdo->prepare('SELECT COUNT(*) FROM request_history h JOIN requests r ON r.id = h.request_id' . $where);
+        $count->execute($params);
+        $total = (int) $count->fetchColumn();
+        $pages = max(1, (int) ceil($total / $limit));
+        $page = min(max(1, $page), $pages);
+        $query = $this->pdo->prepare('SELECT h.action, h.created_at, r.public_code, r.title,
+            EXISTS (SELECT 1 FROM request_assignments a WHERE a.request_id = r.id AND a.technician_id = :owner AND a.ended_at IS NULL) AS can_open
+            FROM request_history h JOIN requests r ON r.id = h.request_id' . $where .
+            ' ORDER BY h.created_at DESC, h.id DESC LIMIT :limit OFFSET :offset');
+        $query->bindValue('owner', $technicianId, PDO::PARAM_INT);
+        foreach ($params as $k => $v) { $query->bindValue($k, $v); }
+        $query->bindValue('limit', $limit, PDO::PARAM_INT);
+        $query->bindValue('offset', ($page - 1) * $limit, PDO::PARAM_INT);
+        $query->execute();
+        return ['items' => $query->fetchAll(), 'total' => $total, 'page' => $page, 'pages' => $pages];
+    }
+
     public function workspace(int $technicianId, string $tab, string $search, string $sort, int $page): array
     {
         $base = ' FROM requests r JOIN request_assignments ra ON ra.request_id = r.id AND ra.ended_at IS NULL

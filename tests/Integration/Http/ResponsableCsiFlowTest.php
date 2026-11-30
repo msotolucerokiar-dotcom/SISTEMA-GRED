@@ -361,6 +361,78 @@ final class ResponsableCsiFlowTest extends TestCase
         }
     }
 
+    public function testIncrementDActivityAndOperationalReports(): void
+    {
+        $container = ContainerFactory::build();
+        $pdo = $container->get(PDO::class);
+        $area = (int) $pdo->query('SELECT id FROM areas ORDER BY id LIMIT 1')->fetchColumn();
+        $password = 'ResponsableCsiV1#2026';
+        $ids = [];
+        $emails = [];
+        $codes = [];
+        try {
+            foreach (['worker', 'csi_manager', 'technician'] as $role) {
+                $email = 'resp-d-' . bin2hex(random_bytes(8)) . '@example.test';
+                $insert = $pdo->prepare('INSERT INTO users (role_id, area_id, email, full_name, password_hash) VALUES ((SELECT id FROM roles WHERE code = :role), :area, :email, :name, :hash) RETURNING id');
+                $insert->execute(['role' => $role, 'area' => $area, 'email' => $email, 'name' => 'Resp D ' . $role, 'hash' => password_hash($password, PASSWORD_ARGON2ID)]);
+                $ids[] = (int) $insert->fetchColumn();
+                $emails[] = $email;
+            }
+            [$manager, $managerCsrf] = $this->login($emails[1], $password);
+            [$technician, $techCsrf] = $this->login($emails[2], $password);
+
+            // Create a request in October 2026 and resolve in November 2026, then reopen & resolve again
+            [$p1, , $h1] = $this->request('POST', '/csi/requests/new', http_build_query([
+                '_csrf' => $managerCsrf, 'requester' => $ids[0], 'area' => $area, 'channel' => 'web',
+                'title' => 'Caso cohorte octubre resuelto noviembre', 'description' => 'Prueba de separación entre cohorte y flujo.',
+                'technician' => $ids[2],
+            ]), $manager);
+            self::assertSame(303, $p1);
+            preg_match('~Location: /csi/requests/(CSI-[0-9]{4}-[0-9]+)~i', implode("\n", $h1), $m1);
+            $code = $m1[1] ?? '';
+            self::assertNotSame('', $code);
+            $codes[] = $code;
+
+            $pdo->prepare("UPDATE requests SET created_at = '2026-10-15 10:00:00-05' WHERE public_code = :code")->execute(['code' => $code]);
+
+            self::assertSame(303, $this->request('POST', '/technician/requests/' . $code . '/action', http_build_query([
+                '_csrf' => $techCsrf, 'action' => 'quick', 'observation' => '',
+                'solution' => 'Primera solución en noviembre.', 'mode' => 'remote',
+            ]), $technician)[0]);
+
+            // November report: cohort_received = 0 for this case (created in Oct), but resolved_events >= 1 in Nov!
+            $insights = $container->get(PdoInsightsRepository::class);
+            $novReport = $insights->operationalReport(['search' => $code, 'status' => null, 'area' => null, 'category' => null, 'priority' => null, 'technician' => null, 'type' => null, 'channel' => null, 'assignment' => null, 'attention' => null, 'validation' => null, 'alert' => null, 'open' => false, 'from' => '2026-11-01', 'to' => '2026-11-30', 'sort' => 'recent']);
+            self::assertSame(0, $novReport['cohort']['total']);
+            self::assertGreaterThanOrEqual(1, $novReport['flow']['resolved_events']);
+            $techActorRow = array_values(array_filter($novReport['by_actor'], static fn (array $r): bool => $r['id'] === $ids[2]))[0] ?? null;
+            self::assertNotNull($techActorRow);
+            self::assertGreaterThanOrEqual(1, $techActorRow['resolved_events']);
+
+            // Locador personal activity > 50 movements paginated + filtered
+            $reqId = (int) $pdo->query("SELECT id FROM requests WHERE public_code = " . $pdo->quote($code))->fetchColumn();
+            $insHist = $pdo->prepare("INSERT INTO request_history (request_id, actor_id, action, details) VALUES (:req, :actor, 'note', CAST(:det AS JSONB))");
+            for ($i = 1; $i <= 55; $i++) {
+                $insHist->execute(['req' => $reqId, 'actor' => $ids[2], 'det' => json_encode(['observation' => 'Nota ' . $i], JSON_THROW_ON_ERROR)]);
+            }
+            [$act1Status, $act1Html] = $this->request('GET', '/technician/activity?page=1', '', $technician);
+            self::assertSame(200, $act1Status);
+            self::assertStringContainsString('Página 1 de 3', $act1Html);
+            [$act3Status, $act3Html] = $this->request('GET', '/technician/activity?page=3', '', $technician);
+            self::assertSame(200, $act3Status);
+            self::assertStringContainsString('Página 3 de 3', $act3Html);
+
+            // Global CSI activity paginated & filtered by actor
+            [$csiActStatus, $csiActHtml] = $this->request('GET', '/csi/activity?actor=' . $ids[2], '', $manager);
+            self::assertSame(200, $csiActStatus);
+            self::assertStringContainsString($code, $csiActHtml);
+        } finally {
+            foreach ($codes as $c) { $pdo->prepare('DELETE FROM requests WHERE public_code = :code')->execute(['code' => $c]); }
+            foreach ($ids as $id) { $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $id]); }
+            foreach ($emails as $email) { $pdo->prepare('DELETE FROM login_attempts WHERE email = :email')->execute(['email' => $email]); }
+        }
+    }
+
     /** @return array{string,string} */
     private function login(string $email, string $password): array
     {

@@ -12,8 +12,8 @@
 | A | Fundamentos y gestión de solicitudes (`RF-R02–R07, R24; R01, R04–R06, R13, R17`) | Completado | Migración 015, `/csi/requests/new`, `/manage`, filtros `type`/`channel`, expediente V2; 57/57 OK |
 | B | Operación y colaboración (`RF-R08–R13, R26; R03, R07–R09, R13–R14`) | Completado | Migración 016, `waiting` separado de `submitted`, `/support`, `/resume`, `/take`, `/retrospective`, `/csi/team/availability`, `/technician/available`; `ResponsableCsiFlowTest` 2/2 (62 assertions) |
 | C | Continuidad, equipo y administración (`RF-R14–R16, R21–R25; R10–R13, R18–R19, R22`) | Completado | Migración 017 (`session_version`), bloqueo de baja/revocación con pendientes, `/csi/team/transfer`, `/csi/users/{id}/reset-password`, `/technician/users/new`, `/csi/catalog/*`; 12/12 OK |
-| D | Actividad, indicadores y reportes (`RF-R01, R17–R20; R02, R05, R15–R16`) | En progreso | — |
-| E | Interfaz aprobada, integración, verificación responsive y publicación (`RF-R01–R26; R20–R24`) | Pendiente | — |
+| D | Actividad, indicadores y reportes (`RF-R01, R17–R20; R02, R05, R15–R16`) | Completado | Actividad global y personal paginadas/filtradas, cohorte vs flujo por evento y autor real en `PdoInsightsRepository::operationalReport`; 4/4 (112 assertions) |
+| E | Interfaz aprobada, integración, verificación responsive y publicación (`RF-R01–R26; R20–R24`) | En progreso | — |
 
 ## Matriz de requisitos (RF-R01–R26)
 
