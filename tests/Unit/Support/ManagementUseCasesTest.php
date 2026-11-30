@@ -61,6 +61,16 @@ final class ManagementUseCasesTest extends TestCase
         (new ClassifyRequest($repo))->executePartial('SOL-2026-000001', null, 999, 5);
     }
 
+    public function testTypeClassificationAllowsOnlyKnownTypes(): void
+    {
+        $repo = new FakeManagementRepository();
+        $useCase = new ClassifyRequest($repo);
+        self::assertTrue($useCase->executeType('CSI-2026-000001', 'incident', 5));
+        self::assertSame(['CSI-2026-000001', 'incident', 5], $repo->classified);
+        $this->expectException(InvalidRequest::class);
+        $useCase->executeType('CSI-2026-000001', 'other', 5);
+    }
+
     public function testAssignmentRejectsInactiveOrNonTechnician(): void
     {
         $repo = new FakeManagementRepository();
@@ -92,5 +102,6 @@ final class FakeManagementRepository implements ManagementRepository
     public function technicians(): array { return [['id' => 7, 'name' => 'Técnico']]; }
     public function classify(string $code, int $categoryId, int $priorityId, int $actorId): bool { $this->classified = [$code, $categoryId, $priorityId, $actorId]; return true; }
     public function classifyPartial(string $code, ?int $categoryId, ?int $priorityId, int $actorId): bool { $this->classified = [$code, $categoryId, $priorityId, $actorId]; return true; }
+    public function classifyType(string $code, string $type, int $actorId): bool { $this->classified = [$code, $type, $actorId]; return true; }
     public function assign(string $code, int $technicianId, int $actorId): bool { $this->assigned = [$code, $technicianId, $actorId]; return true; }
 }

@@ -23,5 +23,6 @@ interface ManagementRepository
     public function technicians(): array;
     public function classify(string $code, int $categoryId, int $priorityId, int $actorId): bool;
     public function classifyPartial(string $code, ?int $categoryId, ?int $priorityId, int $actorId): bool;
+    public function classifyType(string $code, string $type, int $actorId): bool;
     public function assign(string $code, int $technicianId, int $actorId): bool;
 }

@@ -19,7 +19,8 @@ $csrf = $session->csrfToken();
 <?php if ($user->can('request.classify') && !$isFinished): ?>
 <section id="clasificar-solicitud" class="scroll-mt-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
 <h2 class="text-xl font-bold">Clasificar y priorizar</h2>
-<p class="mt-2 text-sm text-slate-600">Gestiona la categor&iacute;a y la prioridad de forma independiente.</p>
+<p class="mt-2 text-sm text-slate-600">Gestiona el tipo, la categor&iacute;a y la prioridad de forma independiente.</p>
+<form action="/csi/requests/<?= $e($request['public_code']) ?>/classify-type" method="post" class="mt-4 space-y-4"><input type="hidden" name="_csrf" value="<?= $e($csrf) ?>"><label for="request-type" class="block font-semibold">Tipo de solicitud</label><select id="request-type" name="type" required class="min-h-12 w-full rounded-lg border border-slate-300 px-3 text-base"><option value="">Selecciona un tipo</option><?php foreach (['incident' => 'Incidencia', 'service' => 'Solicitud de servicio', 'consultation' => 'Consulta'] as $value => $label): ?><option value="<?= $value ?>" <?= ($request['request_type'] ?? null) === $value ? 'selected' : '' ?>><?= $label ?></option><?php endforeach; ?></select><button type="submit" class="min-h-12 rounded-lg bg-institutional-700 px-4 font-bold text-white">Guardar tipo</button></form>
 <?php if (isset($formErrors['classification']) || isset($formErrors['classify']) || isset($formErrors['classify-category']) || isset($formErrors['classify-priority'])): ?><p role="alert" class="mt-3 rounded-lg bg-rose-50 p-3 text-sm font-semibold text-rose-900"><?= $e($formErrors['classification'] ?? $formErrors['classify'] ?? $formErrors['classify-category'] ?? $formErrors['classify-priority']) ?></p><?php endif; ?>
 <form action="/csi/requests/<?= $e($request['public_code']) ?>/classify-category" method="post" class="mt-4 space-y-4">
 <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">

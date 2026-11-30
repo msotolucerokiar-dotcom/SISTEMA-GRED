@@ -31,4 +31,12 @@ final class ClassifyRequest
         }
         return $this->requests->classifyPartial($code, $categoryId, $priorityId, $actorId);
     }
+
+    public function executeType(string $code, string $type, int $actorId): bool
+    {
+        if ($actorId < 1 || !in_array($type, ['incident', 'service', 'consultation'], true)) {
+            throw new InvalidRequest(['classification' => 'Selecciona un tipo de solicitud válido.']);
+        }
+        return $this->requests->classifyType($code, $type, $actorId);
+    }
 }

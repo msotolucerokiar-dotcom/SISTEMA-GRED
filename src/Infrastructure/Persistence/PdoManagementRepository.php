@@ -40,7 +40,7 @@ final class PdoManagementRepository implements ManagementRepository
     public function find(string $code): ?array
     {
         $query = $this->pdo->prepare(
-            'SELECT r.public_code, r.title, r.description, r.created_at, r.category_id, r.priority_id,
+            'SELECT r.public_code, r.title, r.description, r.created_at, r.category_id, r.priority_id, r.request_type,
                     s.name AS status_name, s.code AS status_code, a.name AS area_name, u.full_name AS requester_name,
                     u.email AS requester_email, c.name AS category_name, p.name AS priority_name,
                     tech.id AS technician_id, tech.full_name AS technician_name
@@ -130,6 +130,23 @@ final class PdoManagementRepository implements ManagementRepository
         }
     }
 
+    public function classifyType(string $code, string $type, int $actorId): bool
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $requestId = $this->lockRequest($code);
+            if ($requestId === null) { $this->pdo->rollBack(); return false; }
+            $update = $this->pdo->prepare('UPDATE requests SET request_type = :type, updated_at = NOW() WHERE id = :id');
+            $update->execute(['type' => $type, 'id' => $requestId]);
+            $this->history($requestId, $actorId, 'classified', ['request_type' => $type]);
+            $this->pdo->commit();
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->pdo->inTransaction()) { $this->pdo->rollBack(); }
+            throw $exception;
+        }
+    }
+
     public function assign(string $code, int $technicianId, int $actorId): bool
     {
         $this->pdo->beginTransaction();
@@ -193,7 +210,7 @@ final class PdoManagementRepository implements ManagementRepository
         return (int) $row['id'];
     }
 
-    /** @param array<string,int|null> $details */
+    /** @param array<string,int|string|null> $details */
     private function history(int $requestId, int $actorId, string $action, array $details): void
     {
         $query = $this->pdo->prepare('INSERT INTO request_history (request_id, actor_id, action, details) VALUES (:request, :actor, :action, CAST(:details AS JSONB))');

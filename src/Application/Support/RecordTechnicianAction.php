@@ -19,7 +19,11 @@ final class RecordTechnicianAction
         if (!in_array($action, ['note', 'internal_note', 'wait', 'resume', 'quick', 'impediment', 'cancel', 'reopen'], true)) {
             $errors['action'] = 'Selecciona una acción válida.';
         }
-        if (mb_strlen($observation) < 5 || mb_strlen($observation) > 2000) {
+        if ($action === 'quick') {
+            if (mb_strlen($observation) > 2000) {
+                $errors['observation'] = 'El diagnóstico no debe superar los 2000 caracteres.';
+            }
+        } elseif (mb_strlen($observation) < 5 || mb_strlen($observation) > 2000) {
             $errors['observation'] = 'Describe lo ocurrido en 5 a 2000 caracteres.';
         }
         if ($action === 'quick' && (mb_strlen($solution) < 5 || mb_strlen($solution) > 5000)) {

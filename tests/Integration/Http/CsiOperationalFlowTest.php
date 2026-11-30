@@ -23,6 +23,7 @@ final class CsiOperationalFlowTest extends TestCase
         $emails = [];
         $password = bin2hex(random_bytes(16));
         $code = null;
+        $otherCode = null;
         try {
             foreach (['worker', 'csi_manager', 'technician', 'intern'] as $role) {
                 $email = 'csi-operational-' . bin2hex(random_bytes(8)) . '@example.test';
@@ -46,6 +47,14 @@ final class CsiOperationalFlowTest extends TestCase
             preg_match('~Location: /requests/(CSI-[0-9]{4}-[0-9]+)~i', implode("\n", $createdHeaders), $createdCode);
             $code = $createdCode[1] ?? null;
             self::assertNotNull($code);
+            [$otherStatus, , $otherHeaders] = $this->request('POST', '/requests/new', http_build_query([
+                '_csrf' => $formCsrf[1] ?? '', 'title' => 'Solicitud ajena sin asignar',
+                'description' => 'No debe ser accesible por request.classify sin asignación.', 'area' => $area,
+            ]), $worker);
+            self::assertSame(303, $otherStatus);
+            preg_match('~Location: /requests/(CSI-[0-9]{4}-[0-9]+)~i', implode("\n", $otherHeaders), $otherCreated);
+            $otherCode = $otherCreated[1] ?? null;
+            self::assertNotNull($otherCode);
 
             self::assertSame(403, $this->request('GET', '/csi/requests', '', $technician)[0]);
             self::assertSame(403, $this->request('GET', '/csi/reports', '', $technician)[0]);
@@ -72,14 +81,30 @@ final class CsiOperationalFlowTest extends TestCase
             self::assertSame(200, $workspaceStatus);
             self::assertStringContainsString($code, $workspaceHtml);
             self::assertStringContainsString('Mi estación técnica', $workspaceHtml);
+            self::assertStringContainsString('tech-current-empty', $workspaceHtml);
             self::assertStringContainsString('Iniciar atención', $workspaceHtml);
+            self::assertStringContainsString('#atencion-rapida', $workspaceHtml);
+            self::assertStringNotContainsString('href="/technician/validations"', $workspaceHtml);
+            self::assertSame(403, $this->request('GET', '/technician/validations', '', $technician)[0]);
             self::assertStringNotContainsString('href="/csi/users"', $workspaceHtml);
+            [$listStatus, $listHtml] = $this->request('GET', '/technician/requests?tab=pending&search=' . rawurlencode($code) . '&sort=recent', '', $technician);
+            self::assertSame(200, $listStatus);
+            self::assertStringContainsString('Catálogo completo de atenciones', $listHtml);
+            self::assertStringContainsString($code, $listHtml);
+            self::assertStringContainsString('#atencion-rapida', $listHtml);
             [$emptyStatus, $emptyHtml] = $this->request('GET', '/dashboard?tab=pending&search=' . rawurlencode('sin-coincidencias-' . $code), '', $technician);
             self::assertSame(200, $emptyStatus);
             self::assertStringContainsString('No hay solicitudes con estos filtros', $emptyHtml);
 
             self::assertSame(303, $this->grant($manager, $managerCsrf, $ids[2], 'request.classify', '1'));
             $management = $container->get(PdoManagementRepository::class);
+            self::assertSame(403, $this->request('GET', '/csi/requests', '', $technician)[0]);
+            self::assertSame(403, $this->request('GET', '/csi/requests/' . $otherCode, '', $technician)[0]);
+            self::assertSame(403, $this->request('POST', '/csi/requests/' . $otherCode . '/classify', http_build_query([
+                '_csrf' => $techCsrf, 'category' => $management->categories()[0]['id'], 'priority' => $management->priorities()[0]['id'],
+            ]), $technician)[0]);
+            self::assertSame(404, $this->request('GET', '/csi/attachments/1', '', $technician)[0]);
+            self::assertSame(200, $this->request('GET', '/csi/requests/' . $code, '', $technician)[0]);
             self::assertSame(303, $this->request('POST', '/csi/requests/' . $code . '/classify', http_build_query([
                 '_csrf' => $techCsrf, 'category' => $management->categories()[0]['id'], 'priority' => $management->priorities()[0]['id'],
             ]), $technician)[0]);
@@ -98,7 +123,9 @@ final class CsiOperationalFlowTest extends TestCase
             self::assertSame(419, $this->request('POST', '/csi/intern-supervision', http_build_query(['technician' => $ids[2], 'intern' => $ids[3], 'operation' => 'grant']), $manager)[0]);
             self::assertSame(303, $this->request('POST', '/csi/intern-supervision', http_build_query(['_csrf' => $managerCsrf, 'technician' => $ids[2], 'intern' => $ids[3], 'operation' => 'grant']), $manager)[0]);
             self::assertSame(200, $this->request('GET', '/technician/activity', '', $technician)[0]);
+            self::assertSame(200, $this->request('GET', '/technician/validations', '', $technician)[0]);
             self::assertSame(303, $this->request('POST', '/technician/requests/' . $code . '/delegate', http_build_query(['_csrf' => $techCsrf, 'intern' => $ids[3], 'instructions' => 'Revisar cable y conexión de la impresora.']), $technician)[0]);
+            self::assertStringNotContainsString('id="atencion-rapida"', $this->request('GET', '/technician/requests/' . $code, '', $technician)[1]);
             $taskId = (int) $container->get(PdoTaskRepository::class)->listForIntern($ids[3])[0]['id'];
             self::assertSame(403, $this->request('GET', '/intern/tasks/' . $taskId, '', $worker)[0]);
             self::assertSame(200, $this->request('GET', '/intern/tasks/' . $taskId, '', $intern)[0]);
@@ -119,9 +146,14 @@ final class CsiOperationalFlowTest extends TestCase
             self::assertSame(303, $this->request('POST', '/csi/requests/' . $code . '/delegate', http_build_query(['_csrf' => $managerCsrf, 'intern' => $ids[3], 'instructions' => 'Comprobar otra vez la conectividad.']), $manager)[0]);
             $cancelId = (int) $container->get(PdoTaskRepository::class)->listForIntern($ids[3])[0]['id'];
             self::assertSame(303, $this->request('POST', '/technician/tasks/' . $cancelId . '/cancel', http_build_query(['_csrf' => $techCsrf]), $technician)[0]);
-            self::assertSame(303, $this->request('POST', '/technician/requests/' . $code . '/progress', http_build_query(['_csrf' => $techCsrf, 'status' => 'in_progress', 'observation' => 'Atención iniciada.']), $technician)[0]);
+            self::assertSame(303, $this->request('POST', '/technician/requests/' . $code . '/progress', http_build_query(['_csrf' => $techCsrf, 'status' => 'in_progress', 'observation' => 'Atención iniciada.', 'mode' => 'in_person']), $technician)[0]);
             self::assertContains($code, array_column($container->get(PdoInsightsRepository::class)->managerFollowUp(50)['in_progress'], 'public_code'));
-            self::assertSame(303, $this->request('POST', '/technician/requests/' . $code . '/progress', http_build_query(['_csrf' => $techCsrf, 'status' => 'resolved', 'observation' => 'Trabajo validado.', 'solution' => 'Impresora reconectada.']), $technician)[0]);
+            self::assertSame(303, $this->request('POST', '/technician/requests/' . $code . '/progress', http_build_query(['_csrf' => $techCsrf, 'status' => 'resolved', 'observation' => '', 'solution' => 'Impresora reconectada.', 'mode' => 'in_person']), $technician)[0]);
+            self::assertSame(303, $this->request('POST', '/csi/requests/' . $otherCode . '/assign', http_build_query(['_csrf' => $managerCsrf, 'technician' => $ids[2]]), $manager)[0]);
+            self::assertSame(303, $this->request('POST', '/technician/requests/' . $otherCode . '/action', http_build_query([
+                '_csrf' => $techCsrf, 'action' => 'quick', 'observation' => '',
+                'solution' => 'Se configuró acceso remoto sin incidencias.', 'mode' => 'remote',
+            ]), $technician)[0]);
             $followUp = $container->get(PdoInsightsRepository::class)->managerFollowUp(50);
             self::assertNotContains($code, array_column($followUp['in_progress'], 'public_code'));
             self::assertContains($code, array_column($followUp['resolved'], 'public_code'));
@@ -132,6 +164,7 @@ final class CsiOperationalFlowTest extends TestCase
             self::assertSame(['granted', 'revoked', 'granted', 'revoked', 'granted', 'revoked', 'granted', 'revoked'], $history->fetchAll(PDO::FETCH_COLUMN));
         } finally {
             if ($code !== null) { $delete = $pdo->prepare('DELETE FROM requests WHERE public_code = :code'); $delete->execute(['code' => $code]); }
+            if ($otherCode !== null) { $delete = $pdo->prepare('DELETE FROM requests WHERE public_code = :code'); $delete->execute(['code' => $otherCode]); }
             if (isset($ids[2])) { $pdo->prepare('DELETE FROM intern_supervision WHERE technician_id = :id')->execute(['id' => $ids[2]]); }
             foreach ($ids as $id) { $delete = $pdo->prepare('DELETE FROM users WHERE id = :id'); $delete->execute(['id' => $id]); }
             foreach ($emails as $email) { $delete = $pdo->prepare('DELETE FROM login_attempts WHERE email = :email'); $delete->execute(['email' => $email]); }
