@@ -99,4 +99,4 @@ Acceso y recorrido:
 
 ## Entrega e integración
 
-La rama de trabajo es `feature/locador-complete-v1`. Tras la aprobación del solicitante, se integra en `main` mediante avance rápido cuando sea posible y se publica sin force-push. La rama `revision/responsable-csi-v1` permanece separada; la compatibilidad entre ambas se documenta arriba y no implica integrar todo su alcance.
+La rama de trabajo `feature/locador-complete-v1` se integró en `main` mediante avance rápido, sin force-push. La rama `revision/responsable-csi-v1` permanece separada; la compatibilidad entre ambas se documenta arriba y no implica integrar todo su alcance.
