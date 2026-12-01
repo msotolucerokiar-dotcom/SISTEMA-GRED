@@ -48,7 +48,7 @@ final class PdoRequestRepository implements RequestRepository
         }
     }
 
-    public function createForOther(int $requesterId, int $actorId, int $areaId, string $title, string $description, string $channel, ?string $assetCode): string
+    public function createForOther(int $requesterId, int $actorId, int $areaId, string $title, string $description, string $channel, ?string $assetCode, bool $assignToActor = false): string
     {
         $this->pdo->beginTransaction();
         try {
@@ -65,6 +65,17 @@ final class PdoRequestRepository implements RequestRepository
             $history = $this->pdo->prepare("INSERT INTO request_history (request_id, actor_id, action, details) VALUES (:request, :actor, 'created', CAST(:details AS JSONB))");
             $history->execute(['request' => $requestId, 'actor' => $actorId,
                 'details' => json_encode(['requester_id' => $requesterId, 'origin_channel' => $channel], JSON_THROW_ON_ERROR)]);
+            if ($assignToActor) {
+                $actor = $this->pdo->prepare("SELECT u.id FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = :id AND u.is_active = TRUE AND r.code = 'technician' FOR SHARE OF u");
+                $actor->execute(['id' => $actorId]);
+                if ($actor->fetchColumn() === false) { throw new \InvalidArgumentException('Solo un locador activo puede autoasignarse la solicitud.'); }
+                $assignment = $this->pdo->prepare('INSERT INTO request_assignments (request_id, technician_id, assigned_by) VALUES (:request, :technician, :actor)');
+                $assignment->execute(['request' => $requestId, 'technician' => $actorId, 'actor' => $actorId]);
+                $assignedHistory = $this->pdo->prepare("INSERT INTO request_history (request_id, actor_id, action, details) VALUES (:request, :actor, 'assigned', CAST(:details AS JSONB))");
+                $assignedHistory->execute(['request' => $requestId, 'actor' => $actorId,
+                    'details' => json_encode(['technician_id' => $actorId, 'previous_technician_id' => null, 'self_assigned' => true], JSON_THROW_ON_ERROR)]);
+                $this->pdo->prepare('UPDATE requests SET updated_at = NOW() WHERE id = :id')->execute(['id' => $requestId]);
+            }
             $this->pdo->commit();
             return $code;
         } catch (Throwable $exception) {

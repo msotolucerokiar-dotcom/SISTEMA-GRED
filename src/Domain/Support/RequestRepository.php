@@ -9,7 +9,7 @@ interface RequestRepository
     /** @param list<array{key:string,name:string,mime:string,size:int}> $attachments */
     public function create(int $requesterId, int $areaId, string $title, string $description, array $attachments): string;
 
-    public function createForOther(int $requesterId, int $actorId, int $areaId, string $title, string $description, string $channel, ?string $assetCode): string;
+    public function createForOther(int $requesterId, int $actorId, int $areaId, string $title, string $description, string $channel, ?string $assetCode, bool $assignToActor = false): string;
 
     /** @return list<array{id:int,name:string,area_id:?int}> */
     public function activeWorkers(): array;

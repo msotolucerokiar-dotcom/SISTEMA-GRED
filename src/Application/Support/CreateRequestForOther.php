@@ -10,7 +10,7 @@ final class CreateRequestForOther
 {
     public function __construct(private readonly RequestRepository $requests) {}
 
-    public function execute(int $actorId, int $requesterId, int $areaId, string $title, string $description, string $channel, string $assetCode): string
+    public function execute(int $actorId, int $requesterId, int $areaId, string $title, string $description, string $channel, string $assetCode, bool $assignToActor = false): string
     {
         $title = trim($title);
         $description = trim($description);
@@ -27,6 +27,6 @@ final class CreateRequestForOther
         if (!in_array($channel, ['phone', 'whatsapp', 'in_person', 'email', 'other'], true)) { $errors['channel'] = 'Selecciona el canal por el que recibiste la solicitud.'; }
         if (mb_strlen($assetCode) > 80) { $errors['asset'] = 'El código patrimonial puede tener hasta 80 caracteres.'; }
         if ($errors !== []) { throw new InvalidRequest($errors); }
-        return $this->requests->createForOther($requesterId, $actorId, $areaId, $title, $description, $channel, $assetCode === '' ? null : $assetCode);
+        return $this->requests->createForOther($requesterId, $actorId, $areaId, $title, $description, $channel, $assetCode === '' ? null : $assetCode, $assignToActor);
     }
 }

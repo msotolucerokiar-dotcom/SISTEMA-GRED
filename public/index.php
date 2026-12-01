@@ -413,14 +413,14 @@ if (in_array($path, ['/technician/reports', '/technician/reports.csv', '/technic
         for ($n = 1; $n <= $report['pages']; $n++) { $allRows = [...$allRows, ...$repo->personalReport($user->id, $rawFilters, $n)['items']]; }
         if ($path === '/technician/reports.csv') {
             header('Content-Type: text/csv; charset=UTF-8'); header('Content-Disposition: attachment; filename="informe-personal-locador.csv"'); header('X-Content-Type-Options: nosniff');
-            $out = fopen('php://output', 'w'); fwrite($out, "\xEF\xBB\xBF"); fputcsv($out, ['Fecha de intervención', 'Código', 'Solicitud', 'Oficina', 'Categoría', 'Estado al registrar', 'Acción'], ';');
+            $out = fopen('php://output', 'w'); fwrite($out, "\xEF\xBB\xBF"); fputcsv($out, ['Fecha efectiva de actividad', 'Código', 'Solicitud', 'Oficina', 'Categoría', 'Estado al registrar', 'Acción'], ';');
             $safe = static fn (string $v): string => preg_match('/^[\\s]*[=+\\-@]/u', $v) === 1 ? "'" . $v : $v;
             foreach ($allRows as $row) { fputcsv($out, array_map($safe, [$row['event_at'], $row['public_code'], $row['title'], $row['area_name'] ?? '', $row['category_name'] ?? '', $row['status_name'], $personalActionLabels[$row['action']] ?? 'Movimiento registrado']), ';'); }
             fclose($out); exit;
         }
         $labels = $personalActionLabels;
         $pdfRows = array_map(static fn (array $row): array => ['public_code' => $row['public_code'], 'created_at' => $row['event_at'], 'status_name' => $labels[$row['action']] ?? $row['action'], 'requester_name' => $row['area_name'] ?? '', 'title' => $row['title']], $allRows);
-        $pdf = $container->get(PdfReport::class)->render($pdfRows, count($pdfRows), [], (string) ($rawFilters['from'] ?: '—'), (string) ($rawFilters['to'] ?: '—'), 'Informe personal de intervenciones', 'Oficina / asunto', 'Actividad');
+        $pdf = $container->get(PdfReport::class)->render($pdfRows, count($pdfRows), [], (string) ($rawFilters['from'] ?: '—'), (string) ($rawFilters['to'] ?: '—'), 'Informe personal de actividad', 'Oficina / asunto', 'Actividad');
         header('Content-Type: application/pdf'); header('Content-Disposition: attachment; filename="informe-personal-locador.pdf"'); header('Content-Length: ' . strlen($pdf)); header('X-Content-Type-Options: nosniff'); echo $pdf; exit;
     }
     $techActive = 'reports'; $techTitle = 'Mis informes';
@@ -563,18 +563,20 @@ if ($path === '/technician/requests/new') {
     $requestRepository = $container->get(RequestRepository::class);
     $workers = $requestRepository->activeWorkers();
     $areas = $requestRepository->activeAreas();
-    $form = ['requester' => '', 'area' => '', 'title' => '', 'description' => '', 'channel' => '', 'asset' => ''];
+    $form = ['requester' => '', 'area' => '', 'title' => '', 'description' => '', 'channel' => '', 'asset' => '', 'assign_to_self' => ''];
     $formErrors = [];
     if ($method === 'POST') {
         foreach ($form as $key => $_) { $form[$key] = is_string($_POST[$key] ?? null) ? $_POST[$key] : ''; }
         if (!$session->verifyCsrf($_POST['_csrf'] ?? null)) { http_response_code(419); $formErrors['form'] = 'El formulario venció. Recarga la página.'; }
+        elseif ($form['assign_to_self'] === '1' && !$canAccess->execute($user, 'request.self_assign_registered')) { http_response_code(403); require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php'; exit; }
         else {
             try {
                 $code = $container->get(\App\Application\Support\CreateRequestForOther::class)->execute(
-                    $user->id, (int) $form['requester'], (int) $form['area'], $form['title'], $form['description'], $form['channel'], $form['asset']
+                    $user->id, (int) $form['requester'], (int) $form['area'], $form['title'], $form['description'], $form['channel'], $form['asset'], $form['assign_to_self'] === '1'
                 );
                 header('Location: /dashboard?registered=' . rawurlencode($code), true, 303); exit;
             } catch (InvalidRequest $exception) { http_response_code(422); $formErrors = $exception->errors; }
+            catch (InvalidArgumentException) { http_response_code(409); $formErrors['form'] = 'No se pudo registrar la solicitud con los datos actuales. Actualiza la página y vuelve a intentarlo.'; }
         }
     }
     require dirname(__DIR__) . '/src/Presentation/Views/technician-request-new.php';

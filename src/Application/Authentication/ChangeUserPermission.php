@@ -15,6 +15,7 @@ final class ChangeUserPermission
         'request.delegate' => 'Delegar a practicantes',
         'report.view' => 'Consultar reportes',
         'request.register_for_other' => 'Registrar en nombre de un trabajador',
+        'request.self_assign_registered' => 'Autoasignarse una solicitud registrada',
         'request.cancel' => 'Cancelar con motivo',
         'request.reopen' => 'Reabrir solicitudes solucionadas',
         'request.close' => 'Cerrar solicitudes solucionadas',

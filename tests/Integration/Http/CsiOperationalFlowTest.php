@@ -171,6 +171,58 @@ final class CsiOperationalFlowTest extends TestCase
         }
     }
 
+    public function testAssistedRegistrationSelfAssignRequiresDelegatedPermission(): void
+    {
+        $container = ContainerFactory::build();
+        $pdo = $container->get(PDO::class);
+        $area = (int) $container->get(PdoRequestRepository::class)->activeAreas()[0]['id'];
+        $ids = []; $emails = []; $code = null;
+        $password = bin2hex(random_bytes(16));
+        try {
+            foreach (['worker', 'csi_manager', 'technician'] as $role) {
+                $email = 'self-assign-' . bin2hex(random_bytes(8)) . '@example.test';
+                $insert = $pdo->prepare('INSERT INTO users (role_id, area_id, email, full_name, password_hash) VALUES ((SELECT id FROM roles WHERE code = :role), :area, :email, :name, :hash) RETURNING id');
+                $insert->execute(['role' => $role, 'area' => $area, 'email' => $email, 'name' => 'Self assign ' . $role, 'hash' => password_hash($password, PASSWORD_ARGON2ID)]);
+                $ids[] = (int) $insert->fetchColumn(); $emails[] = $email;
+            }
+            [$manager, $managerCsrf] = $this->login($emails[1], $password);
+            [$technician] = $this->login($emails[2], $password);
+            self::assertSame(303, $this->grant($manager, $managerCsrf, $ids[2], 'request.register_for_other', '1'));
+            [$status, $form] = $this->request('GET', '/technician/requests/new', '', $technician);
+            self::assertSame(200, $status);
+            self::assertStringNotContainsString('name="assign_to_self"', $form);
+            preg_match('/name="_csrf" value="([a-f0-9]+)"/', $form, $csrf);
+            $base = ['_csrf' => $csrf[1] ?? '', 'requester' => $ids[0], 'area' => $area, 'channel' => 'phone', 'title' => 'Incidencia reportada por llamada', 'description' => 'El trabajador no puede acceder a la aplicación institucional.'];
+            self::assertSame(403, $this->request('POST', '/technician/requests/new', http_build_query([...$base, 'assign_to_self' => '1']), $technician)[0]);
+            self::assertSame(303, $this->grant($manager, $managerCsrf, $ids[2], 'request.self_assign_registered', '1'));
+            [$status, $form] = $this->request('GET', '/technician/requests/new', '', $technician);
+            self::assertSame(200, $status);
+            self::assertStringContainsString('name="assign_to_self"', $form);
+            preg_match('/name="_csrf" value="([a-f0-9]+)"/', $form, $csrf);
+            [$status, , $headers] = $this->request('POST', '/technician/requests/new', http_build_query([...$base, '_csrf' => $csrf[1] ?? '', 'assign_to_self' => '1']), $technician);
+            self::assertSame(303, $status);
+            preg_match('~Location: /dashboard\?registered=(CSI-[0-9]{4}-[0-9]+)~i', implode("\n", $headers), $match);
+            $code = $match[1] ?? null;
+            self::assertNotNull($code);
+            $query = $pdo->prepare('SELECT a.technician_id FROM request_assignments a JOIN requests r ON r.id = a.request_id WHERE r.public_code = :code AND a.ended_at IS NULL');
+            $query->execute(['code' => $code]);
+            self::assertSame($ids[2], (int) $query->fetchColumn());
+            $query = $pdo->prepare("SELECT COUNT(*) FROM request_history h JOIN requests r ON r.id = h.request_id WHERE r.public_code = :code AND h.action = 'assigned' AND h.details->>'self_assigned' = 'true'");
+            $query->execute(['code' => $code]);
+            self::assertSame(1, (int) $query->fetchColumn());
+            $query = $pdo->prepare("SELECT COUNT(*) FROM notifications n JOIN request_history h ON h.id = n.history_id JOIN requests r ON r.id = h.request_id WHERE r.public_code = :code AND h.action = 'assigned' AND n.recipient_id = :worker");
+            $query->execute(['code' => $code, 'worker' => $ids[0]]);
+            self::assertSame(1, (int) $query->fetchColumn(), 'La autoasignación debe avisar al trabajador solicitante.');
+            $query = $pdo->prepare("SELECT COUNT(*) FROM notifications n JOIN request_history h ON h.id = n.history_id JOIN requests r ON r.id = h.request_id WHERE r.public_code = :code AND h.action = 'assigned' AND n.recipient_id = :manager");
+            $query->execute(['code' => $code, 'manager' => $ids[1]]);
+            self::assertSame(1, (int) $query->fetchColumn(), 'La autoasignación debe avisar al Responsable CSI.');
+        } finally {
+            if ($code !== null) { $pdo->prepare('DELETE FROM requests WHERE public_code = :code')->execute(['code' => $code]); }
+            foreach ($ids as $id) { $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $id]); }
+            foreach ($emails as $email) { $pdo->prepare('DELETE FROM login_attempts WHERE email = :email')->execute(['email' => $email]); }
+        }
+    }
+
     private function grant(string $cookie, string $csrf, int $userId, string $permission, string $enabled): int
     {
         return $this->request('POST', '/csi/users/' . $userId . '/permissions', http_build_query(['_csrf' => $csrf, 'permission' => $permission, 'enabled' => $enabled]), $cookie)[0];
