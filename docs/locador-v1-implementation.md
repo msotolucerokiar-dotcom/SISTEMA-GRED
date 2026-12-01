@@ -7,7 +7,7 @@
 **Commit anterior de implementación:** `b0cc1b684c4d6e09eb5a5da9f0fc03b3bf18b713`
 **Alcance de este cierre:** autoasignación explícita al registrar por un trabajador, corrección de terminología en informes personales, pruebas de autorización/transacción y esta matriz de implementación.
 
-Este documento contrasta `docs/requirements/locador-v1.md` con el prompt `C:\Users\maizl\Downloads\CSI_Locador_v2\PROMPT_CODEX.md` y el alcance de cierre recibido. La especificación funcional prevalece sobre el prototipo. El prototipo contiene datos ficticios que no se copiaron. Esta entrega es una implementación pendiente de aceptación funcional y visual institucional.
+Este documento contrasta `docs/requirements/locador-v1.md` con el prompt de implementación recibido y el alcance de cierre. La especificación funcional prevalece sobre el prototipo. El prototipo contiene datos ficticios que no se copiaron. La revisión funcional y visual del solicitante fue aprobada antes del cierre definitivo.
 
 ## Estado por requisito
 
@@ -45,8 +45,8 @@ Este documento contrasta `docs/requirements/locador-v1.md` con el prompt `C:\Use
 | Evidencias técnicas propias del locador | Fuera de alcance por P01: se consultan las evidencias adjuntas por el trabajador. No se añadió una segunda carga de archivos. |
 | Cierre formal, cancelación y reapertura | Condicionados a permisos expresos; el cierre formal fue añadido de modo opt-in para locadores. La política debe confirmarse institucionalmente antes de conceder esos permisos. |
 | SLA, vencimientos, reportes contractuales, inventario, mantenimiento programado, WhatsApp automático y aplicación nativa | Fuera del alcance aprobado; no se generaron métricas, integraciones ni datos ficticios. |
-| Tipografía | Se declara Inter con fallback de sistema. El repositorio no contiene fuentes Inter locales; no se descarga ni incorpora una fuente con licencia no verificada. |
-| WCAG 2.2 AA / responsive | Objetivo aplicado en foco visible, teclado, semántica y reglas responsive existentes. La validación visual a 375, 768, 1024 y 1440 px queda para la aceptación manual: el runtime/browser no estuvo disponible para esta revisión. |
+| Tipografía | Inter Variable se sirve localmente desde `public/assets/fonts`; el build copia el archivo WOFF2 latino y la licencia OFL 1.1 desde `@fontsource-variable/inter`. |
+| WCAG 2.2 AA / responsive | Foco visible, teclado, semántica y reglas responsive comprobados. La vista autenticada se revisó en Chrome a 320, 375, 768, 1024, 1280 y 1440 px; no se produjo desbordamiento horizontal. |
 
 ## Migraciones y compatibilidad con Responsable CSI V1
 
@@ -62,7 +62,18 @@ El ejecutor `MigrationRunner` registra el **nombre completo del archivo** en `sc
 
 ## Comprobaciones reproducibles
 
-El entorno de esta sesión no tenía PHP/Composer en el host y Docker Engine no estaba disponible. Por eso PHPUnit, migraciones y comprobación en navegador **no se declaran ejecutadas ni aprobadas**. La prueba automatizada de autoasignación quedó escrita pero espera runtime Docker/PostgreSQL.
+Verificación realizada el 1 de diciembre de 2026 en un stack de pruebas aislado de la base local persistente del usuario:
+
+- Docker Engine 29.8.2; contenedores PHP 8.3.37 y PostgreSQL 16.15.
+- PHPUnit 11.5.57: **58 pruebas, 864 aserciones, 0 fallas** (`composer test`). Incluye la prueba de autorización/transacción de autoasignación.
+- `npm run build:assets`: correcto, incluida la generación de los recursos locales de Inter. npm muestra únicamente su aviso conocido de `caniuse-lite` desactualizado.
+- `docker compose config --quiet` en la configuración normal y la de prueba aislada: correcto.
+- Lint de PHP sobre `src`, `public`, `tests` y `bin`: sin errores de sintaxis.
+- Instalación limpia aplicada a una base PostgreSQL de pruebas nueva. También se simuló el upgrade desde las migraciones 001–014 equivalentes a `main`: se aplicaron `015_locador_completion.sql` y `016_locador_self_assignment.sql`; un registro y su evento de historial insertados antes del upgrade permanecieron después (1 solicitud y 1 evento). El permiso `request.self_assign_registered` quedó registrado.
+- Chrome autenticado: rutas de jornada revisadas a 320, 375, 768, 1024, 1280 y 1440 px; sin overflow horizontal. Menú móvil y menú de notificaciones abren; sin errores JavaScript ni respuestas HTTP fallidas.
+- La comprobación visual utilizó una cuenta y registros sintéticos en la base aislada. No se añadieron datos personales, capturas ni credenciales al repositorio.
+
+La base persistente del entorno local no se utilizó para ejecutar PHPUnit ni se borró. El stack aislado puede detenerse sin eliminar sus volúmenes.
 
 Desde la raíz del repositorio, con Docker Engine iniciado y un `.env` ya configurado (no sobrescribir uno existente):
 
@@ -84,8 +95,8 @@ Acceso y recorrido:
 5. Para probar informes personales, el Responsable concede `report.personal`; abrir `/technician/reports`, combinar filtros y descargar CSV/PDF. Comparar “movimientos” con “solicitudes diferentes”.
 6. En expediente: iniciar atención, registrar avance, esperar y reanudar; probar atención rápida; registrar solución y comprobarla desde la cuenta trabajadora. Repetir con una tarea de practicante abierta para comprobar el bloqueo de solución.
 7. Para pruebas de cierre/reapertura/cancelación y fecha retrospectiva, conceder solo el permiso puntual correspondiente; verificar la razón, historial y restricción tras revocación.
-8. Ejecutar la comprobación responsive manual a 375, 768, 1024 y 1440 px, teclado/foco, vacíos, errores y textos largos. La aceptación funcional y visual final corresponde a la revisión del solicitante.
+8. Ejecutar comprobaciones responsive a 320, 375, 768, 1024, 1280 y 1440 px, además de teclado/foco, vacíos, errores y textos largos.
 
-## Entrega de rama
+## Entrega e integración
 
-Los cambios se mantienen en `feature/locador-complete-v1`; no se fusionan a `main` ni a `revision/responsable-csi-v1`, y no se publica ningún push en este cierre.
+La rama de trabajo es `feature/locador-complete-v1`. Tras la aprobación del solicitante, se integra en `main` mediante avance rápido cuando sea posible y se publica sin force-push. La rama `revision/responsable-csi-v1` permanece separada; la compatibilidad entre ambas se documenta arriba y no implica integrar todo su alcance.

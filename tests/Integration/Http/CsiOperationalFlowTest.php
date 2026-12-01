@@ -80,7 +80,7 @@ final class CsiOperationalFlowTest extends TestCase
             [$workspaceStatus, $workspaceHtml] = $this->request('GET', '/dashboard?tab=pending&search=' . rawurlencode($code) . '&sort=priority', '', $technician);
             self::assertSame(200, $workspaceStatus);
             self::assertStringContainsString($code, $workspaceHtml);
-            self::assertStringContainsString('Mi estación técnica', $workspaceHtml);
+            self::assertStringContainsString('Mi jornada', $workspaceHtml);
             self::assertStringContainsString('tech-current-empty', $workspaceHtml);
             self::assertStringContainsString('Iniciar atención', $workspaceHtml);
             self::assertStringContainsString('#atencion-rapida', $workspaceHtml);
