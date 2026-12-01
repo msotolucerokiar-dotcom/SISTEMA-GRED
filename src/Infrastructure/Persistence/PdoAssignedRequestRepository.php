@@ -50,6 +50,39 @@ final class PdoAssignedRequestRepository implements AssignedRequestRepository
         return $query->fetchAll();
     }
 
+    public function personalReport(int $technicianId, array $filters, int $page): array
+    {
+        $from = is_string($filters['from'] ?? null) && preg_match('/^\\d{4}-\\d{2}-\\d{2}$/D', $filters['from']) ? $filters['from'] : '';
+        $to = is_string($filters['to'] ?? null) && preg_match('/^\\d{4}-\\d{2}-\\d{2}$/D', $filters['to']) ? $filters['to'] : '';
+        $category = filter_var($filters['category'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
+        $area = filter_var($filters['area'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
+        $status = is_string($filters['status'] ?? null) ? $filters['status'] : '';
+        $where = ' WHERE h.actor_id = :actor';
+        $params = ['actor' => $technicianId];
+        if (($filters['include_all'] ?? false) !== true) {
+            $where .= " AND h.action IN ('started', 'resolved', 'quick_started', 'note', 'wait', 'resume', 'impediment', 'retroactive', 'asset_recorded', 'internal_note', 'cancel', 'reopen', 'close')";
+        }
+        if ($from !== '') { $where .= " AND (COALESCE(h.occurred_at, h.created_at) AT TIME ZONE 'America/Lima')::date >= CAST(:from AS DATE)"; $params['from'] = $from; }
+        if ($to !== '') { $where .= " AND (COALESCE(h.occurred_at, h.created_at) AT TIME ZONE 'America/Lima')::date <= CAST(:to AS DATE)"; $params['to'] = $to; }
+        if ($category > 0) { $where .= ' AND h.category_id_snapshot = :category'; $params['category'] = $category; }
+        if ($area > 0) { $where .= ' AND h.area_id_snapshot = :area'; $params['area'] = $area; }
+        if (in_array($status, ['pending', 'in_progress', 'waiting', 'resolved', 'closed', 'cancelled'], true)) { $where .= ' AND COALESCE(NULLIF(h.details->>\'to\', \'\'), h.status_code_snapshot) = :status'; $params['status'] = $status; }
+        $joins = ' FROM request_history h JOIN requests r ON r.id = h.request_id LEFT JOIN areas a ON a.id = h.area_id_snapshot LEFT JOIN categories c ON c.id = h.category_id_snapshot';
+        $count = $this->pdo->prepare('SELECT COUNT(*)' . $joins . $where);
+        $count->execute($params);
+        $total = (int) $count->fetchColumn();
+        $distinct = $this->pdo->prepare('SELECT COUNT(DISTINCT h.request_id)' . $joins . $where);
+        $distinct->execute($params);
+        $requestsTotal = (int) $distinct->fetchColumn();
+        $pages = max(1, (int) ceil($total / 20));
+        $page = min(max(1, $page), $pages);
+        $list = $this->pdo->prepare("SELECT h.action, h.details, h.created_at, h.occurred_at, COALESCE(h.occurred_at, h.created_at) AS event_at, r.public_code, r.title, a.name AS area_name, c.name AS category_name, CASE COALESCE(NULLIF(h.details->>'to', ''), h.status_code_snapshot) WHEN 'pending' THEN 'Pendiente' WHEN 'in_progress' THEN 'En atención' WHEN 'waiting' THEN 'En espera' WHEN 'resolved' THEN 'Solucionada' WHEN 'closed' THEN 'Cerrada' WHEN 'cancelled' THEN 'Cancelada' ELSE 'Sin registro' END AS status_name, COALESCE(NULLIF(h.details->>'to', ''), h.status_code_snapshot) AS status_code, EXISTS (SELECT 1 FROM request_assignments active WHERE active.request_id = r.id AND active.technician_id = h.actor_id AND active.ended_at IS NULL) AS can_open" . $joins . $where . ' ORDER BY COALESCE(h.occurred_at, h.created_at) DESC, h.id DESC LIMIT 20 OFFSET :offset');
+        foreach ($params as $key => $value) { $list->bindValue($key, $value); }
+        $list->bindValue('offset', ($page - 1) * 20, PDO::PARAM_INT);
+        $list->execute();
+        return ['items' => $list->fetchAll(), 'total' => $total, 'requests_total' => $requestsTotal, 'page' => $page, 'pages' => $pages, 'filters' => ['from' => $from, 'to' => $to, 'category' => $category, 'area' => $area, 'status' => $status]];
+    }
+
     public function workspace(int $technicianId, string $tab, string $search, string $sort, int $page): array
     {
         $base = ' FROM requests r JOIN request_assignments ra ON ra.request_id = r.id AND ra.ended_at IS NULL
@@ -62,6 +95,7 @@ final class PdoAssignedRequestRepository implements AssignedRequestRepository
             COUNT(*) FILTER (WHERE s.code = 'waiting') AS waiting,
             COUNT(*) FILTER (WHERE s.code IN ('pending', 'in_progress', 'waiting')) AS active_total,
             COUNT(*) FILTER (WHERE s.code = 'cancelled') AS cancelled_total,
+            COUNT(*) FILTER (WHERE s.code = 'closed') AS closed_total,
             COUNT(*) AS assigned_total,
             (SELECT COUNT(*) FROM request_tasks task JOIN intern_supervision supervision
                 ON supervision.intern_id = task.intern_id AND supervision.technician_id = :supervisor AND supervision.ended_at IS NULL
@@ -86,12 +120,13 @@ final class PdoAssignedRequestRepository implements AssignedRequestRepository
             $params['status'] = $tab;
         }
         if ($search !== '') {
-            $where .= ' AND (r.public_code ILIKE :search_code OR r.title ILIKE :search_title OR a.name ILIKE :search_area OR u.full_name ILIKE :search_requester)';
+            $where .= ' AND (r.public_code ILIKE :search_code OR r.title ILIKE :search_title OR a.name ILIKE :search_area OR u.full_name ILIKE :search_requester OR COALESCE(r.asset_code, \'\') ILIKE :search_asset)';
             $term = '%' . $search . '%';
             $params['search_code'] = $term;
             $params['search_title'] = $term;
             $params['search_area'] = $term;
             $params['search_requester'] = $term;
+            $params['search_asset'] = $term;
         }
         $count = $this->pdo->prepare('SELECT COUNT(*)' . $where);
         $count->execute($params);
@@ -115,7 +150,7 @@ final class PdoAssignedRequestRepository implements AssignedRequestRepository
             ORDER BY r.updated_at DESC, r.id DESC LIMIT 1");
         $currentQuery->execute(['technician' => $technicianId]);
         $current = $currentQuery->fetch();
-        return ['pending' => (int) $counts['pending'], 'in_progress' => (int) $counts['in_progress'], 'waiting' => (int) $counts['waiting'], 'active_total' => (int) $counts['active_total'], 'cancelled_total' => (int) $counts['cancelled_total'],
+        return ['pending' => (int) $counts['pending'], 'in_progress' => (int) $counts['in_progress'], 'waiting' => (int) $counts['waiting'], 'active_total' => (int) $counts['active_total'], 'cancelled_total' => (int) $counts['cancelled_total'], 'closed_total' => (int) $counts['closed_total'],
             'resolved_today' => (int) $counts['resolved_today'], 'resolved_total' => (int) $counts['resolved_total'],
             'assigned_total' => (int) $counts['assigned_total'], 'validation_pending' => (int) $counts['validation_pending'],
             'current' => $current ?: null, 'total' => $total,
@@ -236,7 +271,7 @@ final class PdoAssignedRequestRepository implements AssignedRequestRepository
         }
     }
 
-    public function recordAction(string $code, int $technicianId, string $action, string $observation, ?string $solution, ?string $reason, ?string $mode): bool
+    public function recordAction(string $code, int $technicianId, string $action, string $observation, ?string $solution, ?string $reason, ?string $mode, ?string $occurredAt = null): bool
     {
         $transitions = [
             'note' => ['in_progress' => null],
@@ -247,6 +282,8 @@ final class PdoAssignedRequestRepository implements AssignedRequestRepository
             'quick' => ['pending' => 'resolved'],
             'cancel' => ['pending' => 'cancelled', 'in_progress' => 'cancelled', 'waiting' => 'cancelled'],
             'reopen' => ['resolved' => 'in_progress'],
+            'close' => ['resolved' => 'closed'],
+            'retroactive' => ['pending' => null, 'in_progress' => null, 'waiting' => null, 'resolved' => null, 'closed' => null, 'cancelled' => null],
         ];
         $this->pdo->beginTransaction();
         try {
@@ -259,7 +296,7 @@ final class PdoAssignedRequestRepository implements AssignedRequestRepository
             $assignment = $this->pdo->prepare('SELECT 1 FROM request_assignments WHERE request_id = :request AND technician_id = :technician AND ended_at IS NULL');
             $assignment->execute(['request' => $request['id'], 'technician' => $technicianId]);
             if ($assignment->fetchColumn() === false) { $this->pdo->rollBack(); return false; }
-            if (in_array($action, ['quick', 'cancel'], true)) {
+            if (in_array($action, ['quick', 'cancel', 'close'], true)) {
                 $pending = $this->pdo->prepare("SELECT COUNT(*) FROM request_tasks WHERE request_id = :request AND state IN ('assigned', 'submitted', 'returned')");
                 $pending->execute(['request' => $request['id']]);
                 if ((int) $pending->fetchColumn() > 0) { $this->pdo->rollBack(); return false; }
@@ -284,7 +321,8 @@ final class PdoAssignedRequestRepository implements AssignedRequestRepository
                 $history->execute(['request' => $request['id'], 'actor' => $technicianId, 'action' => 'quick_started', 'details' => json_encode(['from' => 'pending', 'to' => 'in_progress', 'observation' => $observation !== '' ? $observation : 'Inicio en atención rápida.', 'mode' => $mode, 'quick' => true], JSON_THROW_ON_ERROR)]);
                 $history->execute(['request' => $request['id'], 'actor' => $technicianId, 'action' => 'resolved', 'details' => json_encode(['from' => 'in_progress', 'to' => 'resolved', 'observation' => $solution, 'mode' => $mode, 'quick' => true], JSON_THROW_ON_ERROR)]);
             } else {
-                $history->execute(['request' => $request['id'], 'actor' => $technicianId, 'action' => $action, 'details' => json_encode($details, JSON_THROW_ON_ERROR)]);
+                $insert = $this->pdo->prepare('INSERT INTO request_history (request_id, actor_id, action, details, occurred_at) VALUES (:request, :actor, :action, CAST(:details AS JSONB), :occurred_at)');
+                $insert->execute(['request' => $request['id'], 'actor' => $technicianId, 'action' => $action, 'details' => json_encode($details, JSON_THROW_ON_ERROR), 'occurred_at' => $action === 'retroactive' ? $occurredAt : null]);
             }
             $this->pdo->commit();
             return true;

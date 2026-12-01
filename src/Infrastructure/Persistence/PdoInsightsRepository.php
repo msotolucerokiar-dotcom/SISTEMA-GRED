@@ -35,10 +35,10 @@ final class PdoInsightsRepository implements InsightsRepository
             : '';
         $where = $scope === 'worker' ? " AND r.requester_id = :user_id AND h.details->>'visibility' IS DISTINCT FROM 'internal'" : '';
         $query = $this->pdo->prepare(
-            'SELECT h.action, h.details, h.created_at, actor.full_name AS actor_name
+            'SELECT h.action, h.details, h.created_at, h.occurred_at, actor.full_name AS actor_name
              FROM request_history h JOIN requests r ON r.id = h.request_id
              JOIN users actor ON actor.id = h.actor_id' . $join .
-            ' WHERE r.public_code = :code' . $where . ' ORDER BY h.created_at ASC, h.id ASC'
+            ' WHERE r.public_code = :code' . $where . ' ORDER BY COALESCE(h.occurred_at, h.created_at) ASC, h.created_at ASC, h.id ASC'
         );
         $params = ['code' => $code];
         if ($scope !== null) { $params['user_id'] = $userId; }

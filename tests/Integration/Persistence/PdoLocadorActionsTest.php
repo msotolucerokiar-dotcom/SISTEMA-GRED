@@ -119,4 +119,40 @@ final class PdoLocadorActionsTest extends TestCase
             foreach ($ids as $id) { $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $id]); }
         }
     }
+
+    public function testEmailChannelRetrospectiveEntriesPersonalReportAndAuthorizedClose(): void
+    {
+        $container = ContainerFactory::build();
+        $pdo = $container->get(PDO::class);
+        $requests = $container->get(PdoRequestRepository::class);
+        $assigned = $container->get(PdoAssignedRequestRepository::class);
+        $management = $container->get(PdoManagementRepository::class);
+        $area = (int) $requests->activeAreas()[0]['id'];
+        $ids = []; $code = null;
+        try {
+            foreach (['worker', 'csi_manager', 'technician'] as $role) {
+                $insert = $pdo->prepare("INSERT INTO users (role_id, area_id, email, full_name, password_hash) VALUES ((SELECT id FROM roles WHERE code = :role), :area, :email, :name, 'test-hash') RETURNING id");
+                $insert->execute(['role' => $role, 'area' => $area, 'email' => 'locador-v1-' . bin2hex(random_bytes(8)) . '@example.test', 'name' => 'V1 ' . $role]);
+                $ids[] = (int) $insert->fetchColumn();
+            }
+            $code = $requests->createForOther($ids[0], $ids[2], $area, 'Solicitud por correo', 'El usuario reportó una incidencia por correo institucional.', 'email', null);
+            self::assertTrue($management->assign($code, $ids[2], $ids[1]));
+            self::assertTrue($assigned->updateProgress($code, $ids[2], 'in_progress', 'Inicio la revisión técnica.', null));
+            self::assertTrue($assigned->recordAction($code, $ids[2], 'retroactive', 'Se verificó la conectividad del equipo.', null, null, null, '2026-01-15 09:30:00-05:00'));
+            $report = $assigned->personalReport($ids[2], ['from' => '2026-01-15', 'to' => '2026-01-15'], 1);
+            self::assertSame(1, $report['total']);
+            self::assertSame(1, $report['requests_total']);
+            self::assertSame('retroactive', $report['items'][0]['action']);
+            self::assertNotNull($report['items'][0]['occurred_at']);
+            self::assertGreaterThan(strtotime('2026-01-15'), strtotime($report['items'][0]['created_at']));
+            $statusFiltered = $assigned->personalReport($ids[2], ['from' => '2026-01-15', 'to' => '2026-01-15', 'status' => 'in_progress'], 1);
+            self::assertSame(1, $statusFiltered['total'], 'El filtro usa el estado vigente cuando se registró la intervención, no el estado posterior de la solicitud.');
+            self::assertTrue($assigned->updateProgress($code, $ids[2], 'resolved', 'Pruebas satisfactorias.', 'Conectividad restablecida y validada.'));
+            self::assertTrue($assigned->recordAction($code, $ids[2], 'close', 'El trabajador confirmó la solución.', null, null, null));
+            self::assertSame('closed', $assigned->findAssigned($code, $ids[2])['status_code']);
+        } finally {
+            if ($code !== null) { $pdo->prepare('DELETE FROM requests WHERE public_code = :code')->execute(['code' => $code]); }
+            foreach ($ids as $id) { $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $id]); }
+        }
+    }
 }

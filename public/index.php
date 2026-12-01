@@ -373,8 +373,58 @@ if ($path === '/technician/activity') {
     if ($user === null) { header('Location: /#acceso', true, 303); exit; }
     if (!$canAccess->execute($user, 'request.view_assigned')) { http_response_code(403); require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php'; exit; }
     if ($method !== 'GET') { http_response_code(405); header('Allow: GET'); require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit; }
-    $activity = $container->get(AssignedRequestRepository::class)->personalActivity($user->id, 50);
+    $activityResult = $container->get(AssignedRequestRepository::class)->personalReport($user->id, ['include_all' => true], filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1);
+    $activity = $activityResult['items'];
     require dirname(__DIR__) . '/src/Presentation/Views/technician-activity.php'; exit;
+}
+
+if (in_array($path, ['/technician/reports', '/technician/reports.csv', '/technician/reports.pdf'], true)) {
+    if ($user === null) { header('Location: /#acceso', true, 303); exit; }
+    if ($user->roleCode !== 'technician' || !$canAccess->execute($user, 'report.personal')) {
+        http_response_code(403); require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php'; exit;
+    }
+    if ($method !== 'GET') { http_response_code(405); header('Allow: GET'); require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit; }
+    $repo = $container->get(AssignedRequestRepository::class);
+    $filterErrors = [];
+    $rawFilters = [];
+    foreach (['from', 'to', 'category', 'area', 'status'] as $filterKey) {
+        $value = $_GET[$filterKey] ?? '';
+        if (!is_string($value)) {
+            $filterErrors[] = 'Revisa los filtros indicados.';
+            $value = '';
+        }
+        $rawFilters[$filterKey] = $value;
+    }
+    foreach (['from', 'to'] as $dateKey) {
+        if ($rawFilters[$dateKey] !== '' && (!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/D', $rawFilters[$dateKey]) || !checkdate((int) substr($rawFilters[$dateKey], 5, 2), (int) substr($rawFilters[$dateKey], 8, 2), (int) substr($rawFilters[$dateKey], 0, 4)))) { $filterErrors[] = 'Revisa el período indicado.'; }
+    }
+    if ($rawFilters['from'] !== '' && $rawFilters['to'] !== '' && preg_match('/^\\d{4}-\\d{2}-\\d{2}$/D', $rawFilters['from']) && preg_match('/^\\d{4}-\\d{2}-\\d{2}$/D', $rawFilters['to']) && $rawFilters['from'] > $rawFilters['to']) { $filterErrors[] = 'La fecha inicial no puede ser posterior a la fecha final.'; }
+    foreach (['category', 'area'] as $numericFilter) {
+        if ($rawFilters[$numericFilter] !== '' && (!ctype_digit($rawFilters[$numericFilter]) || (int) $rawFilters[$numericFilter] < 1)) { $filterErrors[] = 'Selecciona una oficina o categoría válida.'; }
+    }
+    if ($rawFilters['status'] !== '' && !in_array($rawFilters['status'], ['pending', 'in_progress', 'waiting', 'resolved', 'closed', 'cancelled'], true)) { $filterErrors[] = 'Selecciona un estado válido.'; }
+    $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
+    $report = $repo->personalReport($user->id, $rawFilters, $page);
+    $filterOptions = $container->get(InsightsRepository::class)->filterOptions();
+    $personalActionLabels = require dirname(__DIR__) . '/src/Presentation/Views/partials/history-action-labels.php';
+    if ($filterErrors !== [] && $path === '/technician/reports') { http_response_code(422); }
+    if ($filterErrors === [] && $path !== '/technician/reports') {
+        $allRows = [];
+        for ($n = 1; $n <= $report['pages']; $n++) { $allRows = [...$allRows, ...$repo->personalReport($user->id, $rawFilters, $n)['items']]; }
+        if ($path === '/technician/reports.csv') {
+            header('Content-Type: text/csv; charset=UTF-8'); header('Content-Disposition: attachment; filename="informe-personal-locador.csv"'); header('X-Content-Type-Options: nosniff');
+            $out = fopen('php://output', 'w'); fwrite($out, "\xEF\xBB\xBF"); fputcsv($out, ['Fecha de intervención', 'Código', 'Solicitud', 'Oficina', 'Categoría', 'Estado al registrar', 'Acción'], ';');
+            $safe = static fn (string $v): string => preg_match('/^[\\s]*[=+\\-@]/u', $v) === 1 ? "'" . $v : $v;
+            foreach ($allRows as $row) { fputcsv($out, array_map($safe, [$row['event_at'], $row['public_code'], $row['title'], $row['area_name'] ?? '', $row['category_name'] ?? '', $row['status_name'], $personalActionLabels[$row['action']] ?? 'Movimiento registrado']), ';'); }
+            fclose($out); exit;
+        }
+        $labels = $personalActionLabels;
+        $pdfRows = array_map(static fn (array $row): array => ['public_code' => $row['public_code'], 'created_at' => $row['event_at'], 'status_name' => $labels[$row['action']] ?? $row['action'], 'requester_name' => $row['area_name'] ?? '', 'title' => $row['title']], $allRows);
+        $pdf = $container->get(PdfReport::class)->render($pdfRows, count($pdfRows), [], (string) ($rawFilters['from'] ?: '—'), (string) ($rawFilters['to'] ?: '—'), 'Informe personal de intervenciones', 'Oficina / asunto', 'Actividad');
+        header('Content-Type: application/pdf'); header('Content-Disposition: attachment; filename="informe-personal-locador.pdf"'); header('Content-Length: ' . strlen($pdf)); header('X-Content-Type-Options: nosniff'); echo $pdf; exit;
+    }
+    $techActive = 'reports'; $techTitle = 'Mis informes';
+    require dirname(__DIR__) . '/src/Presentation/Views/technician-reports.php'; exit;
 }
 
 if ($path === '/technician/validations') {
@@ -578,7 +628,7 @@ if ($path === '/technician/requests' || preg_match('~^/technician/requests/((?:S
     }
     if ($actioning) {
         $operation = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
-        $neededPermission = match ($operation) { 'cancel' => 'request.cancel', 'reopen' => 'request.reopen', default => 'request.update_status' };
+        $neededPermission = match ($operation) { 'cancel' => 'request.cancel', 'reopen' => 'request.reopen', 'close' => 'request.close', 'retroactive' => 'request.record_retroactive', default => 'request.update_status' };
         if (!$canAccess->execute($user, $neededPermission)) {
             http_response_code(403); require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php'; exit;
         }
@@ -602,7 +652,8 @@ if ($path === '/technician/requests' || preg_match('~^/technician/requests/((?:S
                 $saved = $container->get(\App\Application\Support\RecordTechnicianAction::class)->execute(
                     $user->id, $code, $operation, $form['observation'], $form['solution'],
                     is_string($_POST['reason'] ?? null) ? $_POST['reason'] : '',
-                    is_string($_POST['mode'] ?? null) ? $_POST['mode'] : ''
+                    is_string($_POST['mode'] ?? null) ? $_POST['mode'] : '',
+                    $operation === 'retroactive' && is_string($_POST['occurred_at'] ?? null) ? $_POST['occurred_at'] : null
                 );
                 if ($saved) { header('Location: /technician/requests/' . $code . '?saved=1', true, 303); exit; }
                 http_response_code(409); $formErrors['action'] = 'La solicitud cambió de estado, fue reasignada o tiene tareas pendientes. Actualiza la página y revisa el expediente.';

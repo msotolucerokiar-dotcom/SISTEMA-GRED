@@ -10,13 +10,13 @@ final class RecordTechnicianAction
 {
     public function __construct(private readonly AssignedRequestRepository $requests) {}
 
-    public function execute(int $technicianId, string $code, string $action, string $observation, string $solution = '', string $reason = '', string $mode = ''): bool
+    public function execute(int $technicianId, string $code, string $action, string $observation, string $solution = '', string $reason = '', string $mode = '', ?string $occurredAt = null): bool
     {
         $observation = trim($observation);
         $solution = trim($solution);
         $reason = trim($reason);
         $errors = [];
-        if (!in_array($action, ['note', 'internal_note', 'wait', 'resume', 'quick', 'impediment', 'cancel', 'reopen'], true)) {
+        if (!in_array($action, ['note', 'internal_note', 'wait', 'resume', 'quick', 'impediment', 'cancel', 'reopen', 'close', 'retroactive'], true)) {
             $errors['action'] = 'Selecciona una acción válida.';
         }
         if ($action === 'quick') {
@@ -35,9 +35,21 @@ final class RecordTechnicianAction
         if ($action === 'quick' && !in_array($mode, ['remote', 'in_person'], true)) {
             $errors['mode'] = 'Selecciona si la atención fue remota o presencial.';
         }
+        if ($action === 'retroactive') {
+            if ($occurredAt === null || trim($occurredAt) === '') { $errors['occurred_at'] = 'Indica cuándo se realizó la intervención.'; }
+            else {
+                $date = \DateTimeImmutable::createFromFormat('Y-m-d\\TH:i', $occurredAt, new \DateTimeZone('America/Lima'));
+                $dateErrors = \DateTimeImmutable::getLastErrors();
+                if ($date === false || ($dateErrors !== false && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0)) || $date > new \DateTimeImmutable('now', new \DateTimeZone('America/Lima'))) {
+                    $errors['occurred_at'] = 'La fecha de la intervención debe ser válida y no futura.';
+                } else { $occurredAt = $date->format('Y-m-d H:i:sP'); }
+            }
+        } elseif ($occurredAt !== null && trim($occurredAt) !== '') {
+            $errors['occurred_at'] = 'Usa el registro retrospectivo para indicar una fecha anterior.';
+        }
         if ($errors !== []) { throw new InvalidRequest($errors); }
         return $this->requests->recordAction($code, $technicianId, $action, $observation,
             $action === 'quick' ? $solution : null, $action === 'wait' ? $reason : null,
-            $action === 'quick' ? $mode : null);
+            $action === 'quick' ? $mode : null, $occurredAt);
     }
 }

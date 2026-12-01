@@ -17,6 +17,9 @@ final class ChangeUserPermission
         'request.register_for_other' => 'Registrar en nombre de un trabajador',
         'request.cancel' => 'Cancelar con motivo',
         'request.reopen' => 'Reabrir solicitudes solucionadas',
+        'request.close' => 'Cerrar solicitudes solucionadas',
+        'request.record_retroactive' => 'Registrar atenciones retrospectivas',
+        'report.personal' => 'Consultar y exportar informes personales',
     ];
 
     public function __construct(private readonly UserPermissionRepository $permissions) {}

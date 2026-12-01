@@ -13,4 +13,5 @@ return [
     'impediment' => 'Impedimento comunicado', 'wait' => 'Atención puesta en espera',
     'resume' => 'Atención reanudada', 'cancel' => 'Solicitud cancelada',
     'reopen' => 'Solicitud reabierta',
+    'close' => 'Solicitud cerrada', 'retroactive' => 'Intervención registrada retrospectivamente',
 ];

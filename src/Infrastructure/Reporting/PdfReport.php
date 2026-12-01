@@ -7,20 +7,20 @@ namespace App\Infrastructure\Reporting;
 final class PdfReport
 {
     /** @param iterable<array<string,mixed>> $rows @param list<array{code:string,name:string,total:int}> $statuses */
-    public function render(iterable $rows, int $total, array $statuses, string $from, string $to): string
+    public function render(iterable $rows, int $total, array $statuses, string $from, string $to, string $title = 'Reporte de solicitudes', string $descriptorHeading = 'Solicitante / Asunto', string $statusHeading = 'Estado'): string
     {
         $pages = [];
         $lines = [
-            'CSI GRED Lambayeque - Reporte de solicitudes',
+            'CSI GRED Lambayeque - ' . $title,
             'Periodo: ' . $from . ' al ' . $to . ' | Total: ' . $total,
             'Por estado: ' . implode(' | ', array_map(static fn (array $item): string => $item['name'] . ' ' . $item['total'], $statuses)),
             '',
-            'Codigo                 Fecha        Estado            Solicitante / Asunto',
+            'Codigo                 Fecha        ' . $statusHeading . '            ' . $descriptorHeading,
         ];
         foreach ($rows as $row) {
             if (count($lines) >= 50) {
                 $pages[] = $lines;
-                $lines = ['CSI GRED Lambayeque - Reporte de solicitudes (continuación)', '', 'Codigo                 Fecha        Estado            Solicitante / Asunto'];
+                $lines = ['CSI GRED Lambayeque - ' . $title . ' (continuación)', '', 'Codigo                 Fecha        ' . $statusHeading . '            ' . $descriptorHeading];
             }
             $lines[] = sprintf('%-22s %-12s %-17s %s',
                 $this->short((string) $row['public_code'], 22),
