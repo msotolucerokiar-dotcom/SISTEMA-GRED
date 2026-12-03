@@ -1,0 +1,117 @@
+/* Sistema GRED — identidad funcional compartida con el panel técnico */
+:root {
+  --csi-ink: #17263C;
+  --csi-primary: #123B70;
+  --csi-primary-hover: #102F5B;
+  --csi-secondary: #1D5BBF;
+  --csi-petrol: #0F766E;
+  --csi-accent: #0F766E;
+  --csi-mineral: #F1F5F9;
+  --csi-paper: #F5F7FB;
+  --csi-surface: #FFFFFF;
+  --csi-muted: #52637A;
+  --csi-line: #DEE5EE;
+  --csi-focus: #1D5BBF;
+}
+body.manager-panel {
+  background: var(--csi-paper);
+  color: var(--csi-ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.manager-panel .manager-sidebar {
+  background: var(--csi-primary);
+  color: #e3eae7;
+}
+.manager-panel .manager-sidebar__nav a[aria-current="page"] {
+  background: var(--csi-primary-hover);
+  box-shadow: inset 3px 0 #0F766E;
+  color: #fff;
+}
+.manager-panel .manager-register,
+.manager-panel .csi-list-create {
+  background: var(--csi-petrol);
+  color: #fff;
+  border-color: var(--csi-petrol);
+}
+.manager-panel .manager-register:hover,
+.manager-panel .csi-list-create:hover {
+  background: var(--csi-accent);
+}
+.manager-panel .manager-kpi {
+  border-color: var(--csi-line);
+  background: var(--csi-surface);
+}
+.manager-panel .manager-kpi--0 {
+  box-shadow: inset 3px 0 var(--csi-accent);
+}
+.manager-panel .manager-topbar {
+  background: var(--csi-surface);
+  border-bottom: 1px solid var(--csi-line);
+}
+.manager-panel :focus-visible {
+  outline: 3px solid var(--csi-focus);
+  outline-offset: 2px;
+}
+.manager-panel .csi-retro-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #c8d5ce;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--csi-petrol);
+  font-weight: 600;
+  font-size: 13px;
+  text-decoration: none;
+}
+.manager-panel .csi-retro-link:hover {
+  background: #edf3ef;
+}
+.manager-panel .manager-impediments {
+  background: var(--csi-surface);
+  border: 1px solid var(--csi-line);
+  border-radius: 12px;
+  padding: 20px;
+}
+.manager-panel .manager-impediments__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--csi-line);
+}
+.manager-panel .manager-impediments__row:first-of-type {
+  border-top: 0;
+}
+@media (max-width: 1199px) {
+  .manager-panel .manager-shell,
+  .manager-panel .csi-list-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .manager-panel .manager-topbar__inner {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .manager-panel .manager-page-heading,
+  .manager-panel .csi-list-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .manager-panel .manager-overview__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .manager-panel .manager-impediments__row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .manager-panel table,
+  .manager-panel .csi-list-table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+}

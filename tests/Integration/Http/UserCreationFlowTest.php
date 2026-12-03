@@ -139,22 +139,25 @@ final class UserCreationFlowTest extends TestCase
             self::assertSame(403, $this->request('POST', $assignPath, http_build_query([
                 '_csrf' => $techCsrf, 'technician' => $technicianId,
             ]), $technician)[0]);
-            self::assertSame(303, $this->request('POST', '/csi/users/' . $technicianId . '/permissions', http_build_query([
+            self::assertSame(422, $this->request('POST', '/csi/users/' . $technicianId . '/permissions', http_build_query([
                 '_csrf' => $csrf, 'permission' => 'request.assign', 'enabled' => '1',
             ]), $manager)[0]);
-            self::assertStringContainsString('href="/csi/requests"', $this->request('GET', '/dashboard', '', $technician)[1]);
-            self::assertSame(303, $this->request('POST', $assignPath, http_build_query([
+            self::assertStringNotContainsString('href="/csi/requests"', $this->request('GET', '/dashboard', '', $technician)[1]);
+            self::assertSame(403, $this->request('POST', $assignPath, http_build_query([
                 '_csrf' => $techCsrf, 'technician' => $technicianId,
             ]), $technician)[0]);
-            self::assertSame(303, $this->request('POST', '/csi/users/' . $technicianId . '/permissions', http_build_query([
+            self::assertSame(422, $this->request('POST', '/csi/users/' . $technicianId . '/permissions', http_build_query([
                 '_csrf' => $csrf, 'permission' => 'request.assign', 'enabled' => '0',
             ]), $manager)[0]);
             self::assertStringNotContainsString('href="/csi/requests"', $this->request('GET', '/dashboard', '', $technician)[1]);
             self::assertSame(403, $this->request('POST', $assignPath, http_build_query([
                 '_csrf' => $techCsrf, 'technician' => $adminId,
             ]), $technician)[0]);
+            self::assertSame(303, $this->request('POST', $assignPath, http_build_query([
+                '_csrf' => $csrf, 'technician' => $technicianId,
+            ]), $manager)[0]);
             self::assertSame(200, $this->request('GET', '/technician/requests/' . $requestCode, '', $technician)[0]);
-            self::assertSame(['revoked', 'granted'], array_column($permissions->historyFor($technicianId), 'action'));
+            self::assertSame([], array_column($permissions->historyFor($technicianId), 'action'));
             self::assertSame(303, $this->request('POST', '/csi/users/' . $inactiveRecord['id'], http_build_query([
                 '_csrf' => $csrf, 'role' => 'intern', 'active' => '1',
             ]), $manager)[0]);

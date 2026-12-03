@@ -91,7 +91,8 @@ final class PdoTaskRepositoryTest extends TestCase
             self::assertTrue($tasks->submit($taskId, $ids[3], 'Se revisó el cableado y se reconectó.'));
             $workload = $container->get(PdoInsightsRepository::class)->technicianWorkload();
             $technicianWorkload = array_values(array_filter($workload, static fn (array $member): bool => $member['id'] === $ids[2]))[0];
-            self::assertSame(1, $technicianWorkload['waiting_count']);
+            self::assertSame(0, $technicianWorkload['waiting_count']);
+            self::assertCount(1, $tasks->pendingValidationFor($ids[2]));
             self::assertFalse($tasks->approve($taskId, $ids[4], false));
             self::assertTrue($tasks->returnForCorrection($taskId, $ids[2], false, 'Agrega el resultado de la prueba de impresión.'));
             self::assertSame('returned', $tasks->findForIntern($taskId, $ids[3])['state']);
@@ -117,7 +118,9 @@ final class PdoTaskRepositoryTest extends TestCase
             self::assertTrue($assigned->updateProgress($code2, $ids[2], 'in_progress', 'Inicié una revisión previa.', null));
             self::assertTrue($tasks->delegate($code2, $ids[1], $ids[3], 'Medir la conexión de red.', true));
             $cancelledId = (int) $tasks->listForIntern($ids[3])[0]['id'];
-            self::assertTrue($management->assign($code2, $ids[1], $ids[1]));
+            self::assertFalse($management->assign($code2, $ids[1], $ids[1]));
+            self::assertSame('assigned', $tasks->findForIntern($cancelledId, $ids[3])['state']);
+            self::assertSame('transferred', $management->transferRequest($code2, $ids[1], $ids[1], 'Asumido por el ingeniero con cancelación explícita.', 'cancel_with_reason'));
             self::assertSame('cancelled', $tasks->findForIntern($cancelledId, $ids[3])['state']);
             $personal = array_values(array_filter($assigned->personalActivity($ids[2], 50), static fn (array $event): bool => $event['public_code'] === $code2));
             self::assertNotEmpty($personal);

@@ -66,12 +66,13 @@ final class CsiOperationalFlowTest extends TestCase
             self::assertSame(200, $this->request('GET', '/intern/tasks', '', $intern)[0]);
             self::assertSame(419, $this->grant($manager, '', $ids[2], 'request.assign', '1'));
             self::assertSame(422, $this->grant($manager, $managerCsrf, $ids[2], 'user.manage_roles', '1'));
-            self::assertSame(303, $this->grant($manager, $managerCsrf, $ids[2], 'request.assign', '1'));
-            self::assertSame(200, $this->request('GET', '/csi/requests', '', $technician)[0]);
-            self::assertSame(403, $this->request('POST', '/csi/requests/' . $code . '/classify', http_build_query(['_csrf' => $techCsrf, 'category' => 1, 'priority' => 1]), $technician)[0]);
-            self::assertSame(303, $this->request('POST', '/csi/requests/' . $code . '/assign', http_build_query(['_csrf' => $techCsrf, 'technician' => $ids[2]]), $technician)[0]);
-            self::assertSame(303, $this->grant($manager, $managerCsrf, $ids[2], 'request.assign', '0'));
+            self::assertSame(422, $this->grant($manager, $managerCsrf, $ids[2], 'request.assign', '1'));
             self::assertSame(403, $this->request('GET', '/csi/requests', '', $technician)[0]);
+            self::assertSame(403, $this->request('POST', '/csi/requests/' . $code . '/classify', http_build_query(['_csrf' => $techCsrf, 'category' => 1, 'priority' => 1]), $technician)[0]);
+            self::assertSame(403, $this->request('POST', '/csi/requests/' . $code . '/assign', http_build_query(['_csrf' => $techCsrf, 'technician' => $ids[2]]), $technician)[0]);
+            self::assertSame(422, $this->grant($manager, $managerCsrf, $ids[2], 'request.assign', '0'));
+            self::assertSame(403, $this->request('GET', '/csi/requests', '', $technician)[0]);
+            self::assertSame(303, $this->request('POST', '/csi/requests/' . $code . '/assign', http_build_query(['_csrf' => $managerCsrf, 'technician' => $ids[2]]), $manager)[0]);
             self::assertSame(200, $this->request('GET', '/technician/requests/' . $code, '', $technician)[0]);
             self::assertSame(403, $this->request('POST', '/technician/requests/' . $code . '/action', http_build_query(['_csrf' => $techCsrf, 'action' => 'cancel', 'observation' => 'Sin autorización.']), $technician)[0]);
             self::assertSame(419, $this->request('POST', '/technician/requests/' . $code . '/action', http_build_query(['action' => 'internal_note', 'observation' => 'Nota reservada.']), $technician)[0]);
@@ -111,9 +112,9 @@ final class CsiOperationalFlowTest extends TestCase
             self::assertSame(303, $this->grant($manager, $managerCsrf, $ids[2], 'request.classify', '0'));
             self::assertSame(403, $this->request('GET', '/csi/requests', '', $technician)[0]);
 
-            self::assertSame(303, $this->grant($manager, $managerCsrf, $ids[2], 'report.view', '1'));
-            self::assertSame(200, $this->request('GET', '/csi/reports', '', $technician)[0]);
-            self::assertSame(303, $this->grant($manager, $managerCsrf, $ids[2], 'report.view', '0'));
+            self::assertSame(422, $this->grant($manager, $managerCsrf, $ids[2], 'report.view', '1'));
+            self::assertSame(403, $this->request('GET', '/csi/reports', '', $technician)[0]);
+            self::assertSame(422, $this->grant($manager, $managerCsrf, $ids[2], 'report.view', '0'));
             self::assertSame(403, $this->request('GET', '/csi/reports', '', $technician)[0]);
 
             self::assertSame(303, $this->grant($manager, $managerCsrf, $ids[2], 'request.delegate', '1'));
@@ -161,7 +162,7 @@ final class CsiOperationalFlowTest extends TestCase
             self::assertStringContainsString('Impresora reconectada.', $this->request('GET', '/requests/' . $code, '', $worker)[1]);
             $history = $pdo->prepare('SELECT action FROM user_permission_history WHERE user_id = :user ORDER BY id');
             $history->execute(['user' => $ids[2]]);
-            self::assertSame(['granted', 'revoked', 'granted', 'revoked', 'granted', 'revoked', 'granted', 'revoked'], $history->fetchAll(PDO::FETCH_COLUMN));
+            self::assertSame(['granted', 'revoked', 'granted', 'revoked'], $history->fetchAll(PDO::FETCH_COLUMN));
         } finally {
             if ($code !== null) { $delete = $pdo->prepare('DELETE FROM requests WHERE public_code = :code'); $delete->execute(['code' => $code]); }
             if ($otherCode !== null) { $delete = $pdo->prepare('DELETE FROM requests WHERE public_code = :code'); $delete->execute(['code' => $otherCode]); }

@@ -1,4 +1,4 @@
-# Cierre de implementación — Locador V1.0
+﻿# Cierre de implementación — Locador V1.0
 
 **Rama:** `feature/locador-complete-v1`
 
@@ -57,7 +57,7 @@ El ejecutor `MigrationRunner` registra el **nombre completo del archivo** en `sc
 - `request.record_retroactive` y `request.retrospective` son operaciones distintas: registrar un evento/intervención anterior frente a registrar una solicitud ya realizada. No fusionar permisos por similitud nominal.
 - `request_history.occurred_at` es la fecha efectiva de un evento; `requests.effective_at` es la fecha efectiva de una solicitud. No duplican el dato ni se deben copiar entre columnas.
 - Los triggers Locador y Responsable tienen nombres distintos. En la integración, revisar que ambos sigan activos y que los avisos de una misma acción no se dupliquen.
-- La intersección exacta de archivos modificados entre esta rama y `revision/responsable-csi-v1` es: `public/index.php`, `ChangeUserPermission`, `CreateRequestForOther`, `AssignedRequestRepository`, `PdoAssignedRequestRepository`, `PdoInsightsRepository`, `history-action-labels.php`, `technician-nav.php` y `technician-activity.php`. Además, al integrar deberán reconciliarse las áreas relacionadas aunque no estén en esa intersección exacta: `RequestRepository`/`PdoRequestRepository` de Locador con las asignaciones y disponibilidad de Responsable, además de las vistas y controladores relacionados. No se hizo merge. Conservar el gate por asignación activa y el permiso separado.
+- En el cierre original de Locador V1, la rama Responsable CSI aún no estaba integrada. La integración posterior, la reconciliación de archivos y sus pruebas están documentadas en [Responsable CSI V1 — implementación integrada](responsable-csi-v1-implementacion.md).
 - Antes de integrar en una base que haya aplicado alguna rama, ejecutar primero un respaldo y revisar `schema_migrations`; no borrar ni renombrar entradas. Aplicar las migraciones faltantes con el runner normal y verificar triggers/constraints en una copia de la base. No se inspeccionó ni modificó una base de producción.
 
 ## Comprobaciones reproducibles
@@ -99,4 +99,4 @@ Acceso y recorrido:
 
 ## Entrega e integración
 
-La rama de trabajo `feature/locador-complete-v1` se integró en `main` mediante avance rápido, sin force-push. La rama `revision/responsable-csi-v1` permanece separada; la compatibilidad entre ambas se documenta arriba y no implica integrar todo su alcance.
+La rama `feature/locador-complete-v1` se integró en `main` mediante avance rápido, sin force-push. La rama Responsable CSI se integró posteriormente conforme a [su informe de implementación](responsable-csi-v1-implementacion.md).

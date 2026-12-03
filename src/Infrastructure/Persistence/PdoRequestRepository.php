@@ -48,34 +48,140 @@ final class PdoRequestRepository implements RequestRepository
         }
     }
 
-    public function createForOther(int $requesterId, int $actorId, int $areaId, string $title, string $description, string $channel, ?string $assetCode, bool $assignToActor = false): string
+    /** @param array{type?:?string,category_id?:?int,priority_id?:?int,technician_id?:?int,initial_note?:?string} $options */
+    public function createForOther(int $requesterId, int $actorId, int $areaId, string $title, string $description, string $channel, ?string $assetCode, array $options = []): string
     {
         $this->pdo->beginTransaction();
         try {
             $worker = $this->pdo->prepare("SELECT 1 FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = :id AND u.is_active = TRUE AND r.code = 'worker' FOR SHARE OF u");
             $worker->execute(['id' => $requesterId]);
             if ($worker->fetchColumn() === false) { throw new \InvalidArgumentException('Solicitante no disponible.'); }
+            $type = $options['type'] ?? null;
+            $categoryId = $options['category_id'] ?? null;
+            $priorityId = $options['priority_id'] ?? null;
+            $technicianId = $options['technician_id'] ?? null;
+            $initialNote = isset($options['initial_note']) && trim((string) $options['initial_note']) !== '' ? trim((string) $options['initial_note']) : null;
+            $assignToActor = ($options['assign_to_actor'] ?? false) === true;
+            if ($assignToActor && $technicianId !== null) { throw new \InvalidArgumentException('Elige asignación directa o autoasignación, no ambas.'); }
+
+            if ($categoryId !== null) {
+                $cat = $this->pdo->prepare('SELECT 1 FROM categories WHERE id = :id AND is_active = TRUE');
+                $cat->execute(['id' => $categoryId]);
+                if ($cat->fetchColumn() === false) { throw new \InvalidArgumentException('Categoría no disponible.'); }
+            }
+            if ($priorityId !== null) {
+                $pri = $this->pdo->prepare('SELECT 1 FROM priorities WHERE id = :id');
+                $pri->execute(['id' => $priorityId]);
+                if ($pri->fetchColumn() === false) { throw new \InvalidArgumentException('Prioridad no disponible.'); }
+            }
+            if ($technicianId !== null) {
+                $tech = $this->pdo->prepare("SELECT 1 FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = :id AND u.is_active = TRUE AND r.code IN ('technician', 'csi_manager') FOR SHARE OF u");
+                $tech->execute(['id' => $technicianId]);
+                if ($tech->fetchColumn() === false) { throw new \InvalidArgumentException('Responsable no disponible.'); }
+            }
+            if ($assignToActor) {
+                $actor = $this->pdo->prepare("SELECT 1 FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = :id AND u.is_active = TRUE AND r.code = 'technician' FOR SHARE OF u");
+                $actor->execute(['id' => $actorId]);
+                if ($actor->fetchColumn() === false) { throw new \InvalidArgumentException('Solo un técnico CSI activo puede autoasignarse la solicitud.'); }
+            }
+
             $sequence = (int) $this->pdo->query("SELECT nextval('request_public_number_seq')")->fetchColumn();
             $code = sprintf('CSI-%s-%06d', (new \DateTimeImmutable('now', new \DateTimeZone('America/Lima')))->format('Y'), $sequence);
-            $insert = $this->pdo->prepare("INSERT INTO requests (public_code, requester_id, registered_by, origin_channel, area_id, status_id, title, description, asset_code)
-                VALUES (:code, :requester, :actor, :channel, :area, (SELECT id FROM statuses WHERE code = 'pending'), :title, :description, :asset) RETURNING id");
-            $insert->execute(['code' => $code, 'requester' => $requesterId, 'actor' => $actorId, 'channel' => $channel,
-                'area' => $areaId, 'title' => $title, 'description' => $description, 'asset' => $assetCode]);
+            $insert = $this->pdo->prepare("INSERT INTO requests (public_code, requester_id, registered_by, origin_channel, area_id, status_id, category_id, priority_id, request_type, title, description, asset_code)
+                VALUES (:code, :requester, :actor, :channel, :area, (SELECT id FROM statuses WHERE code = 'pending'), :category, :priority, :type, :title, :description, :asset) RETURNING id");
+            $insert->execute([
+                'code' => $code, 'requester' => $requesterId, 'actor' => $actorId, 'channel' => $channel,
+                'area' => $areaId, 'category' => $categoryId, 'priority' => $priorityId, 'type' => $type,
+                'title' => $title, 'description' => $description, 'asset' => $assetCode,
+            ]);
             $requestId = (int) $insert->fetchColumn();
-            $history = $this->pdo->prepare("INSERT INTO request_history (request_id, actor_id, action, details) VALUES (:request, :actor, 'created', CAST(:details AS JSONB))");
-            $history->execute(['request' => $requestId, 'actor' => $actorId,
-                'details' => json_encode(['requester_id' => $requesterId, 'origin_channel' => $channel], JSON_THROW_ON_ERROR)]);
-            if ($assignToActor) {
-                $actor = $this->pdo->prepare("SELECT u.id FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = :id AND u.is_active = TRUE AND r.code = 'technician' FOR SHARE OF u");
-                $actor->execute(['id' => $actorId]);
-                if ($actor->fetchColumn() === false) { throw new \InvalidArgumentException('Solo un locador activo puede autoasignarse la solicitud.'); }
-                $assignment = $this->pdo->prepare('INSERT INTO request_assignments (request_id, technician_id, assigned_by) VALUES (:request, :technician, :actor)');
-                $assignment->execute(['request' => $requestId, 'technician' => $actorId, 'actor' => $actorId]);
-                $assignedHistory = $this->pdo->prepare("INSERT INTO request_history (request_id, actor_id, action, details) VALUES (:request, :actor, 'assigned', CAST(:details AS JSONB))");
-                $assignedHistory->execute(['request' => $requestId, 'actor' => $actorId,
-                    'details' => json_encode(['technician_id' => $actorId, 'previous_technician_id' => null, 'self_assigned' => true], JSON_THROW_ON_ERROR)]);
-                $this->pdo->prepare('UPDATE requests SET updated_at = NOW() WHERE id = :id')->execute(['id' => $requestId]);
+            $history = $this->pdo->prepare('INSERT INTO request_history (request_id, actor_id, action, details) VALUES (:request, :actor, :action, CAST(:details AS JSONB)) RETURNING id');
+            $history->execute([
+                'request' => $requestId, 'actor' => $actorId, 'action' => 'created',
+                'details' => json_encode(['requester_id' => $requesterId, 'origin_channel' => $channel], JSON_THROW_ON_ERROR),
+            ]);
+            if ($type !== null || $categoryId !== null || $priorityId !== null) {
+                $history->execute([
+                    'request' => $requestId, 'actor' => $actorId, 'action' => 'classified',
+                    'details' => json_encode(array_filter(['request_type' => $type, 'category_id' => $categoryId, 'priority_id' => $priorityId], static fn (mixed $v): bool => $v !== null), JSON_THROW_ON_ERROR),
+                ]);
             }
+            if ($technicianId !== null) {
+                $this->pdo->prepare('INSERT INTO request_assignments (request_id, technician_id, assigned_by) VALUES (:request, :technician, :actor)')
+                    ->execute(['request' => $requestId, 'technician' => $technicianId, 'actor' => $actorId]);
+                $history->execute([
+                    'request' => $requestId, 'actor' => $actorId, 'action' => 'assigned',
+                    'details' => json_encode(['technician_id' => $technicianId, 'previous_technician_id' => null], JSON_THROW_ON_ERROR),
+                ]);
+            }
+            if ($assignToActor) {
+                $this->pdo->prepare('INSERT INTO request_assignments (request_id, technician_id, assigned_by) VALUES (:request, :technician, :actor)')
+                    ->execute(['request' => $requestId, 'technician' => $actorId, 'actor' => $actorId]);
+                $history->execute([
+                    'request' => $requestId, 'actor' => $actorId, 'action' => 'assigned',
+                    'details' => json_encode(['technician_id' => $actorId, 'previous_technician_id' => null, 'self_assigned' => true], JSON_THROW_ON_ERROR),
+                ]);
+            }
+            if ($initialNote !== null) {
+                $history->execute([
+                    'request' => $requestId, 'actor' => $actorId, 'action' => 'internal_note',
+                    'details' => json_encode(['observation' => $initialNote, 'visibility' => 'internal'], JSON_THROW_ON_ERROR),
+                ]);
+            }
+            $this->pdo->prepare('UPDATE requests SET updated_at = NOW() WHERE id = :id')->execute(['id' => $requestId]);
+            $this->pdo->commit();
+            return $code;
+        } catch (Throwable $exception) {
+            if ($this->pdo->inTransaction()) { $this->pdo->rollBack(); }
+            throw $exception;
+        }
+    }
+
+    public function hasPotentialDuplicate(int $requesterId, string $title): bool
+    {
+        $query = $this->pdo->prepare("SELECT 1 FROM requests WHERE requester_id = :requester AND LOWER(TRIM(title)) = LOWER(TRIM(:title)) AND created_at >= NOW() - INTERVAL '7 days' LIMIT 1");
+        $query->execute(['requester' => $requesterId, 'title' => $title]);
+        return $query->fetchColumn() !== false;
+    }
+
+    /** @param array{type?:?string,category_id?:?int,priority_id?:?int} $options */
+    public function createRetrospective(int $requesterId, int $actorId, int $areaId, string $title, string $description, string $channel, ?string $assetCode, string $solution, string $mode, ?string $effectiveAt, array $options = []): string
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $worker = $this->pdo->prepare("SELECT 1 FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = :id AND u.is_active = TRUE AND r.code = 'worker' FOR SHARE OF u");
+            $worker->execute(['id' => $requesterId]);
+            if ($worker->fetchColumn() === false) { throw new \InvalidArgumentException('Solicitante no disponible.'); }
+            $type = $options['type'] ?? null;
+            $categoryId = $options['category_id'] ?? null;
+            $priorityId = $options['priority_id'] ?? null;
+            $sequence = (int) $this->pdo->query("SELECT nextval('request_public_number_seq')")->fetchColumn();
+            $code = sprintf('CSI-%s-%06d', (new \DateTimeImmutable('now', new \DateTimeZone('America/Lima')))->format('Y'), $sequence);
+            $insert = $this->pdo->prepare("INSERT INTO requests (public_code, requester_id, registered_by, origin_channel, area_id, status_id, category_id, priority_id, request_type, title, description, asset_code, service_mode, effective_at)
+                VALUES (:code, :requester, :actor, :channel, :area, (SELECT id FROM statuses WHERE code = 'resolved'), :category, :priority, :type, :title, :description, :asset, :mode, :effective_at) RETURNING id");
+            $insert->execute([
+                'code' => $code, 'requester' => $requesterId, 'actor' => $actorId, 'channel' => $channel,
+                'area' => $areaId, 'category' => $categoryId, 'priority' => $priorityId, 'type' => $type,
+                'title' => $title, 'description' => $description, 'asset' => $assetCode,
+                'mode' => $mode, 'effective_at' => $effectiveAt,
+            ]);
+            $requestId = (int) $insert->fetchColumn();
+            $this->pdo->prepare('INSERT INTO request_assignments (request_id, technician_id, assigned_by) VALUES (:request, :technician, :actor)')
+                ->execute(['request' => $requestId, 'technician' => $actorId, 'actor' => $actorId]);
+            $this->pdo->prepare('INSERT INTO request_solutions (request_id, author_id, solution) VALUES (:request, :author, :solution)')
+                ->execute(['request' => $requestId, 'author' => $actorId, 'solution' => $solution]);
+            $details = [
+                'requester_id' => $requesterId,
+                'origin_channel' => $channel,
+                'mode' => $mode,
+                'observation' => $solution,
+                'retrospective' => true,
+            ];
+            if ($effectiveAt !== null) {
+                $details['effective_at'] = $effectiveAt;
+            }
+            $this->pdo->prepare("INSERT INTO request_history (request_id, actor_id, action, details) VALUES (:request, :actor, 'retrospective_resolved', CAST(:details AS JSONB))")
+                ->execute(['request' => $requestId, 'actor' => $actorId, 'details' => json_encode($details, JSON_THROW_ON_ERROR)]);
             $this->pdo->commit();
             return $code;
         } catch (Throwable $exception) {

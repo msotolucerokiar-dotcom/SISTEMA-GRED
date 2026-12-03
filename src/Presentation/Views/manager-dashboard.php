@@ -24,7 +24,7 @@ $summaryCards = [
 ?>
 <!doctype html>
 <html lang="es-PE">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Panel del Responsable CSI | GRED Lambayeque</title><link rel="stylesheet" href="/assets/app.css?v=<?= (int) filemtime(dirname(__DIR__, 3) . '/public/assets/app.css') ?>"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Centro de control | CSI GRED Lambayeque</title><link rel="stylesheet" href="/assets/app.css?v=<?= (int) filemtime(dirname(__DIR__, 3) . '/public/assets/app.css') ?>"><link rel="stylesheet" href="/assets/manager-v1.css?v=<?= (int) filemtime(dirname(__DIR__, 3) . '/public/assets/manager-v1.css') ?>"></head>
 <body class="manager-panel manager-overview-page min-h-screen bg-paper text-ink">
 <a href="#contenido" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Ir al contenido</a>
 <header class="manager-topbar">
@@ -49,7 +49,7 @@ $summaryCards = [
   <?php else: ?>
   <div class="manager-page-heading">
     <div class="manager-page-heading__main"><span class="manager-page-heading__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><div><h1>Vista general</h1><p class="manager-page-heading__description">Supervisa las atenciones y gestiona las decisiones pendientes del CSI.</p></div></div>
-    <?php if ($user->can('request.create')): ?><div class="manager-page-heading__actions"><a class="manager-register" href="/requests/new"><span aria-hidden="true">+</span> Registrar solicitud</a></div><?php endif; ?>
+    <?php if ($user->can('request.register_for_other') || $user->can('request.retrospective')): ?><div class="manager-page-heading__actions" style="display:flex;gap:8px;flex-wrap:wrap"><?php if ($user->can('request.register_for_other')): ?><a class="manager-register" href="/csi/requests/new"><span aria-hidden="true">+</span> Registrar solicitud</a><?php endif; ?><?php if ($user->can('request.retrospective')): ?><a class="csi-retro-link" href="/csi/requests/retrospective">Registrar atención realizada</a><?php endif; ?></div><?php endif; ?>
   </div>
   <p class="sr-only">Solicitudes registradas: <?= $managerFrom === null ? 'Todas las solicitudes' : $e($managerPeriodLabel) . ', del ' . $e($managerFrom->format('d/m/Y')) . ' al ' . $e($managerToday->format('d/m/Y')) ?> · hora de Lambayeque · Total: <?= (int) $managerTotal ?></p>
   <?php if (in_array($_GET['saved'] ?? null, ['assign', 'classify', 'classify-category', 'classify-priority'], true)): ?><p role="status" class="mt-5 rounded-xl border border-green-200 bg-green-50 p-4 font-semibold text-green-900">El cambio se guardó correctamente. La lista de intervención se actualizó.</p><?php endif; ?>
@@ -71,7 +71,13 @@ $summaryCards = [
             if ($user->can('request.assign') && $item['technician_id'] === null) { $rowActions[] = ['Asignar', 'asignar']; }
             if ($user->can('request.classify') && $item['category_id'] === null) { $rowActions[] = ['Clasificar', 'clasificar']; }
             if ($user->can('request.classify') && $item['priority_id'] === null) { $rowActions[] = ['Priorizar', 'priorizar']; }
-            $pendingReason = $item['technician_id'] === null ? 'Asignación' : ($item['category_id'] === null ? 'Clasificación' : 'Prioridad');
+            $pendingReasons = array_filter([
+                $item['technician_id'] === null ? 'Asignación' : '',
+                empty($item['request_type']) ? 'Tipo' : '',
+                $item['category_id'] === null ? 'Categoría' : '',
+                $item['priority_id'] === null ? 'Prioridad' : '',
+            ]);
+            $pendingReason = $pendingReasons === [] ? 'Revisión' : implode(' · ', $pendingReasons);
             $waitingMinutes = max(0, (int) floor(((new DateTimeImmutable('now'))->getTimestamp() - (new DateTimeImmutable($item['created_at']))->getTimestamp()) / 60));
             $waitingLabel = $waitingMinutes >= 1440 ? intdiv($waitingMinutes, 1440) . ' d ' . intdiv($waitingMinutes % 1440, 60) . ' h' : intdiv($waitingMinutes, 60) . ' h ' . ($waitingMinutes % 60) . ' min';
           ?>
@@ -93,6 +99,17 @@ $summaryCards = [
         <?php require __DIR__ . '/partials/manager-workload.php'; ?>
         <?php require __DIR__ . '/partials/manager-follow-up.php'; ?>
       </div>
+      <?php if (isset($managerImpediments) && $managerImpediments !== []): ?>
+      <section class="manager-impediments" aria-label="Impedimentos comunicados">
+        <div class="manager-attention-toolbar"><div class="manager-attention-heading"><h2>Impedimentos comunicados (En espera)</h2><p>Solicitudes en espera que requieren coordinación o seguimiento.</p></div><a href="/csi/requests?status=<?= (int) ($statusIds['waiting'] ?? 0) ?>" class="text-sm font-semibold text-institutional-700 underline">Ver en espera ›</a></div>
+        <?php foreach ($managerImpediments as $imp): ?>
+          <div class="manager-impediments__row">
+            <div><strong class="text-sm"><?= $e($imp['public_code']) ?> · <?= $e($imp['area_name']) ?></strong><p class="text-sm font-semibold"><?= $e($imp['wait_reason'] ?? 'Impedimento registrado') ?></p><small class="text-slate-600"><?= $e($imp['technician_name'] ?? 'Sin responsable') ?> · <?= $e($imp['title']) ?></small></div>
+            <a href="/csi/requests/<?= rawurlencode($imp['public_code']) ?>#apoyo-csi" class="csi-retro-link">Coordinar</a>
+          </div>
+        <?php endforeach; ?>
+      </section>
+      <?php endif; ?>
   </div>
   <?php endif; ?>
 </main>

@@ -18,6 +18,10 @@ interface AssignedRequestRepository
     public function personalReport(int $technicianId, array $filters, int $page): array;
 
     /** @return array{pending:int,in_progress:int,waiting:int,resolved_today:int,resolved_total:int,closed_total:int,cancelled_total:int,assigned_total:int,validation_pending:int,current:?array,total:int,items:list<array<string,mixed>>,page:int,pages:int} */
+    /** @param array{search?:string,type?:string} $filters @return array{items:list<array<string,mixed>>,total:int,page:int,pages:int} */
+    public function personalActivityPaginated(int $technicianId, array $filters, int $page, int $limit = 20): array;
+
+    /** @return array{pending:int,in_progress:int,resolved_today:int,resolved_total:int,assigned_total:int,current:?array,total:int,items:list<array<string,mixed>>,page:int,pages:int} */
     public function workspace(int $technicianId, string $tab, string $search, string $sort, int $page): array;
 
     /** @return array<string,mixed>|null */

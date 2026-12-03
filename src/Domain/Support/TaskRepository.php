@@ -24,6 +24,15 @@ interface TaskRepository
     public function pendingValidationFor(int $technicianId): array;
 
     /** @return list<array<string,mixed>> */
+    public function pendingValidationGlobal(): array;
+
+    /** @param array{state?:string,intern?:int,supervisor?:int,from?:string,to?:string} $filters @return list<array<string,mixed>> */
+    public function allTasksForManager(array $filters, int $limit, int $offset): array;
+
+    /** @param array{state?:string,intern?:int,supervisor?:int,from?:string,to?:string} $filters */
+    public function countTasksForManager(array $filters): int;
+
+    /** @return list<array<string,mixed>> */
     public function listForIntern(int $internId): array;
 
     /** @return array<string,mixed>|null */

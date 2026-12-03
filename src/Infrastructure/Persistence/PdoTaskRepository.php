@@ -58,6 +58,12 @@ final class PdoTaskRepository implements TaskRepository
                 $query->execute(['technician' => $technicianId, 'intern' => $internId, 'manager' => $managerId,
                     'technician2' => $technicianId, 'intern2' => $internId]);
             } else {
+                $pending = $this->pdo->prepare("SELECT COUNT(*) FROM request_tasks WHERE responsible_id = :technician AND intern_id = :intern AND state IN ('assigned', 'submitted', 'returned')");
+                $pending->execute(['technician' => $technicianId, 'intern' => $internId]);
+                if ((int) $pending->fetchColumn() > 0) {
+                    $this->pdo->rollBack();
+                    return false;
+                }
                 $query = $this->pdo->prepare('UPDATE intern_supervision SET ended_at = NOW() WHERE technician_id = :technician AND intern_id = :intern AND ended_at IS NULL');
                 $query->execute(['technician' => $technicianId, 'intern' => $internId]);
             }
@@ -76,6 +82,71 @@ final class PdoTaskRepository implements TaskRepository
             WHERE t.state = 'submitted' AND t.responsible_id = :responsible ORDER BY t.submitted_at ASC, t.id ASC");
         $query->execute(['technician' => $technicianId, 'supervisor' => $technicianId, 'responsible' => $technicianId]);
         return $query->fetchAll();
+    }
+
+    public function pendingValidationGlobal(): array
+    {
+        return $this->pdo->query("SELECT t.id, t.instructions, t.work_note, t.created_at, t.submitted_at,
+                r.public_code, r.title, intern.full_name AS intern_name, resp.full_name AS responsible_name
+            FROM request_tasks t
+            JOIN requests r ON r.id = t.request_id
+            JOIN users intern ON intern.id = t.intern_id
+            JOIN users resp ON resp.id = t.responsible_id
+            WHERE t.state = 'submitted'
+            ORDER BY t.submitted_at ASC, t.id ASC")->fetchAll();
+    }
+
+    public function allTasksForManager(array $filters, int $limit, int $offset): array
+    {
+        [$where, $params] = $this->taskWhere($filters);
+        $query = $this->pdo->prepare("SELECT t.id, t.state, t.instructions, t.work_note, t.review_note, t.created_at, t.submitted_at, t.approved_at, t.cancelled_at,
+                r.public_code, r.title, intern.full_name AS intern_name, resp.full_name AS responsible_name
+            FROM request_tasks t
+            JOIN requests r ON r.id = t.request_id
+            JOIN users intern ON intern.id = t.intern_id
+            JOIN users resp ON resp.id = t.responsible_id" . $where . "
+            ORDER BY t.created_at DESC, t.id DESC LIMIT :limit OFFSET :offset");
+        foreach ($params as $k => $v) { $query->bindValue($k, $v, is_int($v) ? PDO::PARAM_INT : PDO::PARAM_STR); }
+        $query->bindValue('limit', $limit, PDO::PARAM_INT);
+        $query->bindValue('offset', $offset, PDO::PARAM_INT);
+        $query->execute();
+        return $query->fetchAll();
+    }
+
+    public function countTasksForManager(array $filters): int
+    {
+        [$where, $params] = $this->taskWhere($filters);
+        $query = $this->pdo->prepare('SELECT COUNT(*) FROM request_tasks t' . $where);
+        $query->execute($params);
+        return (int) $query->fetchColumn();
+    }
+
+    /** @param array{state?:string,intern?:int,supervisor?:int,from?:string,to?:string} $filters @return array{string,array<string,mixed>} */
+    private function taskWhere(array $filters): array
+    {
+        $clauses = [];
+        $params = [];
+        if (($filters['state'] ?? '') !== '' && in_array($filters['state'], ['assigned', 'submitted', 'returned', 'approved', 'cancelled'], true)) {
+            $clauses[] = 't.state = :state';
+            $params['state'] = $filters['state'];
+        }
+        if (($filters['intern'] ?? 0) > 0) {
+            $clauses[] = 't.intern_id = :intern';
+            $params['intern'] = (int) $filters['intern'];
+        }
+        if (($filters['supervisor'] ?? 0) > 0) {
+            $clauses[] = 't.responsible_id = :supervisor';
+            $params['supervisor'] = (int) $filters['supervisor'];
+        }
+        if (($filters['from'] ?? '') !== '') {
+            $clauses[] = "t.created_at >= (CAST(:from_date AS DATE) AT TIME ZONE 'America/Lima')";
+            $params['from_date'] = $filters['from'];
+        }
+        if (($filters['to'] ?? '') !== '') {
+            $clauses[] = "t.created_at < ((CAST(:to_date AS DATE) + INTERVAL '1 day') AT TIME ZONE 'America/Lima')";
+            $params['to_date'] = $filters['to'];
+        }
+        return [$clauses === [] ? '' : ' WHERE ' . implode(' AND ', $clauses), $params];
     }
 
     public function listForIntern(int $internId): array
