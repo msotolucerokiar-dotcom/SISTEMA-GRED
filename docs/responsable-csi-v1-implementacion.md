@@ -40,7 +40,8 @@ La suite se ejecutó en una base temporal sin puertos publicados y en un proyect
 
 ## Estado y límites
 
-- No se hizo push durante el trabajo de implementación. La integración está pendiente de commit y publicación final.
+- Publicado en `main` el 3 de diciembre de 2026, sin force-push. El SHA remoto se confirma en la entrega de esta implementación.
+- GitHub no reportó status checks para el commit publicado (`statuses: []`); la ausencia de checks no se considera una aprobación de CI.
 - Las políticas que dependen de aprobación institucional siguen identificadas como provisionales: alcance de autoasignación, política de transferencia, altas delegadas, catálogos y formato oficial de reportes.
-- El usuario aprobó anteriormente la revisión funcional/visual de Locador V1. Esa aprobación no se presenta como aceptación institucional del panel Responsable.
+- La aprobación expresada previamente sobre la revisión del Locador no se presenta como aceptación institucional del panel Responsable.
 - La cuenta Responsable real, sus credenciales y permisos deben configurarse en el entorno propio. No se incluyen usuarios de prueba ni datos personales en el repositorio.
