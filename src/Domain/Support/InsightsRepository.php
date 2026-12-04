@@ -45,6 +45,12 @@ interface InsightsRepository
     /** @param array<string,mixed> $filters @return array<string,mixed> */
     public function operationalReport(array $filters): array;
 
+    /** @return array{unassigned:int,in_progress:int,waiting:int,resolved_today:int} */
+    public function managerDashboardSummary(): array;
+
+    /** @return list<array{week:string,received:int,resolved:int}> */
+    public function managerWeeklyTrend(): array;
+
     /** @return array{in_progress:list<array<string,mixed>>,updates:list<array<string,mixed>>,reassigned:list<array<string,mixed>>,resolved:list<array<string,mixed>>,pending_validation:list<array<string,mixed>>} */
     public function managerFollowUp(int $limit): array;
 

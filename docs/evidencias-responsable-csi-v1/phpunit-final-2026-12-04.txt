@@ -1,0 +1,8 @@
+﻿SISTEMA-GRED — suite final del Responsable CSI V1
+Fecha: 2026-12-04 (America/Bogota)
+Comando: docker compose exec -T app composer test
+PHP: 8.3.37
+PHPUnit: 11.5.57
+Resultado: OK (66 tests, 1055 assertions)
+Duración: 03:59.225
+Exit code: 0

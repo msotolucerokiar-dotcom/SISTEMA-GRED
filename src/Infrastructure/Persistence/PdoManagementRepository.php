@@ -93,13 +93,14 @@ final class PdoManagementRepository implements ManagementRepository
 
     public function technicians(): array
     {
-        return $this->options("SELECT u.id, u.full_name AS name FROM users u JOIN roles r ON r.id = u.role_id WHERE r.code IN ('technician', 'csi_manager') AND u.is_active = TRUE ORDER BY u.full_name");
+        return $this->options("SELECT u.id, u.full_name AS name FROM users u JOIN roles r ON r.id = u.role_id WHERE r.code IN ('technician', 'csi_manager') AND u.is_active = TRUE AND u.is_available = TRUE ORDER BY u.full_name");
     }
 
     public function classify(string $code, int $categoryId, int $priorityId, int $actorId): bool
     {
         $this->pdo->beginTransaction();
         try {
+            if (!$this->actorCan($actorId, 'request.classify')) { $this->pdo->rollBack(); return false; }
             $requestId = $this->lockRequest($code);
             if ($requestId === null) {
                 $this->pdo->rollBack();
@@ -120,6 +121,7 @@ final class PdoManagementRepository implements ManagementRepository
     {
         $this->pdo->beginTransaction();
         try {
+            if (!$this->actorCan($actorId, 'request.classify')) { $this->pdo->rollBack(); return false; }
             $requestId = $this->lockRequest($code);
             if ($requestId === null) {
                 $this->pdo->rollBack();
@@ -140,6 +142,7 @@ final class PdoManagementRepository implements ManagementRepository
     {
         $this->pdo->beginTransaction();
         try {
+            if (!$this->actorCan($actorId, 'request.classify')) { $this->pdo->rollBack(); return false; }
             $requestId = $this->lockRequest($code);
             if ($requestId === null) { $this->pdo->rollBack(); return false; }
             $update = $this->pdo->prepare('UPDATE requests SET request_type = :type, updated_at = NOW() WHERE id = :id');
@@ -153,22 +156,23 @@ final class PdoManagementRepository implements ManagementRepository
         }
     }
 
-    public function assign(string $code, int $technicianId, int $actorId, string $reason = '', string $taskPolicy = ''): bool
+    public function assign(string $code, int $technicianId, int $actorId, string $reason = '', array $taskPolicies = []): bool
     {
         $this->pdo->beginTransaction();
         try {
+            if (!$this->actorCan($actorId, 'request.assign')) { $this->pdo->rollBack(); return false; }
             $requestId = $this->lockRequest($code);
             if ($requestId === null) {
                 $this->pdo->rollBack();
                 return false;
             }
             $technician = $this->pdo->prepare(
-                "SELECT u.id, r.code FROM users u JOIN roles r ON r.id = u.role_id
+                "SELECT u.id, u.is_available, r.code FROM users u JOIN roles r ON r.id = u.role_id
                  WHERE u.id = :id AND u.is_active = TRUE AND r.code IN ('technician', 'csi_manager') FOR SHARE OF u"
             );
             $technician->execute(['id' => $technicianId]);
             $techRow = $technician->fetch();
-            if ($techRow === false) {
+            if ($techRow === false || !(bool) $techRow['is_available']) {
                 $this->pdo->rollBack();
                 return false;
             }
@@ -179,7 +183,7 @@ final class PdoManagementRepository implements ManagementRepository
                 $this->pdo->commit();
                 return true;
             }
-            if ($previousId !== false && !$this->applyTaskTransferPolicy($requestId, $technicianId, (string) $techRow['code'], $actorId, $reason, $taskPolicy)) {
+            if ($previousId !== false && !$this->applyTaskTransferPolicy($requestId, $technicianId, (string) $techRow['code'], $actorId, $reason, $taskPolicies)) {
                 $this->pdo->rollBack();
                 return false;
             }
@@ -203,10 +207,12 @@ final class PdoManagementRepository implements ManagementRepository
         }
     }
 
-    public function manage(string $code, int $actorId, ?string $type, ?int $categoryId, ?int $priorityId, ?int $technicianId, string $reason = '', string $taskPolicy = ''): bool
+    public function manage(string $code, int $actorId, ?string $type, ?int $categoryId, ?int $priorityId, ?int $technicianId, string $reason = '', array $taskPolicies = []): bool
     {
         $this->pdo->beginTransaction();
         try {
+            if (($type !== null || $categoryId !== null || $priorityId !== null) && !$this->actorCan($actorId, 'request.classify')) { $this->pdo->rollBack(); return false; }
+            if ($technicianId !== null && !$this->actorCan($actorId, 'request.assign')) { $this->pdo->rollBack(); return false; }
             $requestId = $this->lockRequest($code);
             if ($requestId === null) {
                 $this->pdo->rollBack();
@@ -223,12 +229,12 @@ final class PdoManagementRepository implements ManagementRepository
             }
             if ($technicianId !== null) {
                 $technician = $this->pdo->prepare(
-                    "SELECT u.id, r.code FROM users u JOIN roles r ON r.id = u.role_id
+                    "SELECT u.id, u.is_available, r.code FROM users u JOIN roles r ON r.id = u.role_id
                      WHERE u.id = :id AND u.is_active = TRUE AND r.code IN ('technician', 'csi_manager') FOR SHARE OF u"
                 );
                 $technician->execute(['id' => $technicianId]);
                 $techRow = $technician->fetch();
-                if ($techRow === false) {
+                if ($techRow === false || !(bool) $techRow['is_available']) {
                     $this->pdo->rollBack();
                     return false;
                 }
@@ -236,7 +242,7 @@ final class PdoManagementRepository implements ManagementRepository
                 $previous->execute(['id' => $requestId]);
                 $previousId = $previous->fetchColumn();
                 if ($previousId === false || (int) $previousId !== $technicianId) {
-                    if ($previousId !== false && !$this->applyTaskTransferPolicy($requestId, $technicianId, (string) $techRow['code'], $actorId, $reason, $taskPolicy)) {
+                    if ($previousId !== false && !$this->applyTaskTransferPolicy($requestId, $technicianId, (string) $techRow['code'], $actorId, $reason, $taskPolicies)) {
                         $this->pdo->rollBack();
                         return false;
                     }
@@ -262,7 +268,7 @@ final class PdoManagementRepository implements ManagementRepository
         }
     }
 
-    private function applyTaskTransferPolicy(int $requestId, int $toTechnicianId, string $targetRoleCode, int $actorId, string $reason, string $taskPolicy): bool
+    private function applyTaskTransferPolicy(int $requestId, int $toTechnicianId, string $targetRoleCode, int $actorId, string $reason, array $taskPolicies): bool
     {
         $openTasks = $this->pdo->prepare("SELECT id, intern_id, responsible_id FROM request_tasks WHERE request_id = :request AND state IN ('assigned', 'submitted', 'returned') FOR UPDATE");
         $openTasks->execute(['request' => $requestId]);
@@ -270,46 +276,53 @@ final class PdoManagementRepository implements ManagementRepository
         if ($tasks === []) {
             return true;
         }
-        if (!in_array($taskPolicy, ['keep_if_valid', 'transfer_supervisor', 'cancel_with_reason'], true)) {
+        $taskIds = array_map(static fn (array $task): int => (int) $task['id'], $tasks);
+        $submittedIds = array_map('intval', array_keys($taskPolicies));
+        sort($taskIds);
+        sort($submittedIds);
+        if ($taskIds !== $submittedIds) {
             return false;
         }
         $cleanReason = trim($reason);
-        if ($taskPolicy === 'keep_if_valid') {
-            foreach ($tasks as $t) {
-                $sup = $this->pdo->prepare('SELECT 1 FROM intern_supervision WHERE technician_id = :tech AND intern_id = :intern AND ended_at IS NULL');
+        foreach ($tasks as $t) {
+            $decision = $taskPolicies[(string) $t['id']] ?? $taskPolicies[(int) $t['id']] ?? null;
+            $policy = is_array($decision) ? ($decision['policy'] ?? '') : $decision;
+            $taskReason = is_array($decision) ? trim((string) ($decision['reason'] ?? '')) : $cleanReason;
+            if (!in_array($policy, ['keep_if_valid', 'transfer_supervisor', 'cancel_with_reason'], true)) {
+                return false;
+            }
+            if ($policy === 'keep_if_valid') {
+                $sup = $this->pdo->prepare('SELECT 1 FROM intern_supervision s JOIN users u ON u.id = s.technician_id WHERE s.technician_id = :tech AND s.intern_id = :intern AND s.ended_at IS NULL AND u.is_active = TRUE');
                 $sup->execute(['tech' => $t['responsible_id'], 'intern' => $t['intern_id']]);
                 if ($sup->fetchColumn() === false) {
                     return false;
                 }
-            }
-            $this->history($requestId, $actorId, 'tasks_kept', ['count' => count($tasks), 'reason' => $cleanReason !== '' ? $cleanReason : null]);
-            return true;
-        }
-        if ($taskPolicy === 'transfer_supervisor') {
-            foreach ($tasks as $t) {
+            } elseif ($policy === 'transfer_supervisor') {
                 if ($targetRoleCode !== 'csi_manager') {
-                    $sup = $this->pdo->prepare('SELECT 1 FROM intern_supervision WHERE technician_id = :tech AND intern_id = :intern AND ended_at IS NULL');
+                    $sup = $this->pdo->prepare('SELECT 1 FROM intern_supervision s JOIN users u ON u.id = s.technician_id WHERE s.technician_id = :tech AND s.intern_id = :intern AND s.ended_at IS NULL AND u.is_active = TRUE');
                     $sup->execute(['tech' => $toTechnicianId, 'intern' => $t['intern_id']]);
                     if ($sup->fetchColumn() === false) {
                         return false;
                     }
                 }
-                $this->pdo->prepare('UPDATE request_tasks SET responsible_id = :resp WHERE id = :id')
-                    ->execute(['resp' => $toTechnicianId, 'id' => $t['id']]);
+                $this->pdo->prepare('UPDATE request_tasks SET responsible_id = :resp WHERE id = :id AND request_id = :request')
+                    ->execute(['resp' => $toTechnicianId, 'id' => $t['id'], 'request' => $requestId]);
+            } elseif (mb_strlen($taskReason) >= 5) {
+                $this->pdo->prepare("UPDATE request_tasks SET state = 'cancelled', cancelled_at = NOW() WHERE id = :id AND request_id = :request")
+                    ->execute(['id' => $t['id'], 'request' => $requestId]);
+            } else {
+                return false;
             }
-            $this->history($requestId, $actorId, 'tasks_transferred', ['count' => count($tasks), 'technician_id' => $toTechnicianId, 'reason' => $cleanReason !== '' ? $cleanReason : null]);
-            return true;
+            $this->history($requestId, $actorId, 'task_transfer_decided', [
+                'task_id' => (int) $t['id'], 'policy' => $policy,
+                'technician_id' => $policy === 'transfer_supervisor' ? $toTechnicianId : (int) $t['responsible_id'],
+                'reason' => $taskReason !== '' ? $taskReason : null,
+            ]);
         }
-        if (mb_strlen($cleanReason) < 5) {
-            return false;
-        }
-        $this->pdo->prepare("UPDATE request_tasks SET state = 'cancelled', cancelled_at = NOW(), review_note = :reason WHERE request_id = :request AND state IN ('assigned', 'submitted', 'returned')")
-            ->execute(['reason' => $cleanReason, 'request' => $requestId]);
-        $this->history($requestId, $actorId, 'tasks_cancelled', ['count' => count($tasks), 'reason' => $cleanReason]);
         return true;
     }
 
-    public function recordSupportNote(string $code, int $actorId, string $note, ?string $supportMode = null): bool
+    public function recordSupportNote(string $code, int $actorId, string $note, ?string $supportMode = null, string $supportType = 'guidance', array $recommendation = []): bool
     {
         $this->pdo->beginTransaction();
         try {
@@ -320,8 +333,20 @@ final class PdoManagementRepository implements ManagementRepository
             }
             $this->pdo->prepare('UPDATE requests SET updated_at = NOW() WHERE id = :id')->execute(['id' => $requestId]);
             $details = ['observation' => $note, 'visibility' => 'internal'];
+            if (!in_array($supportType, ['guidance', 'additional_instruction', 'technical_support', 'coordination', 'technical_recommendation'], true)) { $this->pdo->rollBack(); return false; }
+            $details['support_type'] = $supportType;
             if ($supportMode !== null) {
                 $details['support_mode'] = $supportMode;
+            }
+            if ($supportType === 'technical_recommendation') {
+                foreach (['asset_or_service', 'diagnosis', 'technical_limit', 'actions_taken', 'recommendation', 'continuation_condition'] as $field) {
+                    $value = trim((string) ($recommendation[$field] ?? ''));
+                    if ($value === '' || mb_strlen($value) > 2000) { $this->pdo->rollBack(); return false; }
+                    $details[$field] = $value;
+                }
+                $assetCode = trim((string) ($recommendation['asset_code'] ?? ''));
+                if (mb_strlen($assetCode) > 80) { $this->pdo->rollBack(); return false; }
+                $details['asset_code'] = $assetCode !== '' ? $assetCode : null;
             }
             $this->history($requestId, $actorId, 'support_note', $details);
             $this->pdo->commit();
@@ -385,6 +410,7 @@ final class PdoManagementRepository implements ManagementRepository
     {
         $this->pdo->beginTransaction();
         try {
+            if ($technicianId < 1 || !$this->actorCanSelfAssign($technicianId)) { $this->pdo->rollBack(); return false; }
             $requestQuery = $this->pdo->prepare('SELECT r.id, s.is_terminal FROM requests r JOIN statuses s ON s.id = r.status_id WHERE r.public_code = :code FOR UPDATE OF r');
             $requestQuery->execute(['code' => $code]);
             $request = $requestQuery->fetch();
@@ -398,7 +424,7 @@ final class PdoManagementRepository implements ManagementRepository
                 $this->pdo->rollBack();
                 return false;
             }
-            $userCheck = $this->pdo->prepare("SELECT 1 FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = :id AND u.is_active = TRUE AND r.code IN ('technician', 'csi_manager')");
+            $userCheck = $this->pdo->prepare("SELECT 1 FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = :id AND u.is_active = TRUE AND u.is_available = TRUE AND r.code IN ('technician', 'csi_manager') FOR SHARE OF u");
             $userCheck->execute(['id' => $technicianId]);
             if ($userCheck->fetchColumn() === false) {
                 $this->pdo->rollBack();
@@ -415,52 +441,69 @@ final class PdoManagementRepository implements ManagementRepository
         }
     }
 
-    public function transferRequest(string $code, int $toTechnicianId, int $actorId, string $reason, string $taskPolicy): string
+    public function transferRequest(string $code, int $toTechnicianId, int $actorId, string $reason, array $taskPolicies): string
     {
         $this->pdo->beginTransaction();
         try {
+            if (!$this->actorCan($actorId, 'request.assign')) { $this->pdo->rollBack(); return 'invalid_actor'; }
             $requestId = $this->lockRequest($code);
             if ($requestId === null) { $this->pdo->rollBack(); return 'not_found'; }
-            $target = $this->pdo->prepare("SELECT u.id, r.code FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = :id AND u.is_active = TRUE AND r.code IN ('technician', 'csi_manager') FOR SHARE OF u");
+            $target = $this->pdo->prepare("SELECT u.id, u.is_available, r.code FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = :id AND u.is_active = TRUE AND r.code IN ('technician', 'csi_manager') FOR SHARE OF u");
             $target->execute(['id' => $toTechnicianId]);
             $targetRow = $target->fetch();
-            if ($targetRow === false) { $this->pdo->rollBack(); return 'invalid_target'; }
+            if ($targetRow === false || !(bool) $targetRow['is_available']) { $this->pdo->rollBack(); return 'invalid_target'; }
 
             $openTasks = $this->pdo->prepare("SELECT id, intern_id, responsible_id FROM request_tasks WHERE request_id = :request AND state IN ('assigned', 'submitted', 'returned') FOR UPDATE");
             $openTasks->execute(['request' => $requestId]);
             $tasks = $openTasks->fetchAll();
             if ($tasks !== []) {
-                if (!in_array($taskPolicy, ['keep_if_valid', 'transfer_supervisor', 'cancel_with_reason'], true)) {
+                $taskIds = array_map(static fn (array $task): int => (int) $task['id'], $tasks);
+                $submittedIds = array_map('intval', array_keys($taskPolicies));
+                sort($taskIds);
+                sort($submittedIds);
+                if ($taskIds !== $submittedIds) {
                     $this->pdo->rollBack();
                     return 'needs_task_policy';
                 }
-                if ($taskPolicy === 'keep_if_valid') {
-                    foreach ($tasks as $t) {
-                        $sup = $this->pdo->prepare('SELECT 1 FROM intern_supervision WHERE technician_id = :tech AND intern_id = :intern AND ended_at IS NULL');
+                foreach ($tasks as $t) {
+                    $decision = $taskPolicies[(string) $t['id']] ?? $taskPolicies[(int) $t['id']] ?? null;
+                    $policy = is_array($decision) ? ($decision['policy'] ?? '') : $decision;
+                    $taskReason = is_array($decision) ? trim((string) ($decision['reason'] ?? '')) : trim($reason);
+                    if (!in_array($policy, ['keep_if_valid', 'transfer_supervisor', 'cancel_with_reason'], true)) {
+                        $this->pdo->rollBack();
+                        return 'needs_task_policy';
+                    }
+                    if ($policy === 'keep_if_valid') {
+                        $sup = $this->pdo->prepare('SELECT 1 FROM intern_supervision s JOIN users u ON u.id = s.technician_id WHERE s.technician_id = :tech AND s.intern_id = :intern AND s.ended_at IS NULL AND u.is_active = TRUE');
                         $sup->execute(['tech' => $t['responsible_id'], 'intern' => $t['intern_id']]);
                         if ($sup->fetchColumn() === false) {
                             $this->pdo->rollBack();
                             return 'invalid_supervisor';
                         }
-                    }
-                } elseif ($taskPolicy === 'transfer_supervisor') {
-                    foreach ($tasks as $t) {
+                    } elseif ($policy === 'transfer_supervisor') {
                         if ($targetRow['code'] !== 'csi_manager') {
-                            $sup = $this->pdo->prepare('SELECT 1 FROM intern_supervision WHERE technician_id = :tech AND intern_id = :intern AND ended_at IS NULL');
+                            $sup = $this->pdo->prepare('SELECT 1 FROM intern_supervision s JOIN users u ON u.id = s.technician_id WHERE s.technician_id = :tech AND s.intern_id = :intern AND s.ended_at IS NULL AND u.is_active = TRUE');
                             $sup->execute(['tech' => $toTechnicianId, 'intern' => $t['intern_id']]);
                             if ($sup->fetchColumn() === false) {
                                 $this->pdo->rollBack();
                                 return 'invalid_supervisor';
                             }
                         }
-                        $this->pdo->prepare('UPDATE request_tasks SET responsible_id = :resp WHERE id = :id')
-                            ->execute(['resp' => $toTechnicianId, 'id' => $t['id']]);
+                        $this->pdo->prepare('UPDATE request_tasks SET responsible_id = :resp WHERE id = :id AND request_id = :request')
+                            ->execute(['resp' => $toTechnicianId, 'id' => $t['id'], 'request' => $requestId]);
+                    } else {
+                        if (mb_strlen($taskReason) < 5) {
+                            $this->pdo->rollBack();
+                            return 'needs_task_policy';
+                        }
+                        $this->pdo->prepare("UPDATE request_tasks SET state = 'cancelled', cancelled_at = NOW() WHERE id = :id AND request_id = :request")
+                            ->execute(['id' => $t['id'], 'request' => $requestId]);
                     }
-                    $this->history($requestId, $actorId, 'tasks_transferred', ['count' => count($tasks), 'technician_id' => $toTechnicianId, 'reason' => $reason]);
-                } else {
-                    $this->pdo->prepare("UPDATE request_tasks SET state = 'cancelled', cancelled_at = NOW(), review_note = :reason WHERE request_id = :request AND state IN ('assigned', 'submitted', 'returned')")
-                        ->execute(['reason' => $reason, 'request' => $requestId]);
-                    $this->history($requestId, $actorId, 'tasks_cancelled', ['count' => count($tasks), 'reason' => $reason]);
+                    $this->history($requestId, $actorId, 'task_transfer_decided', [
+                        'task_id' => (int) $t['id'], 'policy' => $policy,
+                        'technician_id' => $policy === 'transfer_supervisor' ? $toTechnicianId : (int) $t['responsible_id'],
+                        'reason' => $taskReason !== '' ? $taskReason : null,
+                    ]);
                 }
             }
 
@@ -475,6 +518,59 @@ final class PdoManagementRepository implements ManagementRepository
                 'previous_technician_id' => $previousId === false ? null : (int) $previousId,
                 'reason' => $reason,
             ]);
+            $this->pdo->commit();
+            return 'transferred';
+        } catch (Throwable $exception) {
+            if ($this->pdo->inTransaction()) { $this->pdo->rollBack(); }
+            throw $exception;
+        }
+    }
+
+    public function transferRequests(array $codes, int $toTechnicianId, int $actorId, string $reason, array $taskPolicies): string
+    {
+        $submittedCodes = $codes;
+        if (array_filter($codes, static fn (mixed $code): bool => !is_string($code) || !preg_match('/^(?:SOL|CSI)-[0-9]{4}-[0-9]+$/D', $code)) !== []) { return 'invalid_selection'; }
+        $codes = array_values(array_unique($codes));
+        if (count($codes) !== count($submittedCodes)) { return 'invalid_selection'; }
+        sort($codes, SORT_STRING);
+        if ($codes === [] || count($codes) > 50 || mb_strlen(trim($reason)) < 5) { return 'invalid_selection'; }
+        $policyCodes = array_keys($taskPolicies);
+        sort($policyCodes, SORT_STRING);
+        $expectedPolicyCodes = array_keys(array_filter($taskPolicies, static fn (mixed $value): bool => is_array($value)));
+        sort($expectedPolicyCodes, SORT_STRING);
+        if ($policyCodes !== $expectedPolicyCodes) { return 'invalid_policy'; }
+
+        $this->pdo->beginTransaction();
+        try {
+            if (!$this->actorCan($actorId, 'request.assign')) { $this->pdo->rollBack(); return 'invalid_actor'; }
+            $target = $this->pdo->prepare("SELECT u.id, u.is_available, r.code FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = :id AND u.is_active = TRUE AND r.code IN ('technician', 'csi_manager') FOR SHARE OF u");
+            $target->execute(['id' => $toTechnicianId]);
+            $targetRow = $target->fetch();
+            if ($targetRow === false || !(bool) $targetRow['is_available']) { $this->pdo->rollBack(); return 'invalid_target'; }
+
+            foreach ($codes as $code) {
+                $requestId = $this->lockRequest($code);
+                if ($requestId === null) { $this->pdo->rollBack(); return 'not_found'; }
+                $tasksByRequest = $taskPolicies[$code] ?? [];
+                if (!is_array($tasksByRequest)) { $this->pdo->rollBack(); return 'invalid_policy'; }
+                if (!$this->applyTaskTransferPolicy($requestId, $toTechnicianId, (string) $targetRow['code'], $actorId, $reason, $tasksByRequest)) {
+                    $this->pdo->rollBack(); return 'invalid_task_policy';
+                }
+                $previous = $this->pdo->prepare('SELECT technician_id FROM request_assignments WHERE request_id = :id AND ended_at IS NULL FOR UPDATE');
+                $previous->execute(['id' => $requestId]);
+                $previousId = $previous->fetchColumn();
+                if ($previousId !== false && (int) $previousId === $toTechnicianId) { $this->pdo->rollBack(); return 'same_target'; }
+                $this->pdo->prepare('UPDATE request_assignments SET ended_at = NOW() WHERE request_id = :id AND ended_at IS NULL')->execute(['id' => $requestId]);
+                $this->pdo->prepare('INSERT INTO request_assignments (request_id, technician_id, assigned_by) VALUES (:request, :technician, :actor)')
+                    ->execute(['request' => $requestId, 'technician' => $toTechnicianId, 'actor' => $actorId]);
+                $this->history($requestId, $actorId, $previousId === false ? 'assigned' : 'reassigned', [
+                    'technician_id' => $toTechnicianId,
+                    'previous_technician_id' => $previousId === false ? null : (int) $previousId,
+                    'reason' => trim($reason),
+                    'transfer_batch' => '1',
+                    'batch_size' => (string) count($codes),
+                ]);
+            }
             $this->pdo->commit();
             return 'transferred';
         } catch (Throwable $exception) {
@@ -565,6 +661,34 @@ final class PdoManagementRepository implements ManagementRepository
         if ($row === false) { return null; }
         if ((int) $row['terminal'] === 1) { throw new FinishedRequest(); }
         return (int) $row['id'];
+    }
+
+    private function actorCan(int $actorId, string $permission): bool
+    {
+        $technicianClause = $permission === 'request.classify'
+            ? " OR (r.code = 'technician' AND EXISTS (SELECT 1 FROM user_permissions up JOIN permissions p ON p.id = up.permission_id WHERE up.user_id = u.id AND p.code = :technician_permission))"
+            : '';
+        $query = $this->pdo->prepare("SELECT 1
+            FROM users u JOIN roles r ON r.id = u.role_id
+            WHERE u.id = :actor AND u.is_active = TRUE
+              AND ((r.code = 'csi_manager' AND EXISTS (SELECT 1 FROM role_permission rp JOIN permissions p ON p.id = rp.permission_id WHERE rp.role_id = r.id AND p.code = :manager_permission))
+                " . $technicianClause . ")
+            FOR SHARE OF u");
+        $params = ['actor' => $actorId, 'manager_permission' => $permission];
+        if ($permission === 'request.classify') { $params['technician_permission'] = $permission; }
+        $query->execute($params);
+        return $query->fetchColumn() !== false;
+    }
+
+    private function actorCanSelfAssign(int $actorId): bool
+    {
+        $query = $this->pdo->prepare("SELECT 1 FROM users u JOIN roles r ON r.id = u.role_id
+            WHERE u.id = :actor AND u.is_active = TRUE
+              AND ((r.code = 'csi_manager' AND EXISTS (SELECT 1 FROM role_permission rp JOIN permissions p ON p.id = rp.permission_id WHERE rp.role_id = r.id AND p.code = 'request.self_assign'))
+                OR (r.code = 'technician' AND EXISTS (SELECT 1 FROM user_permissions up JOIN permissions p ON p.id = up.permission_id WHERE up.user_id = u.id AND p.code = 'request.self_assign')))
+            FOR SHARE OF u");
+        $query->execute(['actor' => $actorId]);
+        return $query->fetchColumn() !== false;
     }
 
     /** @param array<string,int|string|null> $details */

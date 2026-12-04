@@ -205,6 +205,21 @@ final class ResponsableCsiFlowTest extends TestCase
             $detailAfterSupport = $container->get(PdoManagementRepository::class)->find($code);
             self::assertSame('waiting', $detailAfterSupport['status_code']);
             self::assertSame($ids[2], (int) $detailAfterSupport['technician_id']);
+            self::assertSame(303, $this->request('POST', '/csi/requests/' . $code . '/support', http_build_query([
+                '_csrf' => $managerCsrf, 'support_type' => 'technical_recommendation', 'observation' => 'Evaluación de servicio de red.',
+                'asset_or_service' => 'Punto de acceso del segundo piso', 'asset_code' => 'PAT-CSI-100',
+                'diagnosis' => 'El equipo pierde conexión bajo carga.', 'technical_limit' => 'No se pudo validar el enlace del proveedor.',
+                'actions_taken' => 'Se midió señal y se reinició el equipo.', 'recommendation' => 'Revisar el punto de acceso con el proveedor.',
+                'continuation_condition' => 'Continuar al estabilizarse la conectividad.',
+            ]), $manager)[0]);
+            $recommendationEvent = array_values(array_filter($container->get(\App\Application\Support\GetRequestHistory::class)->forManager($code), static fn (array $event): bool => ($event['details']['support_type'] ?? '') === 'technical_recommendation'))[0] ?? null;
+            self::assertNotNull($recommendationEvent);
+            self::assertSame('PAT-CSI-100', $recommendationEvent['details']['asset_code']);
+            self::assertSame('Revisar el punto de acceso con el proveedor.', $recommendationEvent['details']['recommendation']);
+            [$pdfStatus, $pdfBody, $pdfHeaders] = $this->request('GET', '/csi/requests/' . $code . '/recommendation.pdf', '', $manager);
+            self::assertSame(200, $pdfStatus);
+            self::assertStringStartsWith('%PDF-', $pdfBody);
+            self::assertSame(403, $this->request('GET', '/csi/requests/' . $code . '/recommendation.pdf', '', $technician)[0]);
             self::assertSame(303, $this->request('POST', '/csi/requests/' . $code . '/resume', http_build_query([
                 '_csrf' => $managerCsrf, 'observation' => 'Repuesto entregado, continuar atención.',
             ]), $manager)[0]);
@@ -297,6 +312,7 @@ final class ResponsableCsiFlowTest extends TestCase
             self::assertSame(303, $this->request('POST', '/technician/requests/' . $code . '/delegate', http_build_query([
                 '_csrf' => $tech1Csrf, 'intern' => $ids[4], 'instructions' => 'Verificar tarea antes de transferir.',
             ]), $tech1)[0]);
+            $transferTaskId = (int) $pdo->query("SELECT id FROM request_tasks WHERE request_id = (SELECT id FROM requests WHERE public_code = " . $pdo->quote($code) . ") ORDER BY id DESC LIMIT 1")->fetchColumn();
 
             // Revoking supervision while open task exists -> 409
             self::assertSame(409, $this->request('POST', '/csi/intern-supervision', http_build_query([
@@ -315,7 +331,7 @@ final class ResponsableCsiFlowTest extends TestCase
 
             // Transfer with transfer_supervisor when tech2 does NOT supervise intern -> 409
             self::assertSame(409, $this->request('POST', '/csi/team/transfer', http_build_query([
-                '_csrf' => $managerCsrf, 'code' => $code, 'technician' => $ids[3], 'reason' => 'Cambio de turno', 'task_policy' => 'transfer_supervisor',
+                '_csrf' => $managerCsrf, 'code' => $code, 'technician' => $ids[3], 'reason' => 'Cambio de turno', 'task_policies' => [$transferTaskId => ['policy' => 'transfer_supervisor']],
             ]), $manager)[0]);
 
             // Grant supervision to tech2 and transfer_supervisor -> 303
@@ -323,7 +339,7 @@ final class ResponsableCsiFlowTest extends TestCase
                 '_csrf' => $managerCsrf, 'technician' => $ids[3], 'intern' => $ids[4], 'operation' => 'grant',
             ]), $manager)[0]);
             self::assertSame(303, $this->request('POST', '/csi/team/transfer', http_build_query([
-                '_csrf' => $managerCsrf, 'code' => $code, 'technician' => $ids[3], 'reason' => 'Cobertura operativa', 'task_policy' => 'transfer_supervisor',
+                '_csrf' => $managerCsrf, 'code' => $code, 'technician' => $ids[3], 'reason' => 'Cobertura operativa', 'task_policies' => [$transferTaskId => ['policy' => 'transfer_supervisor']],
             ]), $manager)[0]);
 
             // 2. Password reset revokes active session and sets must_change_password
@@ -482,6 +498,7 @@ final class ResponsableCsiFlowTest extends TestCase
             self::assertSame(303, $this->request('POST', '/technician/requests/' . $code . '/delegate', http_build_query([
                 '_csrf' => $tech1Csrf, 'intern' => $ids[4], 'instructions' => 'Revisar equipo antes de transferir.',
             ]), $tech1)[0]);
+            $taskId = (int) $pdo->query("SELECT id FROM request_tasks WHERE request_id = (SELECT id FROM requests WHERE public_code = " . $pdo->quote($code) . ") ORDER BY id DESC LIMIT 1")->fetchColumn();
 
             // 1. Ordinary reassign without task_policy must return 409 and NOT cancel task
             self::assertSame(409, $this->request('POST', '/csi/requests/' . $code . '/assign', http_build_query([
@@ -496,7 +513,7 @@ final class ResponsableCsiFlowTest extends TestCase
 
             // 2. Reassign with keep_if_valid keeps supervisor tech1 and succeeds (303)
             self::assertSame(303, $this->request('POST', '/csi/requests/' . $code . '/assign', http_build_query([
-                '_csrf' => $managerCsrf, 'technician' => $ids[3], 'task_policy' => 'keep_if_valid', 'reason' => 'Apoyo de otro locador',
+                '_csrf' => $managerCsrf, 'technician' => $ids[3], 'task_policies' => [$taskId => ['policy' => 'keep_if_valid']], 'reason' => 'Apoyo de otro locador',
             ]), $manager)[0]);
             self::assertSame($ids[3], (int) $container->get(PdoManagementRepository::class)->find($code)['technician_id']);
             $taskAfterKeep = $pdo->query("SELECT state, responsible_id FROM request_tasks WHERE intern_id = " . $ids[4] . " ORDER BY id DESC LIMIT 1")->fetch();
@@ -505,7 +522,7 @@ final class ResponsableCsiFlowTest extends TestCase
 
             // Reassign back to tech1 so request responsible matches task supervisor before submit/return
             self::assertSame(303, $this->request('POST', '/csi/requests/' . $code . '/assign', http_build_query([
-                '_csrf' => $managerCsrf, 'technician' => $ids[2], 'task_policy' => 'keep_if_valid', 'reason' => 'Retorno al supervisor original',
+                '_csrf' => $managerCsrf, 'technician' => $ids[2], 'task_policies' => [$taskId => ['policy' => 'keep_if_valid']], 'reason' => 'Retorno al supervisor original',
             ]), $manager)[0]);
 
             // 3. Submit & return task so state = returned, then verify team view shows 'Devuelta para corrección' & neutral 48h label
@@ -525,10 +542,10 @@ final class ResponsableCsiFlowTest extends TestCase
 
             // 4. Cancel tasks policy without reason -> 409; with reason -> 303
             self::assertSame(409, $this->request('POST', '/csi/requests/' . $code . '/assign', http_build_query([
-                '_csrf' => $managerCsrf, 'technician' => $ids[3], 'task_policy' => 'cancel_with_reason', 'reason' => '',
+                '_csrf' => $managerCsrf, 'technician' => $ids[3], 'task_policies' => [$taskId => ['policy' => 'cancel_with_reason', 'reason' => '']],
             ]), $manager)[0]);
             self::assertSame(303, $this->request('POST', '/csi/requests/' . $code . '/assign', http_build_query([
-                '_csrf' => $managerCsrf, 'technician' => $ids[3], 'task_policy' => 'cancel_with_reason', 'reason' => 'Tarea reemplazada por atención directa.',
+                '_csrf' => $managerCsrf, 'technician' => $ids[3], 'task_policies' => [$taskId => ['policy' => 'cancel_with_reason', 'reason' => 'Tarea reemplazada por atención directa.']],
             ]), $manager)[0]);
 
             // 5. Admin tabs (catalog & audit) real & non-disabled, audit shows actor & never password

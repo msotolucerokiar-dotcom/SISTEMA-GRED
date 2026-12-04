@@ -27,6 +27,8 @@ final class PdoLocadorActionsTest extends TestCase
                 $query->execute(['role' => $role, 'area' => $area, 'email' => bin2hex(random_bytes(8)) . '@example.test', 'name' => 'Registro ' . $role]);
                 $ids[] = (int) $query->fetchColumn();
             }
+            $pdo->prepare("INSERT INTO user_permissions (user_id, permission_id) SELECT :user_id, id FROM permissions WHERE code = 'request.register_for_other'")
+                ->execute(['user_id' => $ids[1]]);
             $code = $requests->createForOther($ids[0], $ids[1], $area, 'Equipo sin acceso', 'El equipo no tiene conexión a internet.', 'phone', 'PC-42');
             self::assertMatchesRegularExpression('/^CSI-[0-9]{4}-[0-9]{6}$/', $code);
             $query = $pdo->prepare('SELECT requester_id, registered_by, origin_channel, asset_code FROM requests WHERE public_code = :code');
@@ -135,6 +137,8 @@ final class PdoLocadorActionsTest extends TestCase
                 $insert->execute(['role' => $role, 'area' => $area, 'email' => 'locador-v1-' . bin2hex(random_bytes(8)) . '@example.test', 'name' => 'V1 ' . $role]);
                 $ids[] = (int) $insert->fetchColumn();
             }
+            $pdo->prepare("INSERT INTO user_permissions (user_id, permission_id) SELECT :user_id, id FROM permissions WHERE code = 'request.register_for_other'")
+                ->execute(['user_id' => $ids[2]]);
             $code = $requests->createForOther($ids[0], $ids[2], $area, 'Solicitud por correo', 'El usuario reportó una incidencia por correo institucional.', 'email', null);
             self::assertTrue($management->assign($code, $ids[2], $ids[1]));
             self::assertTrue($assigned->updateProgress($code, $ids[2], 'in_progress', 'Inicio la revisión técnica.', null));

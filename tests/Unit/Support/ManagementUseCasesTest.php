@@ -103,14 +103,15 @@ final class FakeManagementRepository implements ManagementRepository
     public function classify(string $code, int $categoryId, int $priorityId, int $actorId): bool { $this->classified = [$code, $categoryId, $priorityId, $actorId]; return true; }
     public function classifyPartial(string $code, ?int $categoryId, ?int $priorityId, int $actorId): bool { $this->classified = [$code, $categoryId, $priorityId, $actorId]; return true; }
     public function classifyType(string $code, string $type, int $actorId): bool { $this->classified = [$code, $type, $actorId]; return true; }
-    public function assign(string $code, int $technicianId, int $actorId, string $reason = '', string $taskPolicy = ''): bool { $this->assigned = [$code, $technicianId, $actorId]; return true; }
-    public function manage(string $code, int $actorId, ?string $type, ?int $categoryId, ?int $priorityId, ?int $technicianId, string $reason = '', string $taskPolicy = ''): bool { return true; }
-    public function recordSupportNote(string $code, int $actorId, string $note, ?string $supportMode = null): bool { return true; }
+    public function assign(string $code, int $technicianId, int $actorId, string $reason = '', array $taskPolicies = []): bool { $this->assigned = [$code, $technicianId, $actorId]; return true; }
+    public function manage(string $code, int $actorId, ?string $type, ?int $categoryId, ?int $priorityId, ?int $technicianId, string $reason = '', array $taskPolicies = []): bool { return true; }
+    public function recordSupportNote(string $code, int $actorId, string $note, ?string $supportMode = null, string $supportType = 'guidance', array $recommendation = []): bool { return true; }
     public function resumeWaitingAsManager(string $code, int $actorId, string $note): bool { return true; }
     public function setAvailability(int $userId, bool $available, ?string $note = null): bool { return true; }
     public function listAvailableForSelfAssign(int $limit = 30): array { return []; }
     public function selfAssign(string $code, int $technicianId): bool { return true; }
-    public function transferRequest(string $code, int $toTechnicianId, int $actorId, string $reason, string $taskPolicy): string { return 'transferred'; }
+    public function transferRequest(string $code, int $toTechnicianId, int $actorId, string $reason, array $taskPolicies): string { return 'transferred'; }
+    public function transferRequests(array $codes, int $toTechnicianId, int $actorId, string $reason, array $taskPolicies): string { return 'transferred'; }
     public function allAreas(): array { return []; }
     public function createArea(string $name): bool { return true; }
     public function updateArea(int $id, string $name): bool { return true; }

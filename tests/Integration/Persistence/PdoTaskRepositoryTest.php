@@ -118,10 +118,18 @@ final class PdoTaskRepositoryTest extends TestCase
             self::assertTrue($assigned->updateProgress($code2, $ids[2], 'in_progress', 'Inicié una revisión previa.', null));
             self::assertTrue($tasks->delegate($code2, $ids[1], $ids[3], 'Medir la conexión de red.', true));
             $cancelledId = (int) $tasks->listForIntern($ids[3])[0]['id'];
+            self::assertTrue($tasks->delegate($code2, $ids[1], $ids[4], 'Revisar estabilidad del enlace.', true));
+            $transferredTaskQuery = $pdo->prepare('SELECT t.id FROM request_tasks t JOIN requests r ON r.id = t.request_id WHERE r.public_code = :code AND t.intern_id = :intern ORDER BY t.id DESC LIMIT 1');
+            $transferredTaskQuery->execute(['code' => $code2, 'intern' => $ids[4]]);
+            $transferredTaskId = (int) $transferredTaskQuery->fetchColumn();
             self::assertFalse($management->assign($code2, $ids[1], $ids[1]));
             self::assertSame('assigned', $tasks->findForIntern($cancelledId, $ids[3])['state']);
-            self::assertSame('transferred', $management->transferRequest($code2, $ids[1], $ids[1], 'Asumido por el ingeniero con cancelación explícita.', 'cancel_with_reason'));
+            self::assertSame('transferred', $management->transferRequest($code2, $ids[1], $ids[1], 'Asumido por el ingeniero con decisiones individuales.', [
+                $cancelledId => ['policy' => 'cancel_with_reason', 'reason' => 'Tarea sustituida por atención directa.'],
+                $transferredTaskId => ['policy' => 'transfer_supervisor'],
+            ]));
             self::assertSame('cancelled', $tasks->findForIntern($cancelledId, $ids[3])['state']);
+            self::assertSame($ids[1], (int) $pdo->query('SELECT responsible_id FROM request_tasks WHERE id = ' . $transferredTaskId)->fetchColumn());
             $personal = array_values(array_filter($assigned->personalActivity($ids[2], 50), static fn (array $event): bool => $event['public_code'] === $code2));
             self::assertNotEmpty($personal);
             self::assertFalse($personal[0]['can_open']);

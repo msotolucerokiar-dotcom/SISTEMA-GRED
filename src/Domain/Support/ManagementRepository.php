@@ -24,15 +24,21 @@ interface ManagementRepository
     public function classify(string $code, int $categoryId, int $priorityId, int $actorId): bool;
     public function classifyPartial(string $code, ?int $categoryId, ?int $priorityId, int $actorId): bool;
     public function classifyType(string $code, string $type, int $actorId): bool;
-    public function assign(string $code, int $technicianId, int $actorId, string $reason = '', string $taskPolicy = ''): bool;
-    public function manage(string $code, int $actorId, ?string $type, ?int $categoryId, ?int $priorityId, ?int $technicianId, string $reason = '', string $taskPolicy = ''): bool;
-    public function recordSupportNote(string $code, int $actorId, string $note, ?string $supportMode = null): bool;
+    /** @param array<int|string,array{policy:string,reason?:string}|string> $taskPolicies */
+    public function assign(string $code, int $technicianId, int $actorId, string $reason = '', array $taskPolicies = []): bool;
+    /** @param array<int|string,array{policy:string,reason?:string}|string> $taskPolicies */
+    public function manage(string $code, int $actorId, ?string $type, ?int $categoryId, ?int $priorityId, ?int $technicianId, string $reason = '', array $taskPolicies = []): bool;
+    /** @param array<string,string> $recommendation */
+    public function recordSupportNote(string $code, int $actorId, string $note, ?string $supportMode = null, string $supportType = 'guidance', array $recommendation = []): bool;
     public function resumeWaitingAsManager(string $code, int $actorId, string $note): bool;
     public function setAvailability(int $userId, bool $available, ?string $note = null): bool;
     /** @return list<array<string,mixed>> */
     public function listAvailableForSelfAssign(int $limit = 30): array;
     public function selfAssign(string $code, int $technicianId): bool;
-    public function transferRequest(string $code, int $toTechnicianId, int $actorId, string $reason, string $taskPolicy): string;
+    /** @param array<int|string,array{policy:string,reason?:string}|string> $taskPolicies */
+    public function transferRequest(string $code, int $toTechnicianId, int $actorId, string $reason, array $taskPolicies): string;
+    /** @param list<string> $codes @param array<string,array<int|string,array{policy:string,reason?:string}|string>> $taskPolicies */
+    public function transferRequests(array $codes, int $toTechnicianId, int $actorId, string $reason, array $taskPolicies): string;
     /** @return list<array{id:int,name:string,is_active:bool}> */
     public function allAreas(): array;
     public function createArea(string $name): bool;

@@ -58,8 +58,9 @@ final class CsiManagementFlowTest extends TestCase
             self::assertStringContainsString($emails[1], $profile);
             self::assertStringContainsString('Http csi_manager', $profile);
             self::assertSame(405, $this->request('POST', '/profile', '', $managerCookie)[0]);
-            self::assertStringContainsString('Nuevas por revisar', $managerDashboard);
-            self::assertStringContainsString('Decisiones pendientes', $managerDashboard);
+            self::assertStringContainsString('Sin asignar', $managerDashboard);
+            self::assertStringContainsString('En espera', $managerDashboard);
+            self::assertStringContainsString('Solucionadas hoy', $managerDashboard);
             self::assertStringContainsString('href="/assets/app.css?v=', $managerDashboard);
             self::assertStringContainsString('Solicitudes que requieren mi intervenci&oacute;n', $managerDashboard);
             self::assertStringNotContainsString('Ã', $managerDashboard);
@@ -87,8 +88,9 @@ final class CsiManagementFlowTest extends TestCase
             self::assertStringContainsString('/csi/requests/' . $code . '/assign', $managerDashboard);
             self::assertStringContainsString('/csi/requests/' . $code . '/classify', $managerDashboard);
             self::assertStringNotContainsString('id="manager-period"', $managerDashboard);
-            self::assertStringContainsString('Nuevas por revisar', $managerDashboard);
-            self::assertStringContainsString('Por validar', $managerDashboard);
+            self::assertStringContainsString('Sin asignar', $managerDashboard);
+            self::assertStringContainsString('En espera', $managerDashboard);
+            self::assertStringContainsString('Solucionadas hoy', $managerDashboard);
             [$teamStatus, $teamPage] = $this->request('GET', '/dashboard?section=team', '', $managerCookie);
             self::assertSame(200, $teamStatus);
             self::assertStringContainsString('Carga y disponibilidad del equipo', $teamPage);

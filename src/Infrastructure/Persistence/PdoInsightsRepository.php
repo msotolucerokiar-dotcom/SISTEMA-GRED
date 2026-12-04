@@ -9,7 +9,7 @@ use PDO;
 
 final class PdoInsightsRepository implements InsightsRepository
 {
-    private const LIST_COLUMNS = 'r.public_code, r.title, r.description, r.created_at, r.updated_at, r.request_type, r.origin_channel,
+    private const LIST_COLUMNS = 'r.public_code, r.title, r.description, r.created_at, r.effective_at, r.updated_at, r.request_type, r.origin_channel,
         r.category_id, r.priority_id, ra.technician_id, s.name AS status_name, s.code AS status_code,
         a.name AS area_name, u.full_name AS requester_name, c.name AS category_name,
         p.name AS priority_name, tech.full_name AS technician_name';
@@ -250,10 +250,10 @@ final class PdoInsightsRepository implements InsightsRepository
             $val = is_string($filters[$key] ?? null) ? trim($filters[$key]) : '';
             if ($val !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/D', $val)) {
                 if ($key === 'from') {
-                    $clauses[] = "h.created_at >= (CAST(:act_from AS DATE) AT TIME ZONE 'America/Lima')";
+                    $clauses[] = "COALESCE(h.occurred_at, h.created_at) >= (CAST(:act_from AS DATE) AT TIME ZONE 'America/Lima')";
                     $params['act_from'] = $val;
                 } else {
-                    $clauses[] = "h.created_at < ((CAST(:act_to AS DATE) + INTERVAL '1 day') AT TIME ZONE 'America/Lima')";
+                    $clauses[] = "COALESCE(h.occurred_at, h.created_at) < ((CAST(:act_to AS DATE) + INTERVAL '1 day') AT TIME ZONE 'America/Lima')";
                     $params['act_to'] = $val;
                 }
             }
@@ -269,6 +269,30 @@ final class PdoInsightsRepository implements InsightsRepository
         $cohortTotal = $this->countFiltered($filters);
         $cohortStatuses = $this->countByStatus($filters);
 
+        $eventClauses = [
+            "COALESCE(h.occurred_at, h.created_at) >= (CAST(:from_date AS DATE) AT TIME ZONE 'America/Lima')",
+            "COALESCE(h.occurred_at, h.created_at) < ((CAST(:to_date AS DATE) + INTERVAL '1 day') AT TIME ZONE 'America/Lima')",
+        ];
+        $eventParams = ['from_date' => $from, 'to_date' => $to];
+        foreach (['area' => 'h.area_id_snapshot', 'category' => 'h.category_id_snapshot', 'status' => 'h.status_code_snapshot'] as $key => $column) {
+            if (($filters[$key] ?? null) !== null) {
+                if ($key === 'status') {
+                    $statusQuery = $this->pdo->prepare('SELECT code FROM statuses WHERE id = :status');
+                    $statusQuery->execute(['status' => $filters[$key]]);
+                    $statusCode = $statusQuery->fetchColumn();
+                    if ($statusCode !== false) { $eventClauses[] = $column . ' = :event_status'; $eventParams['event_status'] = $statusCode; }
+                } else {
+                    $eventClauses[] = $column . ' = :event_' . $key;
+                    $eventParams['event_' . $key] = $filters[$key];
+                }
+            }
+        }
+        if (($filters['technician'] ?? null) !== null) {
+            // In the report's personnel filter, personnel means the event author.
+            $eventClauses[] = 'h.actor_id = :event_actor';
+            $eventParams['event_actor'] = $filters['technician'];
+        }
+        $eventWhere = implode(' AND ', $eventClauses);
         $eventQuery = $this->pdo->prepare("SELECT
                 COUNT(*) FILTER (WHERE h.action IN ('assigned', 'reassigned', 'self_assigned')) AS assignments_events,
                 COUNT(DISTINCT h.request_id) FILTER (WHERE h.action IN ('assigned', 'reassigned', 'self_assigned')) AS assignments_cases,
@@ -277,11 +301,15 @@ final class PdoInsightsRepository implements InsightsRepository
                 COUNT(DISTINCT h.request_id) FILTER (WHERE h.action IN ('resolved', 'retrospective_resolved')) AS resolved_cases,
                 COUNT(*) FILTER (WHERE h.action = 'reopen') AS reopened_events,
                 COUNT(DISTINCT h.request_id) FILTER (WHERE h.action = 'reopen') AS reopened_cases,
-                COUNT(*) FILTER (WHERE h.action = 'task_approved') AS tasks_approved_events
-            FROM request_history h
-            WHERE h.created_at >= (CAST(:from_date AS DATE) AT TIME ZONE 'America/Lima')
-              AND h.created_at < ((CAST(:to_date AS DATE) + INTERVAL '1 day') AT TIME ZONE 'America/Lima')");
-        $eventQuery->execute(['from_date' => $from, 'to_date' => $to]);
+                COUNT(*) FILTER (WHERE h.action = 'task_approved') AS tasks_approved_events,
+                COUNT(*) FILTER (WHERE h.created_at >= (CAST(:capture_from AS DATE) AT TIME ZONE 'America/Lima')
+                    AND h.created_at < ((CAST(:capture_to AS DATE) + INTERVAL '1 day') AT TIME ZONE 'America/Lima')) AS captured_in_period_events,
+                COUNT(*) FILTER (WHERE h.created_at < (CAST(:effective_from AS DATE) AT TIME ZONE 'America/Lima')
+                    OR h.created_at >= ((CAST(:effective_to AS DATE) + INTERVAL '1 day') AT TIME ZONE 'America/Lima')) AS events_captured_outside_effective_period
+            FROM request_history h JOIN requests r ON r.id = h.request_id
+            WHERE " . $eventWhere);
+        $eventParams += ['capture_from' => $from, 'capture_to' => $to, 'effective_from' => $from, 'effective_to' => $to];
+        $eventQuery->execute($eventParams);
         $events = $eventQuery->fetch() ?: [];
 
         $actorQuery = $this->pdo->prepare("SELECT u.id, u.full_name AS name,
@@ -292,11 +320,10 @@ final class PdoInsightsRepository implements InsightsRepository
                 COUNT(*) FILTER (WHERE h.action = 'reopen') AS reopened_events
             FROM request_history h
             JOIN users u ON u.id = h.actor_id
-            WHERE h.created_at >= (CAST(:from_date AS DATE) AT TIME ZONE 'America/Lima')
-              AND h.created_at < ((CAST(:to_date AS DATE) + INTERVAL '1 day') AT TIME ZONE 'America/Lima')
+            WHERE " . $eventWhere . "
             GROUP BY u.id, u.full_name
             ORDER BY total_events DESC, u.full_name ASC");
-        $actorQuery->execute(['from_date' => $from, 'to_date' => $to]);
+        $actorQuery->execute(array_diff_key($eventParams, array_flip(['capture_from', 'capture_to', 'effective_from', 'effective_to'])));
         $byActor = array_map(static fn (array $r): array => [
             'id' => (int) $r['id'],
             'name' => $r['name'],
@@ -316,6 +343,17 @@ final class PdoInsightsRepository implements InsightsRepository
         $modeQuery->execute($params);
         $byMode = array_map(static fn (array $r): array => ['mode' => $r['mode'], 'total' => (int) $r['total']], $modeQuery->fetchAll());
 
+        $assetConditions = $where !== '' ? $where . " AND NULLIF(BTRIM(r.asset_code), '') IS NOT NULL" : " WHERE NULLIF(BTRIM(r.asset_code), '') IS NOT NULL";
+        $assetQuery = $this->pdo->prepare("SELECT r.asset_code, COUNT(DISTINCT r.id) AS requests,
+                COUNT(DISTINCT h.id) FILTER (WHERE h.action = 'reopen') AS reopen_events
+            " . self::JOINS . " LEFT JOIN request_history h ON h.request_id = r.id AND h.action = 'reopen' " . $assetConditions . "
+            GROUP BY r.asset_code HAVING COUNT(DISTINCT r.id) > 1 OR COUNT(DISTINCT h.id) FILTER (WHERE h.action = 'reopen') > 0
+            ORDER BY requests DESC, reopen_events DESC, r.asset_code ASC LIMIT 20");
+        $assetQuery->execute($params);
+        $byAsset = array_map(static fn (array $r): array => [
+            'asset_code' => (string) $r['asset_code'], 'requests' => (int) $r['requests'], 'reopen_events' => (int) $r['reopen_events'],
+        ], $assetQuery->fetchAll());
+
         $snapshot = $this->pdo->query("SELECT
                 COUNT(*) FILTER (WHERE s.code = 'pending') AS pending,
                 COUNT(*) FILTER (WHERE s.code = 'in_progress') AS in_progress,
@@ -327,9 +365,50 @@ final class PdoInsightsRepository implements InsightsRepository
             'range' => ['from' => $from, 'to' => $to],
             'cohort' => ['total' => $cohortTotal, 'statuses' => $cohortStatuses, 'by_area' => $byArea, 'by_mode' => $byMode],
             'flow' => array_map('intval', $events),
+            'flow_scope' => ['date_basis' => 'effective_at', 'capture_date_metric' => 'events_captured_outside_effective_period', 'cohort_date_basis' => 'COALESCE(requests.effective_at, requests.created_at)', 'snapshot_filters' => ['area_id_snapshot', 'category_id_snapshot', 'status_code_snapshot']],
             'by_actor' => $byActor,
+            'by_asset' => $byAsset,
             'current_snapshot' => array_map('intval', $snapshot),
         ];
+    }
+
+    public function managerDashboardSummary(): array
+    {
+        $row = $this->pdo->query("SELECT
+                COUNT(*) FILTER (WHERE s.is_terminal = FALSE AND ra.request_id IS NULL) AS unassigned,
+                COUNT(*) FILTER (WHERE s.code = 'in_progress') AS in_progress,
+                COUNT(*) FILTER (WHERE s.code = 'waiting') AS waiting,
+                (SELECT COUNT(DISTINCT h.request_id) FROM request_history h
+                    WHERE h.action IN ('resolved', 'retrospective_resolved')
+                      AND (COALESCE(h.occurred_at, h.created_at) AT TIME ZONE 'America/Lima')::date = (NOW() AT TIME ZONE 'America/Lima')::date
+                ) AS resolved_today
+            FROM requests r JOIN statuses s ON s.id = r.status_id
+            LEFT JOIN request_assignments ra ON ra.request_id = r.id AND ra.ended_at IS NULL")->fetch() ?: [];
+        return array_map('intval', $row);
+    }
+
+    public function managerWeeklyTrend(): array
+    {
+        $rows = $this->pdo->query("WITH weeks AS (
+                SELECT generate_series(
+                    date_trunc('week', NOW() AT TIME ZONE 'America/Lima') - INTERVAL '3 weeks',
+                    date_trunc('week', NOW() AT TIME ZONE 'America/Lima'), INTERVAL '1 week'
+                ) AS week_start
+            ), received AS (
+                SELECT date_trunc('week', r.created_at AT TIME ZONE 'America/Lima') AS week_start, COUNT(*) AS total
+                FROM requests r GROUP BY 1
+            ), resolved AS (
+                SELECT date_trunc('week', COALESCE(h.occurred_at, h.created_at) AT TIME ZONE 'America/Lima') AS week_start,
+                    COUNT(DISTINCT h.request_id) AS total
+                FROM request_history h WHERE h.action IN ('resolved', 'retrospective_resolved') GROUP BY 1
+            )
+            SELECT to_char(w.week_start, 'DD Mon') AS week,
+                COALESCE(received.total, 0) AS received, COALESCE(resolved.total, 0) AS resolved
+            FROM weeks w LEFT JOIN received USING (week_start) LEFT JOIN resolved USING (week_start)
+            ORDER BY w.week_start")->fetchAll();
+        return array_map(static fn (array $r): array => [
+            'week' => (string) $r['week'], 'received' => (int) $r['received'], 'resolved' => (int) $r['resolved'],
+        ], $rows);
     }
 
     public function managerFollowUp(int $limit): array
@@ -376,7 +455,7 @@ final class PdoInsightsRepository implements InsightsRepository
     {
         [$where, $params] = $this->where($filters);
         $query = $this->pdo->prepare("SELECT " . self::LIST_COLUMNS . ",
-            (SELECT MIN(h.created_at) FROM request_history h WHERE h.request_id = r.id AND h.action = 'resolved') AS resolved_at"
+            (SELECT MIN(COALESCE(h.occurred_at, h.created_at)) FROM request_history h WHERE h.request_id = r.id AND h.action IN ('resolved', 'retrospective_resolved')) AS resolved_at"
             . self::JOINS . $where . ' ORDER BY r.created_at DESC, r.id DESC');
         $query->execute($params);
         while (($row = $query->fetch()) !== false) { yield $row; }
@@ -427,8 +506,9 @@ final class PdoInsightsRepository implements InsightsRepository
         if (($filters['alert'] ?? null) === 'missing_type') { $clauses[] = 'r.request_type IS NULL AND s.is_terminal = FALSE'; }
         if (($filters['alert'] ?? null) === 'stale') { $clauses[] = "ra.request_id IS NOT NULL AND s.is_terminal = FALSE AND GREATEST(r.updated_at, ra.assigned_at, COALESCE((SELECT MAX(h.created_at) FROM request_history h WHERE h.request_id = r.id), r.created_at)) < NOW() - INTERVAL '48 hours'"; }
         if (($filters['open'] ?? false) === true) { $clauses[] = 's.is_terminal = FALSE'; }
-        if ($filters['from'] !== null) { $clauses[] = "r.created_at >= (CAST(:from_date AS DATE) AT TIME ZONE 'America/Lima')"; $params['from_date'] = $filters['from']; }
-        if ($filters['to'] !== null) { $clauses[] = "r.created_at < ((CAST(:to_date AS DATE) + INTERVAL '1 day') AT TIME ZONE 'America/Lima')"; $params['to_date'] = $filters['to']; }
+        $dateColumn = ($filters['date_basis'] ?? null) === 'effective' ? 'COALESCE(r.effective_at, r.created_at)' : 'r.created_at';
+        if ($filters['from'] !== null) { $clauses[] = $dateColumn . " >= (CAST(:from_date AS DATE) AT TIME ZONE 'America/Lima')"; $params['from_date'] = $filters['from']; }
+        if ($filters['to'] !== null) { $clauses[] = $dateColumn . " < ((CAST(:to_date AS DATE) + INTERVAL '1 day') AT TIME ZONE 'America/Lima')"; $params['to_date'] = $filters['to']; }
         return [$clauses === [] ? '' : ' WHERE ' . implode(' AND ', $clauses), $params];
     }
 

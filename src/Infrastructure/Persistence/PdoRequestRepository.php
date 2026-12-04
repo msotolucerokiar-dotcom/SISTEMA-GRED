@@ -53,6 +53,9 @@ final class PdoRequestRepository implements RequestRepository
     {
         $this->pdo->beginTransaction();
         try {
+            if (!$this->actorCan($actorId, 'request.register_for_other')) {
+                throw new \InvalidArgumentException('No tienes permiso para registrar solicitudes para otra persona.');
+            }
             $worker = $this->pdo->prepare("SELECT 1 FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = :id AND u.is_active = TRUE AND r.code = 'worker' FOR SHARE OF u");
             $worker->execute(['id' => $requesterId]);
             if ($worker->fetchColumn() === false) { throw new \InvalidArgumentException('Solicitante no disponible.'); }
@@ -75,12 +78,14 @@ final class PdoRequestRepository implements RequestRepository
                 if ($pri->fetchColumn() === false) { throw new \InvalidArgumentException('Prioridad no disponible.'); }
             }
             if ($technicianId !== null) {
-                $tech = $this->pdo->prepare("SELECT 1 FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = :id AND u.is_active = TRUE AND r.code IN ('technician', 'csi_manager') FOR SHARE OF u");
+                  if (!$this->actorCan($actorId, 'request.assign')) { throw new \InvalidArgumentException('No tienes permiso para asignar este caso.'); }
+                  $tech = $this->pdo->prepare("SELECT 1 FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = :id AND u.is_active = TRUE AND u.is_available = TRUE AND r.code IN ('technician', 'csi_manager') FOR SHARE OF u");
                 $tech->execute(['id' => $technicianId]);
                 if ($tech->fetchColumn() === false) { throw new \InvalidArgumentException('Responsable no disponible.'); }
             }
             if ($assignToActor) {
-                $actor = $this->pdo->prepare("SELECT 1 FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = :id AND u.is_active = TRUE AND r.code = 'technician' FOR SHARE OF u");
+                  if (!$this->actorCan($actorId, 'request.self_assign_registered')) { throw new \InvalidArgumentException('No tienes permiso para autoasignarte este registro.'); }
+                  $actor = $this->pdo->prepare("SELECT 1 FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = :id AND u.is_active = TRUE AND u.is_available = TRUE AND r.code = 'technician' FOR SHARE OF u");
                 $actor->execute(['id' => $actorId]);
                 if ($actor->fetchColumn() === false) { throw new \InvalidArgumentException('Solo un técnico CSI activo puede autoasignarse la solicitud.'); }
             }
@@ -135,6 +140,19 @@ final class PdoRequestRepository implements RequestRepository
             if ($this->pdo->inTransaction()) { $this->pdo->rollBack(); }
             throw $exception;
         }
+    }
+
+    private function actorCan(int $actorId, string $permission): bool
+    {
+        $query = $this->pdo->prepare("SELECT 1 FROM users u JOIN roles r ON r.id = u.role_id
+            WHERE u.id = :actor AND u.is_active = TRUE
+              AND ((EXISTS (SELECT 1 FROM role_permission rp JOIN permissions p ON p.id = rp.permission_id WHERE rp.role_id = r.id AND p.code = :manager_permission)
+                    AND r.code = 'csi_manager')
+                OR (EXISTS (SELECT 1 FROM user_permissions up JOIN permissions p ON p.id = up.permission_id WHERE up.user_id = u.id AND p.code = :technician_permission)
+                    AND r.code = 'technician'))
+            FOR SHARE OF u");
+        $query->execute(['actor' => $actorId, 'manager_permission' => $permission, 'technician_permission' => $permission]);
+        return $query->fetchColumn() !== false;
     }
 
     public function hasPotentialDuplicate(int $requesterId, string $title): bool

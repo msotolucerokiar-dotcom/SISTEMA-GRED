@@ -34,7 +34,7 @@ if ($filterErrors === []) {
         $isResolved = in_array($status, ['resolved', 'closed'], true);
         if ($isResolved) { $resolved++; }
         if ($isResolved && is_string($row['resolved_at'] ?? null)) {
-            $resolutionSeconds += max(0, (new DateTimeImmutable($row['resolved_at']))->getTimestamp() - (new DateTimeImmutable($row['created_at']))->getTimestamp());
+            $resolutionSeconds += max(0, (new DateTimeImmutable($row['resolved_at']))->getTimestamp() - (new DateTimeImmutable($row['effective_at'] ?? $row['created_at']))->getTimestamp());
             $resolutionCount++;
         }
         if ($status === 'in_progress') { $inProgress++; }
@@ -46,7 +46,7 @@ if ($filterErrors === []) {
         $categories[$categoryName] = ($categories[$categoryName] ?? 0) + 1;
         $people[$personName] = ($people[$personName] ?? 0) + 1;
         if (count($recent) < 10) { $recent[] = $row; }
-        $created = (new DateTimeImmutable($row['created_at']))->setTimezone($zone);
+        $created = (new DateTimeImmutable($row['effective_at'] ?? $row['created_at']))->setTimezone($zone);
         $days = (int) $start->diff($created)->format('%r%a');
         if ($days >= 0 && $days < $intervalDays) {
             $index = min($binCount - 1, (int) floor($days * $binCount / $intervalDays));
@@ -68,7 +68,7 @@ if ($filterErrors === []) {
         if (!in_array($row['status_code'], ['resolved', 'closed'], true)) { continue; }
         $previousResolved++;
         if (is_string($row['resolved_at'] ?? null)) {
-            $previousResolutionSeconds += max(0, (new DateTimeImmutable($row['resolved_at']))->getTimestamp() - (new DateTimeImmutable($row['created_at']))->getTimestamp());
+            $previousResolutionSeconds += max(0, (new DateTimeImmutable($row['resolved_at']))->getTimestamp() - (new DateTimeImmutable($row['effective_at'] ?? $row['created_at']))->getTimestamp());
             $previousResolutionCount++;
         }
     }

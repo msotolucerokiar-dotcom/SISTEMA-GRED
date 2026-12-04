@@ -11,13 +11,10 @@ $e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | 
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#1D375C">
     <title>Cambiar contraseña inicial | Soporte CSI · GRED Lambayeque</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/app.css">
     <style>
-        body { font-family:'DM Sans',sans-serif; }
-        h1 { font-family:'Manrope','DM Sans',sans-serif; }
+        body,h1 { font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif; }
         .focus-ring:focus-visible { outline:3px solid #3a699b;outline-offset:3px; }
     </style>
 </head>

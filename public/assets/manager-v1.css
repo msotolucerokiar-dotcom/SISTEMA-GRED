@@ -27,6 +27,13 @@ body.manager-panel {
   box-shadow: inset 3px 0 #0F766E;
   color: #fff;
 }
+.manager-panel .manager-sidebar__group + .manager-sidebar__group { margin-top: 18px; }
+.manager-panel .manager-sidebar__submenu summary { display:flex; align-items:center; gap:10px; cursor:pointer; list-style:none; }
+.manager-panel .manager-sidebar__submenu summary::-webkit-details-marker { display:none; }
+.manager-panel .manager-sidebar__submenu-items { display:grid; gap:4px; margin:6px 0 0 34px; }
+.manager-panel .manager-sidebar__submenu-items a { display:block; padding:7px 10px; border-radius:7px; color:inherit; font-size:12px; text-decoration:none; }
+.manager-panel .manager-sidebar__submenu-items a:hover { background:rgba(255,255,255,.1); }
+.manager-panel .manager-sidebar__nav-summary { display:none; }
 .manager-panel .manager-register,
 .manager-panel .csi-list-create {
   background: var(--csi-petrol);
@@ -85,6 +92,24 @@ body.manager-panel {
 .manager-panel .manager-impediments__row:first-of-type {
   border-top: 0;
 }
+.manager-panel .manager-trends,.manager-panel .manager-help-grid>section { border:1px solid var(--csi-line); border-radius:12px; background:#fff; padding:18px; }
+.manager-panel .manager-trends header h2,.manager-panel .manager-help-grid h2 { font-weight:700; font-size:16px; }
+.manager-panel .manager-trends header p,.manager-panel .manager-help-grid li { color:var(--csi-muted); font-size:13px; }
+.manager-panel .manager-trends__grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:14px; }
+.manager-panel .manager-trends__grid article { min-width:0; border-top:1px solid var(--csi-line); padding-top:10px; }
+.manager-panel .manager-trends__grid h3 { font-size:13px; font-weight:700; }
+.manager-panel .manager-trends__grid p,.manager-panel .manager-trends footer { color:var(--csi-muted); font-size:11px; }
+.manager-panel .manager-trends__bars { display:grid; gap:5px; margin:8px 0; }
+.manager-panel .manager-trends__bar { display:block; width:max(2px,var(--trend-width)); height:8px; border-radius:5px; }
+.manager-panel .manager-trends__bar--received { background:var(--csi-secondary); }
+.manager-panel .manager-trends__bar--resolved { background:var(--csi-petrol); }
+.manager-panel .manager-trends footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; border-top:1px solid var(--csi-line); margin-top:12px; padding-top:10px; }
+.manager-panel .manager-trends footer a,.manager-panel .manager-help-grid a { color:var(--csi-petrol); font-weight:600; text-decoration:underline; }
+.manager-panel .manager-help-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.manager-panel .manager-help-grid ul { display:grid; gap:10px; margin-top:12px; padding-left:20px; list-style:disc; }
+.manager-panel .manager-intervention__validation { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin:12px 0; padding:12px 14px; border:1px solid #d8e5f1; border-radius:10px; background:#f3f8fc; color:var(--csi-ink); font-size:13px; }
+.manager-panel .manager-intervention__validation span { color:var(--csi-muted); }
+.manager-panel .manager-intervention__validation a { margin-left:auto; color:var(--csi-petrol); font-weight:700; text-decoration:underline; }
 @media (max-width: 1199px) {
   .manager-panel .manager-shell,
   .manager-panel .csi-list-shell {
@@ -94,6 +119,8 @@ body.manager-panel {
     flex-wrap: wrap;
     gap: 10px;
   }
+  .manager-panel .manager-sidebar__nav-summary { display:flex; justify-content:space-between; padding:10px 12px; border-radius:8px; color:#fff; background:rgba(255,255,255,.1); font-weight:700; cursor:pointer; }
+  .manager-panel .manager-sidebar__nav { padding-top:8px; }
 }
 @media (max-width: 760px) {
   .manager-panel .manager-page-heading,
@@ -104,6 +131,7 @@ body.manager-panel {
   .manager-panel .manager-overview__cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .manager-panel .manager-trends__grid,.manager-panel .manager-help-grid { grid-template-columns:minmax(0,1fr); }
   .manager-panel .manager-impediments__row {
     flex-direction: column;
     align-items: flex-start;

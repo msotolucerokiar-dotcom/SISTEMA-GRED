@@ -249,9 +249,11 @@ if ($path === '/dashboard') {
         $managerFilterOptions = $insights->filterOptions();
         $managerStatuses = array_values(array_filter(
             $managerFilterOptions['statuses'],
-            static fn (array $status): bool => in_array($status['code'], ['pending', 'in_progress', 'resolved'], true),
+            static fn (array $status): bool => in_array($status['code'], ['pending', 'in_progress', 'waiting', 'resolved'], true),
         ));
         $managerCounts = array_column($insights->countByStatus($managerFilters), 'total', 'code');
+        $managerDashboardSummary = $insights->managerDashboardSummary();
+        $managerWeeklyTrend = $insights->managerWeeklyTrend();
         $managerTotal = array_sum($managerCounts);
         $managerOpen = $insights->countFiltered([...$managerFilters, 'open' => true]);
         $managerPendingValidation = $insights->countFiltered([...$managerFilters, 'validation' => 'pending']);
@@ -278,6 +280,7 @@ if ($path === '/dashboard') {
         $managerAttention = $insights->attentionNeeded(5);
         $managerImpediments = $insights->waitingImpediments(5);
         $managerWorkload = $insights->technicianWorkload();
+        $managerValidationCount = count($container->get(TaskRepository::class)->pendingValidationGlobal());
         if (($_GET['section'] ?? null) === 'team') {
             $teamTab = in_array($_GET['tab'] ?? null, ['workload', 'tasks', 'validation'], true) ? $_GET['tab'] : 'workload';
             $teamFollowUp = $insights->managerFollowUp(20);
@@ -292,6 +295,15 @@ if ($path === '/dashboard') {
             $teamValidationsGlobal = $teamTaskRepo->pendingValidationGlobal();
             $teamInterns = $teamTaskRepo->interns();
             $teamSupervisions = $teamTaskRepo->supervision();
+            $transferFrom = filter_var($_GET['transfer_from'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
+            $teamTransferCandidates = [];
+            if ($transferFrom > 0) {
+                $teamTransferCandidates = $insights->listFiltered([...$managerFilters, 'from' => null, 'to' => null, 'technician' => $transferFrom, 'open' => true], 1000, 0);
+                foreach ($teamTransferCandidates as &$candidate) {
+                    $candidate['open_tasks'] = array_values(array_filter($teamTaskRepo->tasksForRequest((string) $candidate['public_code']), static fn (array $task): bool => in_array($task['state'], ['assigned', 'submitted', 'returned'], true)));
+                }
+                unset($candidate);
+            }
             $teamStaleCount = $insights->countFiltered([...$managerFilters, 'alert' => 'stale']);
             $teamStaleExample = $teamStaleCount > 0 ? ($insights->listFiltered([...$managerFilters, 'alert' => 'stale'], 1, 0)[0] ?? null) : null;
         }
@@ -541,13 +553,13 @@ if ($path === '/csi/team/transfer') {
     $code = is_string($_POST['code'] ?? null) ? trim($_POST['code']) : '';
     $toTech = filter_var($_POST['technician'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
     $reason = is_string($_POST['reason'] ?? null) ? trim($_POST['reason']) : '';
-    $taskPolicy = is_string($_POST['task_policy'] ?? null) ? trim($_POST['task_policy']) : '';
+    $taskPolicies = is_array($_POST['task_policies'] ?? null) ? $_POST['task_policies'] : [];
     if (!preg_match('/^(?:SOL|CSI)-[0-9]{4}-[0-9]+$/D', $code) || $toTech < 1 || mb_strlen($reason) < 5) {
         http_response_code(422);
         $error = 'Selecciona una solicitud, un destinatario válido y un motivo de al menos 5 caracteres.';
         require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit;
     }
-    $res = $container->get(ManagementRepository::class)->transferRequest($code, $toTech, $user->id, $reason, $taskPolicy);
+    $res = $container->get(ManagementRepository::class)->transferRequest($code, $toTech, $user->id, $reason, $taskPolicies);
     if ($res !== 'transferred') {
         http_response_code($res === 'not_found' ? 404 : 409);
         $error = match ($res) {
@@ -559,6 +571,31 @@ if ($path === '/csi/team/transfer') {
     }
     header('Location: /dashboard?section=team&saved=transfer', true, 303);
     exit;
+}
+
+if ($path === '/csi/team/transfer-batch') {
+    if ($user === null) { header('Location: /#acceso', true, 303); exit; }
+    if ($user->roleCode !== 'csi_manager' || !$canAccess->execute($user, 'request.assign')) {
+        http_response_code(403); require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php'; exit;
+    }
+    if ($method !== 'POST') { http_response_code(405); header('Allow: POST'); require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit; }
+    if (!$session->verifyCsrf($_POST['_csrf'] ?? null)) { http_response_code(419); require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit; }
+    $codes = is_array($_POST['codes'] ?? null) ? array_values(array_filter($_POST['codes'], 'is_string')) : [];
+    $toTech = filter_var($_POST['technician'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
+    $reason = is_string($_POST['reason'] ?? null) ? trim($_POST['reason']) : '';
+    $policies = is_array($_POST['task_policies'] ?? null) ? $_POST['task_policies'] : [];
+    $result = $container->get(ManagementRepository::class)->transferRequests($codes, $toTech, $user->id, $reason, $policies);
+    if ($result !== 'transferred') {
+        http_response_code(409);
+        $error = match ($result) {
+            'invalid_task_policy' => 'Revisa que cada tarea abierta tenga una decisión explícita y un supervisor autorizado.',
+            'invalid_target' => 'El responsable elegido ya no está disponible. Actualiza la lista e inténtalo nuevamente.',
+            'same_target' => 'La selección contiene solicitudes que ya están asignadas al destinatario.',
+            default => 'No se pudo completar la transferencia. Ninguna solicitud del lote fue modificada.',
+        };
+        require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit;
+    }
+    header('Location: /dashboard?section=team&tab=workload&saved=transfer', true, 303); exit;
 }
 
 if ($path === '/csi/catalog/areas' || $path === '/csi/catalog/categories') {
@@ -1182,6 +1219,31 @@ if ($path === '/csi/requests/new') {
     exit;
 }
 
+if (preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{4}-[0-9]+)/recommendation\.pdf$~D', $path, $recommendationMatch)) {
+    if ($user === null) { header('Location: /#acceso', true, 303); exit; }
+    if ($method !== 'GET' || !$canAccess->execute($user, 'request.view_all')) { http_response_code($method !== 'GET' ? 405 : 403); if ($method !== 'GET') { header('Allow: GET'); } require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php'; exit; }
+    $code = $recommendationMatch[1];
+    $events = $container->get(GetRequestHistory::class)->forManager($code);
+    $event = null;
+    foreach (array_reverse($events) as $item) { if (($item['action'] ?? '') === 'support_note' && ($item['details']['support_type'] ?? '') === 'technical_recommendation') { $event = $item; break; } }
+    if ($event === null) { http_response_code(404); require dirname(__DIR__) . '/src/Presentation/Views/not-found.php'; exit; }
+    $details = $event['details'];
+    $fields = [
+        'Equipo o servicio' => $details['asset_or_service'] ?? '', 'Codigo patrimonial' => $details['asset_code'] ?? 'No consignado',
+        'Diagnostico' => $details['diagnosis'] ?? '', 'Limitacion tecnica' => $details['technical_limit'] ?? '',
+        'Acciones realizadas' => $details['actions_taken'] ?? '', 'Recomendacion' => $details['recommendation'] ?? '',
+        'Condicion para continuar' => $details['continuation_condition'] ?? '', 'Autor' => $event['actor_name'] ?? '',
+        'Fecha de registro' => $event['created_at'] ?? '',
+    ];
+    $pdfRows = [];
+    foreach ($fields as $label => $value) {
+        $value = trim((string) $value);
+        do { $part = mb_strimwidth($value, 0, 40, ''); $pdfRows[] = ['public_code' => $code, 'created_at' => substr((string) $event['created_at'], 0, 10), 'status_name' => strip_tags($label), 'requester_name' => $part !== '' ? $part : 'No consignado', 'title' => '']; $value = mb_substr($value, mb_strlen($part)); } while ($value !== '');
+    }
+    $pdf = $container->get(PdfReport::class)->render($pdfRows, count($pdfRows), [], 'No aplica', 'No aplica', 'Resumen de recomendaci&oacute;n t&eacute;cnica ' . $code, 'Dato', 'Campo');
+    header('Content-Type: application/pdf'); header('Content-Disposition: attachment; filename="recomendacion-tecnica-' . rawurlencode($code) . '.pdf"'); header('Content-Length: ' . strlen($pdf)); header('X-Content-Type-Options: nosniff'); echo $pdf; exit;
+}
+
 if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{4}-[0-9]+)(?:/(classify|classify-category|classify-priority|classify-type|assign|manage|support|take|resume|delegate))?$~D', $path, $managerMatch)) {
     if ($user === null) {
         header('Location: /#acceso', true, 303);
@@ -1315,13 +1377,26 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
                     'support' => (function () use ($container, $code, $user): bool {
                         $note = is_string($_POST['observation'] ?? null) ? trim($_POST['observation']) : '';
                         $mode = is_string($_POST['support_mode'] ?? null) ? trim($_POST['support_mode']) : '';
+                        $supportType = is_string($_POST['support_type'] ?? null) ? trim($_POST['support_type']) : 'guidance';
                         if (mb_strlen($note) < 5 || mb_strlen($note) > 2000) {
                             throw new InvalidRequest(['support' => 'Escribe la orientación o apoyo técnico en 5 a 2000 caracteres.']);
                         }
                         if ($mode !== '' && !in_array($mode, ['remote', 'in_person'], true)) {
                             throw new InvalidRequest(['support' => 'Selecciona una modalidad de apoyo válida.']);
                         }
-                        return $container->get(ManagementRepository::class)->recordSupportNote($code, $user->id, $note, $mode === '' ? null : $mode);
+                        $allowedTypes = ['guidance', 'additional_instruction', 'technical_support', 'coordination', 'technical_recommendation'];
+                        if (!in_array($supportType, $allowedTypes, true)) { throw new InvalidRequest(['support' => 'Selecciona un tipo de apoyo válido.']); }
+                        $recommendation = [];
+                        if ($supportType === 'technical_recommendation') {
+                            foreach (['asset_or_service', 'asset_code', 'diagnosis', 'technical_limit', 'actions_taken', 'recommendation', 'continuation_condition'] as $field) {
+                                $recommendation[$field] = is_string($_POST[$field] ?? null) ? trim($_POST[$field]) : '';
+                            }
+                            foreach (['asset_or_service', 'diagnosis', 'technical_limit', 'actions_taken', 'recommendation', 'continuation_condition'] as $field) {
+                                if (mb_strlen($recommendation[$field]) < 3 || mb_strlen($recommendation[$field]) > 2000) { throw new InvalidRequest(['support' => 'Completa todos los campos de la recomendación técnica (3 a 2000 caracteres por campo).']); }
+                            }
+                            if (mb_strlen($recommendation['asset_code']) > 80) { throw new InvalidRequest(['support' => 'El código patrimonial admite hasta 80 caracteres.']); }
+                        }
+                        return $container->get(ManagementRepository::class)->recordSupportNote($code, $user->id, $note, $mode === '' ? null : $mode, $supportType, $recommendation);
                     })(),
                     'resume' => (function () use ($container, $code, $user): bool {
                         $note = is_string($_POST['observation'] ?? null) ? trim($_POST['observation']) : '';
@@ -1343,7 +1418,7 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
                         $priorityId = filter_var($_POST['priority'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
                         $technicianId = filter_var($_POST['technician'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
                         $reason = is_string($_POST['reason'] ?? null) ? trim($_POST['reason']) : '';
-                        $taskPolicy = is_string($_POST['task_policy'] ?? null) ? trim($_POST['task_policy']) : '';
+                        $taskPolicies = is_array($_POST['task_policies'] ?? null) ? $_POST['task_policies'] : [];
                         $managementRepo = $container->get(ManagementRepository::class);
                         if (($type !== '' || $categoryId !== null || $priorityId !== null) && !$canClassify) {
                             throw new InvalidRequest(['classification' => 'No tienes permiso para clasificar solicitudes.']);
@@ -1368,14 +1443,14 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
                         if ($type === '' && $categoryId === null && $priorityId === null && $technicianId === null) {
                             throw new InvalidRequest(['form' => 'Selecciona al menos un dato para actualizar.']);
                         }
-                        return $managementRepo->manage($code, $user->id, $type === '' ? null : $type, $categoryId, $priorityId, $technicianId, $reason, $taskPolicy);
+                        return $managementRepo->manage($code, $user->id, $type === '' ? null : $type, $categoryId, $priorityId, $technicianId, $reason, $taskPolicies);
                     })(),
                     default => $container->get(AssignRequest::class)->execute(
                         $code,
                         (int) (filter_var($_POST['technician'] ?? null, FILTER_VALIDATE_INT) ?: 0),
                         $user->id,
                         is_string($_POST['reason'] ?? null) ? $_POST['reason'] : '',
-                        is_string($_POST['task_policy'] ?? null) ? $_POST['task_policy'] : ''
+                        is_array($_POST['task_policies'] ?? null) ? $_POST['task_policies'] : []
                     ),
                 };
                 if ($updated) {

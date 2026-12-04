@@ -82,6 +82,8 @@ final class RequestFilters
             $errors['to'] = 'La fecha final debe ser igual o posterior a la inicial.';
         }
         if ($report && $errors === []) {
+            // Reports define the request cohort by the event's effective date when known.
+            $filters['date_basis'] = 'effective';
             $today = new DateTimeImmutable('today', new \DateTimeZone('America/Lima'));
             $filters['to'] ??= $today->format('Y-m-d');
             $filters['from'] ??= (new DateTimeImmutable($filters['to']))->modify('-12 months')->format('Y-m-d');

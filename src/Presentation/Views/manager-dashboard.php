@@ -15,11 +15,12 @@ $attentionDate = static function (string $value): string {
     $prefix = $date->format('Y-m-d') === $today->format('Y-m-d') ? 'Hoy' : ($date->format('Y-m-d') === $today->modify('-1 day')->format('Y-m-d') ? 'Ayer' : $date->format('d/m/Y'));
     return $prefix . ', ' . $date->format('H:i');
 };
+$today = new DateTimeImmutable('today', new DateTimeZone('America/Lima'));
 $summaryCards = [
-    ['Nuevas por revisar', $managerNewToReview, '/csi/requests?' . http_build_query([...$managerDateRange, 'status' => $pendingStatusId, 'assignment' => 'unassigned']), 'Solicitudes pendientes de primera revisión'],
-    ['Decisiones pendientes', $managerDecisionsPending, '/csi/requests?' . http_build_query([...$managerDateRange, 'attention' => 'needed']), 'Clasificación, prioridad o asignación'],
-    ['En atención', $managerCounts['in_progress'] ?? 0, '/csi/requests?' . http_build_query([...$managerDateRange, 'status' => $statusIds['in_progress'] ?? 0]), 'Atenciones técnicas en curso'],
-    ['Por validar', $managerPendingValidation, '/csi/requests?' . http_build_query([...$managerDateRange, 'validation' => 'pending']), 'Trabajos pendientes de revisión'],
+    ['Sin asignar', $managerDashboardSummary['unassigned'] ?? 0, '/csi/requests?' . http_build_query(['assignment' => 'unassigned', 'open' => '1']), 'Solicitudes abiertas sin responsable'],
+    ['En atenci&oacute;n', $managerDashboardSummary['in_progress'] ?? 0, '/csi/requests?' . http_build_query(['status' => $statusIds['in_progress'] ?? 0]), 'Atenciones t&eacute;cnicas en curso'],
+    ['En espera', $managerDashboardSummary['waiting'] ?? 0, '/csi/requests?' . http_build_query(['status' => $statusIds['waiting'] ?? 0]), 'Solicitudes con impedimento registrado'],
+    ['Solucionadas hoy', $managerDashboardSummary['resolved_today'] ?? 0, '/csi/activity?' . http_build_query(['action' => 'resolved', 'from' => $today->format('Y-m-d'), 'to' => $today->format('Y-m-d')]), 'Soluciones registradas hoy'],
 ];
 ?>
 <!doctype html>
@@ -46,6 +47,8 @@ $summaryCards = [
 <main id="contenido" class="manager-content mx-auto max-w-[90rem] px-5 py-7 sm:py-9">
   <?php if (($_GET['section'] ?? '') === 'team'): ?>
     <?php require __DIR__ . '/partials/manager-team.php'; ?>
+  <?php elseif (($_GET['section'] ?? '') === 'help'): ?>
+    <?php require __DIR__ . '/partials/manager-help.php'; ?>
   <?php else: ?>
   <div class="manager-page-heading">
     <div class="manager-page-heading__main"><span class="manager-page-heading__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><div><h1>Vista general</h1><p class="manager-page-heading__description">Supervisa las atenciones y gestiona las decisiones pendientes del CSI.</p></div></div>
@@ -92,6 +95,7 @@ $summaryCards = [
           <?php require __DIR__ . '/partials/manager-attention-modals.php'; ?></li>
           <?php endforeach; ?>
         </ol></div><?php endif; ?>
+        <div class="manager-intervention__validation"><strong>Por validar: <?= (int) ($managerValidationCount ?? 0) ?> tarea<?= ($managerValidationCount ?? 0) === 1 ? '' : 's' ?></strong><span>Revisa el trabajo de practicantes desde Tareas y validaciones.</span><a href="/dashboard?section=team&amp;tab=validation">Revisar validaciones &rsaquo;</a><a href="/csi/requests?validation=pending">Ver solicitudes relacionadas</a></div>
         <div class="manager-intervention__footer"><span>Ordenadas por antig&uuml;edad y necesidad de intervenci&oacute;n</span><a href="/csi/requests?attention=needed">Ver todas las solicitudes que requieren intervenci&oacute;n &#8250;</a></div>
       </section>
 
@@ -99,7 +103,7 @@ $summaryCards = [
         <?php require __DIR__ . '/partials/manager-workload.php'; ?>
         <?php require __DIR__ . '/partials/manager-follow-up.php'; ?>
       </div>
-      <?php if (isset($managerImpediments) && $managerImpediments !== []): ?>
+            <section class="manager-trends" aria-labelledby="manager-trends-title"><header><h2 id="manager-trends-title">Tendencias del servicio</h2><p>Solicitudes registradas y solucionadas por semana · últimas cuatro semanas</p></header><div class="manager-trends__grid"><?php $maxTrend = max(1, ...array_merge(array_column($managerWeeklyTrend, 'received'), array_column($managerWeeklyTrend, 'resolved'))); foreach ($managerWeeklyTrend as $trend): ?><article><h3><?= $e($trend['week']) ?></h3><div class="manager-trends__bars"><span class="manager-trends__bar manager-trends__bar--received" style="--trend-width:<?= round((int) $trend['received'] * 100 / $maxTrend) ?>%"></span><span class="manager-trends__bar manager-trends__bar--resolved" style="--trend-width:<?= round((int) $trend['resolved'] * 100 / $maxTrend) ?>%"></span></div><p><?= (int) $trend['received'] ?> registradas · <?= (int) $trend['resolved'] ?> solucionadas</p></article><?php endforeach; ?></div><footer><span>Registradas</span><span>Solucionadas por fecha efectiva conocida</span><a href="/csi/activity">Ver actividad del CSI →</a></footer></section><?php if (isset($managerImpediments) && $managerImpediments !== []): ?>
       <section class="manager-impediments" aria-label="Impedimentos comunicados">
         <div class="manager-attention-toolbar"><div class="manager-attention-heading"><h2>Impedimentos comunicados (En espera)</h2><p>Solicitudes en espera que requieren coordinación o seguimiento.</p></div><a href="/csi/requests?status=<?= (int) ($statusIds['waiting'] ?? 0) ?>" class="text-sm font-semibold text-institutional-700 underline">Ver en espera ›</a></div>
         <?php foreach ($managerImpediments as $imp): ?>

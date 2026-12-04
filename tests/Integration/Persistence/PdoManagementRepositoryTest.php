@@ -111,4 +111,85 @@ final class PdoManagementRepositoryTest extends TestCase
             }
         }
     }
+
+    public function testUnavailableTechnicianCannotReceiveAssignmentsOrTransfers(): void
+    {
+        $container = ContainerFactory::build();
+        $container->get(MigrationRunner::class)->migrate(dirname(__DIR__, 3) . '/database/migrations', dirname(__DIR__, 3) . '/database/seeds');
+        $pdo = $container->get(PDO::class);
+        $repo = $container->get(PdoManagementRepository::class);
+        $requests = $container->get(PdoRequestRepository::class);
+        $area = $requests->activeAreas()[0]['id'];
+        $ids = [];
+        $codes = [];
+        try {
+            foreach (['worker', 'csi_manager', 'technician', 'technician'] as $role) {
+                $q = $pdo->prepare("INSERT INTO users (role_id, area_id, email, full_name, password_hash) VALUES ((SELECT id FROM roles WHERE code = :role), :area, :email, :role, 'test-hash') RETURNING id");
+                $q->execute(['role' => $role, 'area' => $area, 'email' => 'unavailable-' . bin2hex(random_bytes(8)) . '@example.test']);
+                $ids[] = (int) $q->fetchColumn();
+            }
+            $codes[] = $requests->create($ids[0], $area, 'Asignaci&oacute;n indisponible', 'Caso de prueba.', []);
+            self::assertTrue($repo->setAvailability($ids[3], false, 'Fuera de turno'));
+            self::assertFalse($repo->assign($codes[0], $ids[3], $ids[1]));
+            self::assertFalse($repo->selfAssign($codes[0], $ids[3]));
+            try {
+                $requests->createForOther($ids[0], $ids[1], $area, 'Registro asistido', 'Caso de prueba.', 'phone', null, ['technician_id' => $ids[3]]);
+                self::fail('El registro asistido debe rechazar un responsable no disponible.');
+            } catch (\InvalidArgumentException) { self::assertTrue(true); }
+            self::assertTrue($repo->assign($codes[0], $ids[2], $ids[1]));
+            self::assertSame('invalid_target', $repo->transferRequest($codes[0], $ids[3], $ids[1], 'Cobertura de turno', []));
+            self::assertSame($ids[2], (int) $repo->find($codes[0])['technician_id']);
+        } finally {
+            foreach ($codes as $code) { $pdo->prepare('DELETE FROM requests WHERE public_code = :code')->execute(['code' => $code]); }
+            foreach ($ids as $id) { $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $id]); }
+        }
+    }
+
+    public function testBatchTransferIsAtomicAndSupportsDifferentTaskDecisionsAcrossRequests(): void
+    {
+        $container = ContainerFactory::build();
+        $container->get(MigrationRunner::class)->migrate(dirname(__DIR__, 3) . '/database/migrations', dirname(__DIR__, 3) . '/database/seeds');
+        $pdo = $container->get(PDO::class);
+        $repo = $container->get(PdoManagementRepository::class);
+        $requests = $container->get(PdoRequestRepository::class);
+        $tasks = $container->get(\App\Infrastructure\Persistence\PdoTaskRepository::class);
+        $area = $requests->activeAreas()[0]['id'];
+        $ids = [];
+        $codes = [];
+        try {
+            foreach (['worker', 'csi_manager', 'technician', 'intern', 'intern'] as $role) {
+                $ids[] = $container->get(\App\Infrastructure\Persistence\PdoUserRepository::class)
+                    ->create('batch-' . bin2hex(random_bytes(8)) . '@example.test', 'Batch ' . $role, 'test-hash', $role);
+            }
+            foreach (['Uno', 'Dos'] as $label) {
+                $code = $requests->create($ids[0], $area, 'Transferencia ' . $label, 'Caso para prueba de continuidad.', []);
+                $codes[] = $code;
+                self::assertTrue($repo->assign($code, $ids[2], $ids[1]));
+                $internId = $label === 'Uno' ? $ids[3] : $ids[4];
+                self::assertTrue($tasks->changeSupervision($ids[1], $ids[2], $internId, true));
+                self::assertTrue($tasks->delegate($code, $ids[2], $internId, 'Revisar componente ' . $label, false));
+            }
+            $taskIds = [];
+            foreach ($codes as $code) {
+                $row = $pdo->prepare('SELECT t.id FROM request_tasks t JOIN requests r ON r.id = t.request_id WHERE r.public_code = :code');
+                $row->execute(['code' => $code]);
+                $taskIds[] = (int) $row->fetchColumn();
+            }
+            $decisions = [
+                $codes[0] => [$taskIds[0] => ['policy' => 'cancel_with_reason', 'reason' => 'Se detiene por cambio de alcance.']],
+                $codes[1] => [$taskIds[1] => ['policy' => 'transfer_supervisor']],
+            ];
+            self::assertSame('invalid_task_policy', $repo->transferRequests($codes, $ids[1], $ids[1], 'Cobertura del equipo durante ausencia.', [$codes[0] => $decisions[$codes[0]]]));
+            self::assertSame($ids[2], (int) $repo->find($codes[0])['technician_id'], 'El fallo en una solicitud debe revertir el lote completo.');
+            self::assertSame($ids[2], (int) $repo->find($codes[1])['technician_id']);
+            self::assertSame('transferred', $repo->transferRequests($codes, $ids[1], $ids[1], 'Cobertura del equipo durante ausencia.', $decisions));
+            foreach ($codes as $code) { self::assertSame($ids[1], (int) $repo->find($code)['technician_id']); }
+            self::assertSame('cancelled', $pdo->query('SELECT state FROM request_tasks WHERE id = ' . $taskIds[0])->fetchColumn());
+            self::assertSame($ids[1], (int) $pdo->query('SELECT responsible_id FROM request_tasks WHERE id = ' . $taskIds[1])->fetchColumn());
+        } finally {
+            foreach ($codes as $code) { $pdo->prepare('DELETE FROM requests WHERE public_code = :code')->execute(['code' => $code]); }
+            if (isset($ids[2])) { $pdo->prepare('DELETE FROM intern_supervision WHERE technician_id = :id')->execute(['id' => $ids[2]]); }
+            foreach ($ids as $id) { $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $id]); }
+        }
+    }
 }
