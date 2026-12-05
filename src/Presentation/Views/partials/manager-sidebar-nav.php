@@ -6,18 +6,18 @@ $activeSection = match (true) {
     $currentPath === '/dashboard' && ($_GET['section'] ?? '') === 'team' && ($_GET['tab'] ?? '') !== 'tasks' && ($_GET['tab'] ?? '') !== 'validation' => 'team',
     $currentPath === '/dashboard' && ($_GET['section'] ?? '') === 'team' => 'tasks',
     $currentPath === '/dashboard' => 'overview',
-    $currentPath === '/csi/requests' => 'requests',
-    $currentPath === '/technician/requests' => 'mine',
+    str_starts_with((string) $currentPath, '/csi/requests') => 'requests',
+    str_starts_with((string) $currentPath, '/technician/requests') => 'mine',
     $currentPath === '/csi/activity' => 'activity',
-    $currentPath === '/csi/reports' => 'reports',
-    $currentPath === '/csi/users' || $currentPath === '/csi/catalog/areas' || $currentPath === '/csi/catalog/categories' => 'administration',
+    str_starts_with((string) $currentPath, '/csi/reports') => 'reports',
+    str_starts_with((string) $currentPath, '/csi/users') || str_starts_with((string) $currentPath, '/csi/catalog/') => 'administration',
     $currentPath === '/csi/help' => 'help',
     default => '',
 };
 $isManager = $user->roleCode === 'csi_manager';
 $navIcon = static fn (string $path): string => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">' . $path . '</svg>';
 ?>
-<details class="manager-sidebar__nav-disclosure" open><summary class="manager-sidebar__nav-summary">Men&uacute; CSI <span aria-hidden="true">&#9662;</span></summary>
+<details class="manager-sidebar__nav-disclosure"><summary class="manager-sidebar__nav-summary">Men&uacute; CSI <span aria-hidden="true">&#9662;</span></summary>
 <nav aria-label="Navegaci&oacute;n principal" class="manager-sidebar__nav">
   <div class="manager-sidebar__group">
     <p>Gesti&oacute;n operativa</p>
@@ -35,7 +35,7 @@ $navIcon = static fn (string $path): string => '<svg viewBox="0 0 24 24" fill="n
   <div class="manager-sidebar__group">
     <p>Administraci&oacute;n</p>
     <details class="manager-sidebar__submenu" <?= $activeSection === 'administration' ? 'open' : '' ?>><summary><?= $navIcon('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.82 1.82-.06-.06A1.7 1.7 0 0 0 16 18.4a1.7 1.7 0 0 0-1 1.57V20h-2.58v-.08a1.7 1.7 0 0 0-1-1.57 1.7 1.7 0 0 0-1.88.34l-.06.06-1.82-1.82.06-.06A1.7 1.7 0 0 0 8.06 15a1.7 1.7 0 0 0-1.57-1H6.4v-2.58h.09a1.7 1.7 0 0 0 1.57-1 1.7 1.7 0 0 0-.34-1.88l-.06-.06 1.82-1.82.06.06A1.7 1.7 0 0 0 11.42 8a1.7 1.7 0 0 0 1-1.57V6.4H15v.09A1.7 1.7 0 0 0 16 8a1.7 1.7 0 0 0 1.88-.34l.06-.06 1.82 1.82-.06.06A1.7 1.7 0 0 0 19.4 11a1.7 1.7 0 0 0 1.57 1h.03v2.58h-.03A1.7 1.7 0 0 0 19.4 15z"/>') ?><span class="manager-sidebar__item-text"><strong>Administraci&oacute;n</strong></span></summary>
-      <div class="manager-sidebar__submenu-items"><a href="/csi/users?tab=users#users-list-title">Usuarios</a><a href="/csi/users?tab=users#users-list-title">Roles y permisos</a><a href="/csi/users?tab=catalog#areas">Oficinas y &aacute;reas</a><a href="/csi/users?tab=catalog#categories">Cat&aacute;logos</a><a href="/csi/users?tab=audit#admin-audit">Auditor&iacute;a</a></div>
+      <div class="manager-sidebar__submenu-items"><a href="/csi/users?tab=users#users-list-title">Usuarios</a><a href="/csi/users?tab=roles#roles-overview" <?= ($_GET['tab'] ?? '') === 'roles' ? 'aria-current="page"' : '' ?>>Roles y permisos</a><a href="/csi/users?tab=catalog#areas">Oficinas y &aacute;reas</a><a href="/csi/users?tab=catalog#categories">Cat&aacute;logos</a><a href="/csi/users?tab=audit#admin-audit">Auditor&iacute;a</a></div>
     </details>
   </div>
   <div class="manager-sidebar__group"><p>Soporte</p><a href="/dashboard?section=help" <?= ($_GET['section'] ?? '') === 'help' ? 'aria-current="page"' : '' ?>><?= $navIcon('<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4M12 17h.01"/>') ?><span class="manager-sidebar__item-text"><strong>Ayuda</strong></span></a></div>

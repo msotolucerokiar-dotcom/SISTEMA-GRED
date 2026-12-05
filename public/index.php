@@ -758,7 +758,7 @@ if ($path === '/csi/users' || preg_match('~^/csi/users/([0-9]+)(?:/(permissions|
             $permissionHistoryByUser[$account['id']] = $permissionRepository->historyFor($account['id']);
         }
     }
-    $adminTab = in_array($_GET['tab'] ?? null, ['users', 'catalog', 'audit'], true) ? $_GET['tab'] : 'users';
+    $adminTab = in_array($_GET['tab'] ?? null, ['users', 'roles', 'catalog', 'audit'], true) ? $_GET['tab'] : 'users';
     $managementCatalogs = $container->get(ManagementRepository::class);
     $catalogAreas = $managementCatalogs->allAreas();
     $catalogCategories = $managementCatalogs->allCategories();
@@ -1030,7 +1030,9 @@ if ($path === '/csi/activity') {
     $insights = $container->get(InsightsRepository::class);
     $activityFilters = [
         'search' => is_string($_GET['search'] ?? null) ? mb_substr(trim($_GET['search']), 0, 100) : '',
-        'action' => is_string($_GET['event'] ?? null) ? trim($_GET['event']) : '',
+        'action' => is_string($_GET['event'] ?? null)
+            ? array_values(array_intersect(explode(',', trim($_GET['event'])), ['resolved', 'retrospective_resolved']))
+            : [],
         'actor' => filter_var($_GET['actor'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0,
         'from' => is_string($_GET['from'] ?? null) ? trim($_GET['from']) : '',
         'to' => is_string($_GET['to'] ?? null) ? trim($_GET['to']) : '',

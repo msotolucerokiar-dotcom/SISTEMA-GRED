@@ -20,6 +20,13 @@ if (!isset($techCanValidate)) {
             || $techTasksRepo->pendingValidationFor($user->id) !== []);
 }
 $techAssetRoot = dirname(__DIR__, 4) . '/public/assets/';
+if ($user->roleCode === 'csi_manager') {
+    $managerPageTitle = $techTitle;
+    $managerPageBreadcrumb = $techBreadcrumb;
+    $managerBodyClass = 'manager-tech-page';
+    require __DIR__ . '/manager-shell-open.php';
+    return;
+}
 ?>
 <!doctype html><html lang="es-PE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?= $e($techTitle) ?> | CSI GRED</title>
 <link rel="stylesheet" href="/assets/app.css?v=<?= (int) filemtime($techAssetRoot . 'app.css') ?>"><link rel="stylesheet" href="/assets/technician-workspace.css?v=<?= (int) filemtime($techAssetRoot . 'technician-workspace.css') ?>"><link rel="stylesheet" href="/assets/technician-forms.css?v=<?= (int) filemtime($techAssetRoot . 'technician-forms.css') ?>"><link rel="stylesheet" href="/assets/technician-v1.css?v=<?= (int) filemtime($techAssetRoot . 'technician-v1.css') ?>"><script src="/assets/technician-workspace.js?v=<?= (int) filemtime($techAssetRoot . 'technician-workspace.js') ?>" defer></script></head>

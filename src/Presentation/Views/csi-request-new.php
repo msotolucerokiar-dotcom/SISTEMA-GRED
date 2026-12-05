@@ -8,18 +8,8 @@ $submissionToken = $session->issueSubmissionToken('csi_request_new');
 $canClassify = $user->can('request.classify');
 $canAssign = $user->can('request.assign');
 ?>
-<!doctype html>
-<html lang="es-PE">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Registrar solicitud por tercero | CSI GRED</title>
-  <link rel="stylesheet" href="/assets/app.css?v=<?= (int) filemtime(dirname(__DIR__, 3) . '/public/assets/app.css') ?>">
-</head>
-<body class="min-h-screen bg-paper text-ink">
-<a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:p-3">Saltar al contenido</a>
-<header class="bg-ink text-white"><div class="mx-auto flex max-w-5xl items-center justify-between px-5 py-4"><a href="/dashboard" class="text-sm font-bold">CSI · GRED Lambayeque</a><a href="/csi/requests" class="text-sm text-slate-200 underline">Volver a solicitudes</a></div></header>
-<main id="contenido" class="mx-auto max-w-4xl px-5 py-8">
+<?php $managerPageTitle = 'Registrar solicitud'; $managerPageBreadcrumb = 'Nueva solicitud'; $managerBodyClass = 'manager-request-form'; $managerContentClass = 'mx-auto max-w-4xl px-5 py-8'; require __DIR__ . '/partials/manager-shell-open.php'; ?>
+
   <p class="text-xs font-bold uppercase tracking-wider text-institutional-700">CSI / Registro por terceros</p>
   <h1 class="mt-2 text-3xl font-extrabold">Registrar solicitud en nombre de un trabajador</h1>
   <p class="mt-2 text-sm text-slate-600">El solicitante real y tu cuenta como registrador se conservan por separado. Puedes clasificar o asignar de forma opcional en esta misma operación.</p>
@@ -118,7 +108,6 @@ $canAssign = $user->can('request.assign');
       <a href="/csi/requests" class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 font-semibold text-slate-700">Cancelar</a>
     </div>
   </form>
-</main>
 <script>
 document.getElementById('csi-requester')?.addEventListener('change', e => {
   const areaId = e.target.selectedOptions[0]?.dataset.area;
@@ -128,5 +117,4 @@ document.getElementById('csi-requester')?.addEventListener('change', e => {
   }
 });
 </script>
-</body>
-</html>
+<?php require __DIR__ . '/partials/manager-shell-close.php'; ?>

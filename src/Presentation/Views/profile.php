@@ -2,8 +2,8 @@
 declare(strict_types=1);
 $e = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $displayName = \App\Presentation\DisplayName::withoutDemoMarker($user->fullName);
-if ($user->roleCode === 'technician'):
-    $techActive = 'profile'; $techTitle = 'Mi perfil';
+if (in_array($user->roleCode, ['technician', 'csi_manager'], true)):
+    $techActive = 'profile'; $techTitle = 'Mi perfil'; $techBreadcrumb = 'Perfil';
     require __DIR__ . '/partials/technician-shell-open.php';
 ?>
 <div class="tech-page-head"><div><p class="tech-eyebrow">CSI / MI CUENTA</p><h1>Mi perfil</h1><p>Datos de tu cuenta en el sistema de soporte.</p></div><a class="tech-page-link" href="/dashboard"><?= techIcon('back') ?> Volver a inicio</a></div>

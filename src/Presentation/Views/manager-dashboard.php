@@ -18,33 +18,12 @@ $attentionDate = static function (string $value): string {
 $today = new DateTimeImmutable('today', new DateTimeZone('America/Lima'));
 $summaryCards = [
     ['Sin asignar', $managerDashboardSummary['unassigned'] ?? 0, '/csi/requests?' . http_build_query(['assignment' => 'unassigned', 'open' => '1']), 'Solicitudes abiertas sin responsable'],
-    ['En atenci&oacute;n', $managerDashboardSummary['in_progress'] ?? 0, '/csi/requests?' . http_build_query(['status' => $statusIds['in_progress'] ?? 0]), 'Atenciones t&eacute;cnicas en curso'],
+    ['En atención', $managerDashboardSummary['in_progress'] ?? 0, '/csi/requests?' . http_build_query(['status' => $statusIds['in_progress'] ?? 0]), 'Atenciones técnicas en curso'],
     ['En espera', $managerDashboardSummary['waiting'] ?? 0, '/csi/requests?' . http_build_query(['status' => $statusIds['waiting'] ?? 0]), 'Solicitudes con impedimento registrado'],
-    ['Solucionadas hoy', $managerDashboardSummary['resolved_today'] ?? 0, '/csi/activity?' . http_build_query(['action' => 'resolved', 'from' => $today->format('Y-m-d'), 'to' => $today->format('Y-m-d')]), 'Soluciones registradas hoy'],
+    ['Solucionadas hoy', $managerDashboardSummary['resolved_today'] ?? 0, '/csi/activity?' . http_build_query(['event' => 'resolved,retrospective_resolved', 'from' => $today->format('Y-m-d'), 'to' => $today->format('Y-m-d')]), 'Solicitudes con resolución registrada hoy'],
 ];
 ?>
-<!doctype html>
-<html lang="es-PE">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Centro de control | CSI GRED Lambayeque</title><link rel="stylesheet" href="/assets/app.css?v=<?= (int) filemtime(dirname(__DIR__, 3) . '/public/assets/app.css') ?>"><link rel="stylesheet" href="/assets/manager-v1.css?v=<?= (int) filemtime(dirname(__DIR__, 3) . '/public/assets/manager-v1.css') ?>"></head>
-<body class="manager-panel manager-overview-page min-h-screen bg-paper text-ink">
-<a href="#contenido" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Ir al contenido</a>
-<header class="manager-topbar">
-  <div class="manager-topbar__inner">
-    <div class="manager-breadcrumb"><a href="/dashboard">Panel del responsable</a><span aria-hidden="true">&rsaquo;</span><strong aria-current="page"><?= ($_GET['section'] ?? '') === 'team' ? 'Equipo y tareas' : 'Vista general' ?></strong></div>
-    <form class="manager-top-search" action="/csi/requests" method="get" role="search"><label class="sr-only" for="manager-global-search">Buscar solicitudes</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="manager-global-search" type="search" name="search" maxlength="100" placeholder="Buscar solicitudes, oficinas, trabajadores o códigos..."><button class="sr-only focus:not-sr-only" type="submit">Buscar</button></form>
-    <div class="manager-header-actions">
-      <?php require __DIR__ . '/partials/notifications-bell.php'; ?>
-      <details class="manager-account"><summary aria-label="Opciones de cuenta" title="Opciones de cuenta"><span class="manager-account__avatar" aria-hidden="true"><?= $e($initials) ?></span><span class="manager-account__identity"><strong><?= $e($displayName) ?></strong><small>Responsable del CSI</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="manager-account__menu"><a href="/profile">Perfil</a><form action="/logout" method="post"><input type="hidden" name="_csrf" value="<?= $e($csrfToken) ?>"><button type="submit">Cerrar sesi&oacute;n</button></form></div></details>
-    </div>
-  </div>
-</header>
-<div class="manager-shell">
-  <aside class="manager-sidebar" aria-label="Menú lateral del Responsable CSI">
-    <div class="manager-institution"><div><span aria-hidden="true">GRL</span><strong>GOBIERNO REGIONAL<br>DE LAMBAYEQUE</strong></div><div><span aria-hidden="true">G</span><p><strong>GRED</strong><small>Gerencia Regional de Educaci&oacute;n</small></p></div><div><span aria-hidden="true">CSI</span><p><strong>CSI</strong><small>Centro de Sistemas de Informaci&oacute;n</small></p></div></div>
-    <?php require __DIR__ . '/partials/manager-sidebar-nav.php'; ?>
-    <div class="manager-institution-footer"><strong>Sistema de soporte tecnol&oacute;gico</strong><small>Uso institucional &middot; CSI<br>GRED Lambayeque</small></div>
-  </aside>
-<main id="contenido" class="manager-content mx-auto max-w-[90rem] px-5 py-7 sm:py-9">
+<?php $managerPageTitle = 'Vista general'; $managerPageBreadcrumb = ($_GET['section'] ?? '') === 'team' ? 'Equipo CSI' : (($_GET['section'] ?? '') === 'help' ? 'Ayuda' : 'Vista general'); $managerBodyClass = 'manager-overview-page'; require __DIR__ . '/partials/manager-shell-open.php'; ?>
   <?php if (($_GET['section'] ?? '') === 'team'): ?>
     <?php require __DIR__ . '/partials/manager-team.php'; ?>
   <?php elseif (($_GET['section'] ?? '') === 'help'): ?>
@@ -116,8 +95,5 @@ $summaryCards = [
       <?php endif; ?>
   </div>
   <?php endif; ?>
-</main>
-</div>
 <script src="/assets/manager-action-dialogs.js?v=<?= (int) filemtime(dirname(__DIR__, 3) . '/public/assets/manager-action-dialogs.js') ?>" defer></script>
-<script src="/assets/manager-header-menu.js?v=<?= (int) filemtime(dirname(__DIR__, 3) . '/public/assets/manager-header-menu.js') ?>" defer></script>
-</body></html>
+<?php require __DIR__ . '/partials/manager-shell-close.php'; ?>

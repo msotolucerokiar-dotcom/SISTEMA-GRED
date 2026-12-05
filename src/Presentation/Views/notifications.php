@@ -2,8 +2,8 @@
 declare(strict_types=1);
 $e = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $csrfToken = $session->csrfToken();
-$techLayout = $user->roleCode === 'technician';
-if ($techLayout): $techActive = 'notifications'; $techTitle = 'Notificaciones'; require __DIR__ . '/partials/technician-shell-open.php'; ?>
+$techLayout = in_array($user->roleCode, ['technician', 'csi_manager'], true);
+if ($techLayout): $techActive = 'notifications'; $techTitle = 'Notificaciones'; $techBreadcrumb = 'Notificaciones'; require __DIR__ . '/partials/technician-shell-open.php'; ?>
 <div class="tech-page-head"><div><p class="tech-eyebrow">CSI / AVISOS</p><h1>Notificaciones</h1><p><?= (int) $notifications->unreadCount($user->id) ?> sin leer. Solo se muestran avisos dirigidos a tu cuenta.</p></div><a class="tech-page-link" href="/dashboard"><?= techIcon('back') ?> Volver a inicio</a></div>
 <?php else: ?>
 <!doctype html><html lang="es-PE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Notificaciones | CSI GRED</title><link rel="stylesheet" href="/assets/app.css?v=<?= (int) filemtime(dirname(__DIR__, 3) . '/public/assets/app.css') ?>"></head><body class="min-h-screen bg-paper text-ink"><header class="bg-institutional-800 text-white"><div class="mx-auto flex max-w-4xl items-center justify-between gap-4 px-5 py-4"><a href="/dashboard" class="font-bold">CSI · GRED</a><a href="/dashboard" class="rounded-lg border border-white/40 px-4 py-2 text-sm font-semibold hover:bg-white/10">Volver al panel</a></div></header><main class="mx-auto max-w-4xl px-5 py-8 sm:py-12"><p class="text-sm font-bold uppercase tracking-wide text-institutional-700">Centro de Sistemas de Información</p><h1 class="mt-2 text-3xl font-extrabold">Notificaciones</h1><p class="mt-2 text-slate-600"><?= (int) $notifications->unreadCount($user->id) ?> sin leer</p>

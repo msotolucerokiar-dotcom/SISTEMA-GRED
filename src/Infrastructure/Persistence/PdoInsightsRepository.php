@@ -236,10 +236,17 @@ final class PdoInsightsRepository implements InsightsRepository
             $params['act_title'] = $term;
             $params['act_obs'] = $term;
         }
-        $action = is_string($filters['action'] ?? null) ? trim($filters['action']) : '';
-        if ($action !== '') {
-            $clauses[] = 'h.action = :act_action';
-            $params['act_action'] = $action;
+        $actions = is_array($filters['action'] ?? null)
+            ? array_values(array_unique(array_filter($filters['action'], static fn (mixed $action): bool => is_string($action) && in_array($action, ['resolved', 'retrospective_resolved'], true))))
+            : (is_string($filters['action'] ?? null) && trim($filters['action']) !== '' ? [trim($filters['action'])] : []);
+        if ($actions !== []) {
+            $placeholders = [];
+            foreach ($actions as $index => $action) {
+                $key = 'act_action_' . $index;
+                $placeholders[] = ':' . $key;
+                $params[$key] = $action;
+            }
+            $clauses[] = 'h.action IN (' . implode(', ', $placeholders) . ')';
         }
         $actor = filter_var($filters['actor'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
         if ($actor > 0) {
