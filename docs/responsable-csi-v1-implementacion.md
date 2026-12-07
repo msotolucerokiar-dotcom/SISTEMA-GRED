@@ -32,3 +32,24 @@ El trabajo local parte del commit `44e9dde04915facdeba599f461c2471146f3ca79`, qu
 - La revisión visual autenticada de las pantallas privadas y su inspección JavaScript/HTTP quedan pendientes porque no se usó una sesión de prueba en el navegador. El conjunto principal de rutas está cubierto por pruebas HTTP, pero eso no sustituye la inspección visual autenticada.
 
 La especificación maestra de 69 secciones y la matriz de 86 escenarios no están en los archivos del proyecto ni en los adjuntos disponibles; no se inventaron esos criterios. La especificación local complementaria contiene RF-R01–RF-R26 y RN01–RN13. La matriz de pruebas históricas extensa también queda pendiente; la comprobación reproducible ejecutada cubre un conjunto sintético acotado.
+
+## Fase 4 — coherencia funcional, informes y exportaciones
+
+### Correcciones e implementación
+
+- La vista de solicitudes activa solo aplica el estado predeterminado cuando no hay un criterio explícito incompatible. Las exportaciones de la bandeja conservan los filtros de esa consulta, omiten la paginación y no agregan silenciosamente un período.
+- Separé las unidades temporales: cohorte por fecha efectiva (con fecha de registro como alternativa explícita), acontecimientos por fecha efectiva y captura, y estado actual al momento de consultar. El informe indica cuándo los snapshots históricos no permiten aplicar una dimensión.
+- Autor del acontecimiento se filtra aparte del responsable técnico actual. Se identifican límites históricos para filtros de prioridad, asignación, modalidad, tipo, canal, patrimonio y situación actual.
+- El panel cuenta acontecimientos de resolución en «Resoluciones hoy» y comunica solicitudes únicas por separado; una solicitud resuelta, reabierta y resuelta otra vez cuenta como dos eventos y un caso.
+- El informe concentra agregaciones en aplicación/repositorio y organiza resumen, solicitudes, equipo, impedimentos, practicantes e historial técnico. PDF operativo, CSV de cohorte y CSV de acontecimientos se separan por alcance; PDF de la bandeja y CSV/PDF analíticos conservan sus propios criterios temporales.
+- Se mantuvo el permiso `report.view`, la protección de CSV contra fórmulas, el BOM UTF-8 y la paginación del PDF. No se añadieron migraciones ni se cambiaron datos persistidos.
+- Se corrigió el ajuste móvil de la navegación superior, los filtros y las tarjetas del informe. Las pestañas y las tablas extensas conservan desplazamiento horizontal cuando lo requieren.
+
+### Comprobaciones del 7 de diciembre de 2026
+
+- PHPUnit 11.5.57 sobre PHP 8.3.37: **66 pruebas, 1.126 aserciones, 0 fallos, 0 warnings**. La integración CSI dirigida pasó con **1 prueba y 275 aserciones**.
+- Las pruebas incluyen filtros de bandeja y sus conjuntos, descargas completas frente a paginación, permisos, UTF-8 y fórmula CSV, alcance del autor, resolución retrospectiva, exportación PDF y dos resoluciones en un caso reabierto.
+- PHP lint en controladores, aplicación, dominio, repositorio, PDF, vistas y pruebas; `composer validate --no-check-publish`; build Tailwind; `git diff --check`; Docker Compose con aplicación y PostgreSQL saludables. La build avisó únicamente que `caniuse-lite` está desactualizado.
+- Evidencias sintéticas y capturas autenticadas de informe en escritorio, tablet y móvil: [docs/evidence/phase-4](evidence/phase-4/README.md). Convenciones de fecha, filtros, unidades, exportaciones y límites: [csi-reporting-metrics.md](requirements/csi-reporting-metrics.md).
+
+El conjunto es una regresión funcional de las rutas y reglas cubiertas; no equivale a la matriz de veinte escenarios aislados ni a la verificación integral de todas las pantallas y tamaños, que corresponde a la Fase 5.

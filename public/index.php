@@ -938,7 +938,54 @@ if ($path === '/technician/requests' || preg_match('~^/technician/requests/((?:S
     exit;
 }
 
-if (in_array($path, ['/csi/reports', '/csi/reports.csv', '/csi/reports.pdf'], true)) {
+if (in_array($path, ['/csi/requests.csv', '/csi/requests.pdf'], true)) {
+    if ($user === null) { header('Location: /#acceso', true, 303); exit; }
+    if (!$canAccess->execute($user, 'report.view')) { http_response_code(403); require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php'; exit; }
+    if ($method !== 'GET') { http_response_code(405); header('Allow: GET'); require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit; }
+    $rawQueueFilters = $_GET;
+    $requestedView = is_string($rawQueueFilters['view'] ?? null) ? $rawQueueFilters['view'] : '';
+    if ($requestedView !== '' && !in_array($requestedView, ['all', 'active', 'cancelled'], true)) { http_response_code(422); header('Content-Type: text/plain; charset=UTF-8'); echo 'Selecciona una vista de solicitudes válida.'; exit; }
+    $queuePeriod = is_string($rawQueueFilters['period'] ?? null) ? $rawQueueFilters['period'] : '';
+    unset($rawQueueFilters['page'], $rawQueueFilters['per_page'], $rawQueueFilters['period'], $rawQueueFilters['view']);
+    if ($queuePeriod === 'all') { unset($rawQueueFilters['from'], $rawQueueFilters['to']); }
+    if (in_array($queuePeriod, ['today', '7days', 'month'], true)) {
+        $queueToday = new DateTimeImmutable('today', new DateTimeZone('America/Lima'));
+        $rawQueueFilters['from'] = match ($queuePeriod) { 'today' => $queueToday->format('Y-m-d'), '7days' => $queueToday->modify('-6 days')->format('Y-m-d'), default => $queueToday->format('Y-m-01') };
+        $rawQueueFilters['to'] = $queueToday->format('Y-m-d');
+    }
+    if ($requestedView === 'all') { unset($rawQueueFilters['open']); }
+    if ($requestedView === 'active') { $rawQueueFilters['open'] = '1'; }
+    if ($requestedView === 'cancelled') {
+        $options = $container->get(InsightsRepository::class)->filterOptions();
+        $rawQueueFilters['status'] = (string) (array_column($options['statuses'], 'id', 'code')['cancelled'] ?? '');
+        unset($rawQueueFilters['open']);
+    }
+    if ($requestedView === '' && !array_key_exists('open', $rawQueueFilters) && !array_key_exists('status', $rawQueueFilters)) { $rawQueueFilters['open'] = '1'; }
+    $reports = $container->get(ReportRequests::class);
+    try { $export = $reports->queueExport($rawQueueFilters); }
+    catch (InvalidRequest $exception) { http_response_code(422); header('Content-Type: text/plain; charset=UTF-8'); echo implode(' ', $exception->errors); exit; }
+    if ($path === '/csi/requests.csv') {
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="solicitudes-filtradas-csi.csv"');
+        header('X-Content-Type-Options: nosniff');
+        $output = fopen('php://output', 'w'); fwrite($output, "\xEF\xBB\xBF");
+        fputcsv($output, ['Código', 'Fecha de registro', 'Fecha efectiva', 'Fecha efectiva utilizada', 'Asunto', 'Solicitante', 'Oficina actual', 'Categoría actual', 'Prioridad actual', 'Estado actual', 'Responsable actual', 'Tipo', 'Canal', 'Modalidad', 'Código patrimonial'], ';');
+        $safe = static fn (string $value): string => preg_match('/^[\s]*[=+\-@]/u', $value) === 1 ? "'" . $value : $value;
+        foreach ($export['rows'] as $row) {
+            fputcsv($output, array_map($safe, [$row['public_code'], $row['created_at'], $row['effective_at'] ?? '', $row['effective_at'] ?? $row['created_at'], $row['title'], $row['requester_name'], $row['area_name'], $row['category_name'] ?? '', $row['priority_name'] ?? '', $row['status_name'], $row['technician_name'] ?? 'Sin asignar', $row['request_type'] ?? '', $row['origin_channel'] ?? '', $row['service_mode'] ?? '', $row['asset_code'] ?? '']), ';');
+        }
+        fclose($output); exit;
+    }
+    $from = $export['filters']['from'] ?? 'Todo el tiempo'; $to = $export['filters']['to'] ?? 'Todo el tiempo';
+    $pdf = $container->get(PdfReport::class)->render($export['rows'], $export['total'], $export['statuses'], (string) $from, (string) $to, 'Solicitudes filtradas de la bandeja', 'Solicitante / Asunto', 'Estado actual', [
+        'Fecha utilizada para el período: fecha de registro.',
+        'Todos los resultados coincidentes se incluyen sin paginación.',
+        'Las áreas, categorías, prioridades, estados y responsables describen valores actuales.',
+    ]);
+    header('Content-Type: application/pdf'); header('Content-Disposition: attachment; filename="solicitudes-filtradas-csi.pdf"'); header('Content-Length: ' . strlen($pdf)); header('X-Content-Type-Options: nosniff'); echo $pdf; exit;
+}
+
+if (in_array($path, ['/csi/reports', '/csi/reports.csv', '/csi/reports.pdf', '/csi/reports/activity.csv'], true)) {
     if ($user === null) { header('Location: /#acceso', true, 303); exit; }
     if (!$canAccess->execute($user, 'report.view')) {
         http_response_code(403);
@@ -962,26 +1009,58 @@ if (in_array($path, ['/csi/reports', '/csi/reports.csv', '/csi/reports.pdf'], tr
     }
     if ($filterErrors !== []) {
         if ($path !== '/csi/reports') { header('Content-Type: text/plain; charset=UTF-8'); echo implode(' ', $filterErrors); exit; }
+    } elseif ($path === '/csi/reports/activity.csv') {
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="actividad-operativa-csi.csv"');
+        header('X-Content-Type-Options: nosniff');
+        $output = fopen('php://output', 'w'); fwrite($output, "\xEF\xBB\xBF");
+        $unsupportedFilters = $summary['operational']['flow_scope']['unsupported_filters'] ?? [];
+        $scopeNote = $unsupportedFilters === [] ? 'Filtros compatibles aplicados al historial.' : 'Filtros no aplicados al historial: ' . implode(', ', $unsupportedFilters) . '. Se aplican fecha y dimensiones con snapshot.';
+        fputcsv($output, ['METADATOS', 'Periodo por fecha efectiva del acontecimiento', 'Alcance: ' . $scopeNote, '', '', '', '', 'Eventos con snapshots incompletos: ' . (string) ($summary['operational']['flow']['events_with_incomplete_snapshots'] ?? 0)], ';');
+        fputcsv($output, ['Fecha efectiva del acontecimiento', 'Fecha de captura', 'Código de solicitud', 'Acontecimiento', 'Autor', 'Oficina según historial', 'Categoría según historial', 'Estado según historial'], ';');
+        $labels = ['assigned' => 'Asignación', 'reassigned' => 'Reasignación', 'self_assigned' => 'Autoasignación', 'started' => 'Inicio de atención', 'quick_started' => 'Inicio de atención rápida', 'resolved' => 'Resolución', 'retrospective_resolved' => 'Resolución retrospectiva', 'wait' => 'Inicio de espera', 'resume' => 'Reanudación', 'reopen' => 'Reapertura', 'close' => 'Cierre', 'cancel' => 'Cancelación', 'task_approved' => 'Validación de tarea', 'retroactive' => 'Atención retrospectiva'];
+        $safe = static fn (string $value): string => preg_match('/^[\s]*[=+\-@]/u', $value) === 1 ? "'" . $value : $value;
+        foreach ($container->get(InsightsRepository::class)->exportActivity($summary['filters']) as $row) {
+            fputcsv($output, array_map($safe, [$row['event_at'], $row['captured_at'], $row['public_code'], $labels[$row['action']] ?? $row['action'], $row['actor_name'], $row['area_name'] ?? '', $row['category_name'] ?? '', $row['status_code'] ?? 'Sin registro']), ';');
+        }
+        fclose($output); exit;
     } elseif ($path === '/csi/reports.csv') {
         header('Content-Type: text/csv; charset=UTF-8');
         header('Content-Disposition: attachment; filename="solicitudes-csi.csv"');
         header('X-Content-Type-Options: nosniff');
         $output = fopen('php://output', 'w');
         fwrite($output, "\xEF\xBB\xBF");
-        fputcsv($output, ['Código', 'Fecha', 'Asunto', 'Solicitante', 'Área', 'Categoría', 'Prioridad', 'Estado', 'Técnico'], ';');
-        $safe = static function (string $value): string {
-            return preg_match('/^[\s]*[=+\-@]/u', $value) === 1 ? "'" . $value : $value;
-        };
+        fputcsv($output, ['Código', 'Fecha efectiva', 'Fecha de registro', 'Fecha efectiva utilizada', 'Asunto', 'Solicitante', 'Oficina actual', 'Categoría actual', 'Prioridad actual', 'Estado actual', 'Responsable actual', 'Tipo', 'Canal', 'Modalidad', 'Código patrimonial'], ';');
+        $safe = static fn (string $value): string => preg_match('/^[\s]*[=+\-@]/u', $value) === 1 ? "'" . $value : $value;
         foreach ($reports->rows($summary['filters']) as $row) {
-            fputcsv($output, array_map($safe, [
-                $row['public_code'], $row['created_at'], $row['title'], $row['requester_name'], $row['area_name'],
-                $row['category_name'] ?? '', $row['priority_name'] ?? '', $row['status_name'], $row['technician_name'] ?? '',
-            ]), ';');
-        }
-        fclose($output);
+            fputcsv($output, array_map($safe, [$row['public_code'], $row['effective_at'] ?? '', $row['created_at'], $row['effective_at'] ?? $row['created_at'], $row['title'], $row['requester_name'], $row['area_name'], $row['category_name'] ?? '', $row['priority_name'] ?? '', $row['status_name'], $row['technician_name'] ?? 'Sin asignar', $row['request_type'] ?? '', $row['origin_channel'] ?? '', $row['service_mode'] ?? '', $row['asset_code'] ?? '']), ';');
+        }        fclose($output);
         exit;
     } elseif ($path === '/csi/reports.pdf') {
-        $pdf = $container->get(PdfReport::class)->render($reports->rows($summary['filters']), $summary['total'], $summary['statuses'], $summary['filters']['from'], $summary['filters']['to']);
+        $op = $summary['operational'];
+        $topNames = static fn (array $rows, string $valueKey): string => implode(', ', array_map(static fn (array $row): string => (string) ($row['name'] ?? '') . ' (' . (int) ($row[$valueKey] ?? 0) . ')', array_slice($rows, 0, 3)));
+        $currentStatuses = implode(', ', array_map(static fn (array $row): string => $row['name'] . ': ' . $row['total'], $summary['statuses']));
+        $recurringAssets = implode(', ', array_map(static fn (array $row): string => $row['asset_code'] . ' (' . $row['requests'] . ' solicitudes, ' . $row['reopen_events'] . ' reaperturas)', array_slice($op['by_asset'], 0, 3)));
+        $waitingCases = implode(', ', array_map(static fn (array $row): string => $row['public_code'] . ' — ' . ($row['last_reason'] ?: 'motivo no estructurado'), array_slice($op['cohort']['waiting_cases'], 0, 3)));
+        $filterParts = [];
+        foreach ($summary['filters'] as $filterKey => $filterValue) {
+            if ($filterValue === null || $filterValue === '' || $filterValue === false || $filterValue === 'effective') { continue; }
+            $filterParts[] = $filterKey . '=' . (is_scalar($filterValue) ? (string) $filterValue : '[selecciÃ³n]');
+        }
+        $filterSummary = implode('; ', $filterParts);
+        $pdf = $container->get(PdfReport::class)->render($reports->rows($summary['filters']), $summary['total'], $summary['statuses'], $summary['filters']['from'], $summary['filters']['to'], 'Informe operativo CSI', 'Solicitante / Asunto', 'Estado actual', [
+            'Filtros aplicados: ' . ($filterSummary === '' ? 'ninguno adicional' : $filterSummary),
+            'Cohorte: ' . $summary['total'] . ' por fecha efectiva; ' . ($summary['registered_total'] ?? 0) . ' capturadas en el intervalo; ' . $op['cohort']['effective_date_fallback_count'] . ' fechas efectivas sustituidas.',
+            'Estado actual de la cohorte: ' . $currentStatuses,
+            'Resoluciones en el periodo: ' . $op['flow']['resolved_cases'] . ' solicitudes unicas en ' . $op['flow']['resolved_events'] . ' acontecimientos.',
+            'Asignaciones: ' . $op['flow']['assignments_events'] . '; reaperturas: ' . $op['flow']['reopened_events'] . '; esperas: ' . $op['flow']['waiting_events'] . '; reanudaciones: ' . $op['flow']['resumed_events'] . '.',
+            'Oficinas con mÃ¡s solicitudes: ' . $topNames($op['cohort']['by_area'], 'total'),
+            'CategorÃ­as principales: ' . $topNames($op['cohort']['by_category'], 'total') . '; autores por acontecimientos: ' . $topNames($op['by_actor'], 'total_events'),
+            'Responsables actuales: ' . $topNames($op['cohort']['by_responsible'], 'total') . '; solicitudes en espera: ' . ($waitingCases === '' ? 'ninguna' : $waitingCases) . '.',
+            'Tareas por estado: ' . implode(', ', array_map(static fn (array $task): string => $task['state'] . ': ' . $task['total'], $op['task_states'])) . '; reincidencia por cÃ³digo patrimonial: ' . ($recurringAssets === '' ? 'sin coincidencias' : $recurringAssets) . '.',
+            'Los estados y dimensiones actuales no reconstruyen por sÃ­ solos el historial; los snapshots incompletos afectan las dimensiones histÃ³ricas.',
+            'Generado: ' . (new DateTimeImmutable('now', new DateTimeZone('America/Lima')))->format('Y-m-d H:i T'),
+        ]);
         header('Content-Type: application/pdf');
         header('Content-Disposition: attachment; filename="solicitudes-csi.pdf"');
         header('Content-Length: ' . strlen($pdf));
@@ -1309,7 +1388,8 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
             };
             $_GET['to'] = $periodToday->format('Y-m-d');
         }
-        if ($listView === '' && !isset($_GET['open'], $_GET['status'], $_GET['assignment'], $_GET['validation'], $_GET['attention'], $_GET['technician'], $_GET['alert'])) { $_GET['open'] = '1'; }
+        $hasExplicitState = array_key_exists('open', $_GET) || array_key_exists('status', $_GET);
+        if ($listView === '' && !$hasExplicitState) { $_GET['open'] = '1'; }
         $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
         $filterErrors = $listViewError ? ['Selecciona una vista de solicitudes válida.'] : [];
         $perPage = filter_var($_GET['per_page'] ?? 10, FILTER_VALIDATE_INT);

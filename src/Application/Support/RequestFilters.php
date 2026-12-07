@@ -12,14 +12,14 @@ final class RequestFilters
     public function fromInput(array $input, bool $report = false): array
     {
         $errors = [];
-        $filters = ['search' => '', 'status' => null, 'area' => null, 'category' => null, 'priority' => null, 'technician' => null, 'type' => null, 'channel' => null, 'assignment' => null, 'attention' => null, 'validation' => null, 'alert' => null, 'open' => false, 'from' => null, 'to' => null, 'sort' => 'recent'];
+        $filters = ['search' => '', 'status' => null, 'area' => null, 'category' => null, 'priority' => null, 'technician' => null, 'actor' => null, 'type' => null, 'channel' => null, 'modality' => null, 'asset_code' => null, 'assignment' => null, 'attention' => null, 'validation' => null, 'alert' => null, 'open' => false, 'from' => null, 'to' => null, 'sort' => 'recent'];
         $sort = $input['sort'] ?? 'recent';
         if (!is_string($sort) || !in_array($sort, ['recent', 'oldest', 'code_asc', 'code_desc', 'title_asc', 'title_desc', 'area_asc', 'area_desc', 'priority_asc', 'priority_desc', 'technician_asc', 'technician_desc', 'status_asc', 'status_desc', 'created_asc', 'created_desc', 'updated_asc', 'updated_desc'], true)) { $errors['sort'] = 'Selecciona un orden válido.'; }
         else { $filters['sort'] = $sort; }
         $search = is_string($input['search'] ?? null) ? trim($input['search']) : '';
         if (mb_strlen($search) > 100) { $errors['search'] = 'La búsqueda admite hasta 100 caracteres.'; }
         $filters['search'] = $search;
-        foreach (['status', 'area', 'category', 'priority', 'technician'] as $key) {
+        foreach (['status', 'area', 'category', 'priority', 'technician', 'actor'] as $key) {
             $value = $input[$key] ?? null;
             if ($value === null || $value === '') { continue; }
             $id = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -60,6 +60,14 @@ final class RequestFilters
                 $filters['channel'] = $channel;
             }
         }
+        $modality = $input['modality'] ?? null;
+        if ($modality !== null && $modality !== '') {
+            if (!is_string($modality) || !in_array($modality, ['remote', 'in_person'], true)) { $errors['modality'] = 'Selecciona una modalidad vÃ¡lida.'; }
+            else { $filters['modality'] = $modality; }
+        }
+        $assetCode = is_string($input['asset_code'] ?? null) ? trim($input['asset_code']) : '';
+        if (mb_strlen($assetCode) > 80) { $errors['asset_code'] = 'El cÃ³digo patrimonial admite hasta 80 caracteres.'; }
+        $filters['asset_code'] = $assetCode === '' ? null : $assetCode;
         $alert = $input['alert'] ?? null;
         if ($alert !== null && $alert !== '') {
             if (!is_string($alert) || !in_array($alert, ['stale', 'missing_priority', 'missing_category', 'missing_type'], true)) { $errors['alert'] = 'Selecciona un aviso válido.'; }
