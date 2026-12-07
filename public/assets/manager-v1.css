@@ -142,6 +142,7 @@ body.manager-panel {
   .manager-panel .csi-list-shell {
     grid-template-columns: minmax(0, 1fr);
   }
+  .manager-panel .manager-sidebar { position: static; min-height: 0; }
   .manager-panel .manager-topbar__inner {
     flex-wrap: wrap;
     gap: 10px;
@@ -157,6 +158,13 @@ body.manager-panel {
   .manager-panel .manager-sidebar__nav-disclosure > .manager-sidebar__nav { display:grid; }
 }
 @media (max-width: 760px) {
+  .manager-panel .manager-topbar__inner { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:'crumb actions' 'search search'; align-items:center; gap:.55rem .75rem; padding:.65rem .8rem; }
+  .manager-panel .manager-breadcrumb { grid-area:crumb; min-width:0; overflow:hidden; white-space:nowrap; }
+  .manager-panel .manager-breadcrumb > span { display:none; }
+  .manager-panel .manager-top-search { grid-area:search; width:100%; max-width:100%; min-width:0; }
+  .manager-panel .manager-top-search input { min-width:0; }
+  .manager-panel .manager-header-actions { grid-area:actions; min-width:0; }
+  .manager-panel .manager-account__identity { display:none; }
   .manager-panel .manager-page-heading,
   .manager-panel .csi-list-heading {
     flex-direction: column;

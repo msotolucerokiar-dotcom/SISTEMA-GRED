@@ -1220,7 +1220,20 @@
   .report-analysis__row p { margin: .15rem 0 0; color: #718b9d; font-size: .73rem; line-height: 1.35; }
   .report-analysis .report-analysis__empty { margin-top: 1rem; color: #718b9d; font-size: .78rem; }
   @media (max-width: 1500px) { .report-filters--reference .report-filters__main { grid-template-columns: repeat(3,minmax(0,1fr)); } }
-  @media (max-width: 700px) { .report-filters--reference .report-filters__main { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) {
+    .manager-panel.report-page, .manager-panel.report-page .manager-shell, .manager-panel.report-page .manager-sidebar { width: 100%; max-width: 100vw; min-width: 0; }
+    .manager-panel.report-page { overflow-x: clip; }
+    .manager-panel.report-page .manager-shell { display: block; overflow-x: clip; }
+    .manager-panel.report-page .manager-topbar__inner { width: calc(100vw - 24px); min-width: 0; margin-inline: auto; }
+    .manager-panel.report-page .manager-content { width: calc(100vw - 24px); max-width: none; min-width: 0; margin-inline: auto; overflow-x: clip; padding: .75rem 0; }
+    .report-content { width: 100%; max-width: none; min-width: 0; padding: .75rem 0; }
+    .report-tabs { max-width: 100%; }
+    .report-filters--reference .report-filters__main { grid-template-columns: minmax(0,1fr); }
+    .report-filters--reference .report-filters__main > *, .report-filters--reference .report-date, .report-filters--reference .report-period, .report-filters--reference .report-filter-options, .report-filters--reference .report-filter-export, .report-filters--reference .report-more, .report-filters--reference .report-export { width: 100%; min-width: 0; max-width: 100%; }
+    .report-filters--reference .report-period summary { white-space: normal; }
+    .report-filters--reference .report-period summary span:first-of-type { min-width: 0; overflow-wrap: anywhere; }
+    .report-kpis--reference article, .report-kpis--reference article div { min-width: 0; }
+  }
   .admin-users-page { background: #f4f8fb; color: #203743; }
   .admin-users-content { min-width: 0; padding: 1.4rem 1.5rem 2.5rem; }
   .admin-users-heading { display: flex; align-items: center; gap: .85rem; }

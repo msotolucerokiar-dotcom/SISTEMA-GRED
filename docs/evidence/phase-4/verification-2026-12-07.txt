@@ -1,0 +1,23 @@
+SISTEMA-GRED · Fase 4 · verificación del 7 de diciembre de 2026
+Entorno: Docker Compose; PHP 8.3.37; PHPUnit 11.5.57; PostgreSQL 16 Alpine.
+
+Suite completa
+Comando: docker compose exec -T app vendor/bin/phpunit --display-warnings
+Resultado: OK (66 tests, 1126 assertions)
+Tiempo informado por PHPUnit: 04:53.452
+Warnings: ninguno.
+
+Integración CSI con captura de evidencia sintética
+Comando: docker compose exec -T -e CSI_PHASE3_EVIDENCE_DIR=/var/www/app/docs/evidence/phase-4 app composer test -- --filter CsiManagementFlowTest
+Resultado: OK (1 test, 275 assertions)
+Tiempo informado por PHPUnit: 01:08.538
+
+Comprobaciones adicionales
+- composer validate --no-check-publish: ./composer.json is valid.
+- PHP lint de public/index.php, clases de aplicación/dominio/persistencia/PDF, vistas CSI y pruebas: sin errores de sintaxis.
+- docker compose ps: app healthy, db healthy, web activo.
+- docker compose run --rm tailwind: build completada; aviso informativo de caniuse-lite desactualizado.
+- git diff --check: sin errores de whitespace.
+- PDF de bandeja e informe operativo: respuestas PDF verificadas por integración; CSV de cohorte y acontecimientos: UTF-8/BOM y contenido verificados por integración.
+
+Los escenarios y datos de integración son sintéticos. La prueba dirigida guarda HTML, CSV y PDF en este directorio; no se almacenan credenciales ni tokens CSRF.

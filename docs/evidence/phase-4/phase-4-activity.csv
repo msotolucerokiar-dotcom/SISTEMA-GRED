@@ -1,0 +1,13 @@
+﻿METADATOS;"Periodo por fecha efectiva del acontecimiento";"Alcance: Filtros compatibles aplicados al historial.";;;;;"Eventos con snapshots incompletos: 1"
+"Fecha efectiva del acontecimiento";"Fecha de captura";"Código de solicitud";Acontecimiento;Autor;"Oficina según historial";"Categoría según historial";"Estado según historial"
+"2026-12-04 19:21:01.513391+00";"2026-12-04 19:21:01.513391+00";CSI-2026-002177;created;"Http worker";"Oficina Temporal c0fb7cfb";;pending
+"2026-12-04 19:21:01.513391+00";"2026-12-04 19:21:01.513391+00";CSI-2026-002177;classified;"Http csi_manager";"Oficina Temporal c0fb7cfb";"Cableado y ponchado";pending
+"2026-12-04 19:21:01.513391+00";"2026-12-04 19:21:01.513391+00";CSI-2026-002177;classified;"Http csi_manager";"Oficina Temporal c0fb7cfb";"Cableado y ponchado";pending
+"2026-12-04 19:21:01.513391+00";"2026-12-04 19:21:01.513391+00";CSI-2026-002177;classified;"Http csi_manager";"Oficina Temporal c0fb7cfb";"Cableado y ponchado";pending
+"2026-12-04 19:21:01.513391+00";"2026-12-04 19:21:01.513391+00";CSI-2026-002177;classified;"Http csi_manager";"Oficina Temporal c0fb7cfb";"Cableado y ponchado";pending
+"2026-12-04 19:21:01.513391+00";"2026-12-04 19:21:01.513391+00";CSI-2026-002177;Asignación;"Http csi_manager";"Oficina Temporal c0fb7cfb";"Cableado y ponchado";pending
+"2026-12-04 19:21:01.513391+00";"2026-12-04 19:21:01.513391+00";CSI-2026-002177;Reasignación;"Http csi_manager";"Oficina Temporal c0fb7cfb";"Cableado y ponchado";pending
+"2026-12-07 19:21:09.164733+00";"2026-12-07 19:21:09.164733+00";CSI-2026-002177;"Inicio de atención";"Http csi_manager";"Oficina Temporal c0fb7cfb";"Cableado y ponchado";in_progress
+"2026-12-07 19:21:09.835994+00";"2026-12-07 19:21:09.835994+00";CSI-2026-002177;Resolución;"Http csi_manager";"Oficina Temporal c0fb7cfb";"Cableado y ponchado";resolved
+"2026-12-07 19:21:09.89326+00";"2026-12-07 19:21:09.89326+00";CSI-2026-002177;Reapertura;"Http csi_manager";"Oficina Temporal c0fb7cfb";"Cableado y ponchado";in_progress
+"2026-12-07 19:21:09.910083+00";"2026-12-07 19:21:09.910083+00";CSI-2026-002177;Resolución;"Http csi_manager";"Oficina Temporal c0fb7cfb";"Cableado y ponchado";resolved

@@ -45,7 +45,7 @@ interface InsightsRepository
     /** @param array<string,mixed> $filters @return array<string,mixed> */
     public function operationalReport(array $filters): array;
 
-    /** @return array{unassigned:int,in_progress:int,waiting:int,resolved_today:int} */
+    /** @return array{unassigned:int,in_progress:int,waiting:int,resolved_events_today:int,resolved_cases_today:int} */
     public function managerDashboardSummary(): array;
 
     /** @return list<array{week:string,received:int,resolved:int}> */
@@ -56,6 +56,9 @@ interface InsightsRepository
 
     /** @param array<string,mixed> $filters @return iterable<array<string,mixed>> */
     public function exportFiltered(array $filters): iterable;
+
+    /** @param array<string,mixed> $filters @return iterable<array<string,mixed>> */
+    public function exportActivity(array $filters): iterable;
 
     /** @return array{statuses:list<array{id:int,name:string}>,areas:list<array{id:int,name:string}>,categories:list<array{id:int,name:string}>,priorities:list<array{id:int,code:string,name:string}>,technicians:list<array{id:int,name:string}>} */
     public function filterOptions(): array;

@@ -20,7 +20,7 @@ $summaryCards = [
     ['Sin asignar', $managerDashboardSummary['unassigned'] ?? 0, '/csi/requests?' . http_build_query(['assignment' => 'unassigned', 'open' => '1']), 'Solicitudes abiertas sin responsable'],
     ['En atención', $managerDashboardSummary['in_progress'] ?? 0, '/csi/requests?' . http_build_query(['status' => $statusIds['in_progress'] ?? 0]), 'Atenciones técnicas en curso'],
     ['En espera', $managerDashboardSummary['waiting'] ?? 0, '/csi/requests?' . http_build_query(['status' => $statusIds['waiting'] ?? 0]), 'Solicitudes con impedimento registrado'],
-    ['Solucionadas hoy', $managerDashboardSummary['resolved_today'] ?? 0, '/csi/activity?' . http_build_query(['event' => 'resolved,retrospective_resolved', 'from' => $today->format('Y-m-d'), 'to' => $today->format('Y-m-d')]), 'Solicitudes con resolución registrada hoy'],
+    ['Resoluciones hoy', $managerDashboardSummary['resolved_events_today'] ?? 0, '/csi/activity?' . http_build_query(['event' => 'resolved,retrospective_resolved', 'from' => $today->format('Y-m-d'), 'to' => $today->format('Y-m-d')]), ($managerDashboardSummary['resolved_cases_today'] ?? 0) . ' solicitudes únicas · acontecimientos de resolución'],
 ];
 ?>
 <?php $managerPageTitle = ($_GET['section'] ?? '') === 'team' ? (in_array($_GET['tab'] ?? '', ['tasks', 'validation'], true) ? 'Tareas y validaciones' : 'Equipo CSI') : (($_GET['section'] ?? '') === 'help' ? 'Ayuda' : 'Vista general'); $managerPageBreadcrumb = $managerPageTitle; $managerBodyClass = 'manager-overview-page'; require __DIR__ . '/partials/manager-shell-open.php'; ?>

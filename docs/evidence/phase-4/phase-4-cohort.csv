@@ -1,0 +1,2 @@
+﻿Código;"Fecha efectiva";"Fecha de registro";"Fecha efectiva utilizada";Asunto;Solicitante;"Oficina actual";"Categoría actual";"Prioridad actual";"Estado actual";"Responsable actual";Tipo;Canal;Modalidad;"Código patrimonial"
+CSI-2026-002177;;"2026-12-07 19:20:17.165642+00";"2026-12-07 19:20:17.165642+00";"'=SUM(1,2) Sin Internet";"Http worker";"Oficina Temporal c0fb7cfb";"Cableado y ponchado";"P1 Crítica";Pendiente;"Http csi_manager";incident;web;;
