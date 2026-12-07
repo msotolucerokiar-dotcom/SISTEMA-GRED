@@ -31,7 +31,7 @@ $perPageUrl = '/csi/requests' . ($paginationQuery === [] ? '' : '?' . http_build
     $code = $item['status_code'] ?? '';
     $priority = mb_strtolower((string) ($item['priority_name'] ?? ''));
     $priorityClass = str_contains($priority, 'urgent') ? 'urgent' : (str_contains($priority, 'alta') ? 'high' : (str_contains($priority, 'baja') ? 'low' : 'normal'));
-    $detailUrl = '/csi/requests/' . rawurlencode($item['public_code']);
+    $detailUrl = '/csi/requests/' . rawurlencode($item['public_code']) . ($returnQuery !== '' ? '?return=' . rawurlencode($returnQuery) : '');
     [$createdIso, $createdDate, $createdTime] = $dateParts($item['created_at']);
 ?>
 <tr class="csi-list-row csi-list-row--<?= $priorityClass ?>">

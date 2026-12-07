@@ -23,7 +23,7 @@ $summaryCards = [
     ['Solucionadas hoy', $managerDashboardSummary['resolved_today'] ?? 0, '/csi/activity?' . http_build_query(['event' => 'resolved,retrospective_resolved', 'from' => $today->format('Y-m-d'), 'to' => $today->format('Y-m-d')]), 'Solicitudes con resolución registrada hoy'],
 ];
 ?>
-<?php $managerPageTitle = 'Vista general'; $managerPageBreadcrumb = ($_GET['section'] ?? '') === 'team' ? 'Equipo CSI' : (($_GET['section'] ?? '') === 'help' ? 'Ayuda' : 'Vista general'); $managerBodyClass = 'manager-overview-page'; require __DIR__ . '/partials/manager-shell-open.php'; ?>
+<?php $managerPageTitle = ($_GET['section'] ?? '') === 'team' ? (in_array($_GET['tab'] ?? '', ['tasks', 'validation'], true) ? 'Tareas y validaciones' : 'Equipo CSI') : (($_GET['section'] ?? '') === 'help' ? 'Ayuda' : 'Vista general'); $managerPageBreadcrumb = $managerPageTitle; $managerBodyClass = 'manager-overview-page'; require __DIR__ . '/partials/manager-shell-open.php'; ?>
   <?php if (($_GET['section'] ?? '') === 'team'): ?>
     <?php require __DIR__ . '/partials/manager-team.php'; ?>
   <?php elseif (($_GET['section'] ?? '') === 'help'): ?>

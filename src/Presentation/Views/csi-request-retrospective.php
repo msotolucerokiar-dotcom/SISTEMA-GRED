@@ -16,9 +16,9 @@ $canClassify = $user->can('request.classify');
     <?= $e(implode(' ', $formErrors)) ?>
   </div>
   <?php endif; ?>
-  <form method="post" action="/csi/requests/retrospective" class="mt-6 space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
+  <form method="post" action="/csi/requests/retrospective" class="manager-form-card mt-6 space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
     <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
-    <div class="grid gap-4 sm:grid-cols-2">
+    <fieldset class="manager-form-section"><legend>Datos de la atención</legend><p class="manager-form-section__help">Registra quién solicitó la atención, dónde se realizó y cuándo ocurrió.</p><div class="grid gap-4 sm:grid-cols-2">
       <label class="block text-sm font-semibold">Solicitante
         <select name="requester" required class="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3">
           <option value="">Selecciona un trabajador activo</option>
@@ -56,8 +56,8 @@ $canClassify = $user->can('request.classify');
       <label class="block text-sm font-semibold">Código patrimonial (opcional)
         <input type="text" name="asset" maxlength="80" value="<?= $e($form['asset'] ?? '') ?>" class="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3">
       </label>
-    </div>
-    <label class="block text-sm font-semibold">Asunto
+    </div></fieldset>
+    <fieldset class="manager-form-section"><legend>Problema y solución</legend><label class="block text-sm font-semibold">Asunto
       <input type="text" name="title" required minlength="5" maxlength="180" value="<?= $e($form['title'] ?? '') ?>" class="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3">
     </label>
     <label class="block text-sm font-semibold">Descripción del problema
@@ -65,7 +65,7 @@ $canClassify = $user->can('request.classify');
     </label>
     <label class="block text-sm font-semibold">Solución aplicada (obligatoria)
       <textarea name="solution" required minlength="5" maxlength="5000" rows="3" class="mt-1 w-full rounded-lg border border-slate-300 p-3"><?= $e($form['solution'] ?? '') ?></textarea>
-    </label>
+    </label></fieldset>
     <?php if ($canClassify): ?>
     <div class="grid gap-4 border-t border-slate-200 pt-4 sm:grid-cols-3">
       <label class="block text-sm font-semibold">Tipo (opcional)

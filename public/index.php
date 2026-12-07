@@ -495,7 +495,9 @@ if (preg_match('~^/technician/tasks/([0-9]+)/(approve|cancel|return)$~D', $path,
         http_response_code(409); $error = 'La tarea no puede modificarse o ya no corresponde a tu atención.';
         require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit;
     }
-    header('Location: ' . ($user->roleCode === 'csi_manager' ? '/csi/requests' : '/technician/validations') . '?task_updated=1', true, 303); exit;
+    $managerReturnTo = is_string($_POST['return_to'] ?? null) ? $_POST['return_to'] : '';
+    $safeManagerReturn = $user->roleCode === 'csi_manager' && preg_match('~^/csi/requests/[A-Za-z0-9-]+\?panel=tasks$~D', $managerReturnTo) === 1 ? $managerReturnTo . '&task_updated=1' : '/csi/requests?task_updated=1';
+    header('Location: ' . ($user->roleCode === 'csi_manager' ? $safeManagerReturn : '/technician/validations?task_updated=1'), true, 303); exit;
 }
 
 if ($path === '/technician/users/new') {
@@ -1287,6 +1289,15 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
             require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php';
             exit;
         }
+        $listView = is_string($_GET['view'] ?? null) ? $_GET['view'] : '';
+        $filterOptions = $container->get(InsightsRepository::class)->filterOptions();
+        $listViewError = $listView !== '' && !in_array($listView, ['all', 'active', 'cancelled'], true);
+        if ($listView === 'all') { unset($_GET['open']); }
+        if ($listView === 'active') { $_GET['open'] = '1'; }
+        if ($listView === 'cancelled') {
+            unset($_GET['open']);
+            $_GET['status'] = (string) (array_column($filterOptions['statuses'], 'id', 'code')['cancelled'] ?? '');
+        }
         $listPeriod = is_string($_GET['period'] ?? null) ? $_GET['period'] : '';
         if ($listPeriod === 'all') { unset($_GET['from'], $_GET['to']); }
         if (in_array($listPeriod, ['today', '7days', 'month'], true)) {
@@ -1298,9 +1309,9 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
             };
             $_GET['to'] = $periodToday->format('Y-m-d');
         }
-        if (!isset($_GET['open'], $_GET['status'], $_GET['assignment'], $_GET['validation'], $_GET['attention'], $_GET['technician'], $_GET['alert'])) { $_GET['open'] = '1'; }
+        if ($listView === '' && !isset($_GET['open'], $_GET['status'], $_GET['assignment'], $_GET['validation'], $_GET['attention'], $_GET['technician'], $_GET['alert'])) { $_GET['open'] = '1'; }
         $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
-        $filterErrors = [];
+        $filterErrors = $listViewError ? ['Selecciona una vista de solicitudes válida.'] : [];
         $perPage = filter_var($_GET['per_page'] ?? 10, FILTER_VALIDATE_INT);
         if (!in_array($perPage, [5, 10, 20], true)) { $perPage = 10; }
         try {
@@ -1310,7 +1321,6 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
             $filterErrors = $exception->errors;
             $listing = ['filters' => [], 'items' => [], 'total' => 0, 'page' => 1, 'pages' => 1, 'per_page' => $perPage];
         }
-        $filterOptions = $container->get(InsightsRepository::class)->filterOptions();
         $listCountFilters = $listing['filters'];
         $listCountFilters['status'] = null;
         $listCountFilters['assignment'] = null;

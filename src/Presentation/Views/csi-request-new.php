@@ -18,10 +18,10 @@ $canAssign = $user->can('request.assign');
     <?= $e(implode(' ', $formErrors)) ?>
   </div>
   <?php endif; ?>
-  <form method="post" action="/csi/requests/new" class="mt-6 space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
+  <form method="post" action="/csi/requests/new" class="manager-form-card mt-6 space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
     <input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
     <input type="hidden" name="_submission_token" value="<?= $e($submissionToken) ?>">
-    <div class="grid gap-4 sm:grid-cols-2">
+    <fieldset class="manager-form-section"><legend>Trabajador y recepción</legend><p class="manager-form-section__help">Indica quién reportó el problema y cómo llegó el aviso al CSI.</p><div class="grid gap-4 sm:grid-cols-2">
       <label class="block text-sm font-semibold">Solicitante real
         <select id="csi-requester" name="requester" required class="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3">
           <option value="">Selecciona un trabajador activo</option>
@@ -49,13 +49,13 @@ $canAssign = $user->can('request.assign');
       <label class="block text-sm font-semibold">Código patrimonial (opcional)
         <input type="text" name="asset" maxlength="80" value="<?= $e($form['asset'] ?? '') ?>" placeholder="Ej. PAT-2026-001" class="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3">
       </label>
-    </div>
-    <label class="block text-sm font-semibold">Asunto
+    </div></fieldset>
+    <fieldset class="manager-form-section"><legend>Problema reportado</legend><label class="block text-sm font-semibold">Asunto
       <input type="text" name="title" required minlength="5" maxlength="180" value="<?= $e($form['title'] ?? '') ?>" class="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3">
     </label>
     <label class="block text-sm font-semibold">Descripción del problema
       <textarea name="description" required minlength="10" maxlength="5000" rows="4" class="mt-1 w-full rounded-lg border border-slate-300 p-3"><?= $e($form['description'] ?? '') ?></textarea>
-    </label>
+    </label></fieldset>
     <?php if ($canClassify || $canAssign): ?>
     <fieldset class="border-t border-slate-200 pt-5">
       <legend class="text-base font-bold text-ink">Clasificación y asignación inicial (opcional)</legend>

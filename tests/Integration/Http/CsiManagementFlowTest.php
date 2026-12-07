@@ -131,8 +131,11 @@ final class CsiManagementFlowTest extends TestCase
             self::assertStringContainsString('Solo personal con carga', $teamPage);
             self::assertSame(200, $this->request('GET', '/dashboard?section=team&team_selection=all&team_scope=loaded', '', $managerCookie)[0]);
             self::assertStringContainsString('tareas asignadas', $teamPage);
-            self::assertStringContainsString('Tareas por validar', $teamPage);
-            self::assertSame(200, $this->request('GET', '/dashboard?section=team&tab=tasks', '', $managerCookie)[0]);
+            self::assertStringNotContainsString('Tareas por validar', $teamPage);
+            [$tasksStatus, $tasksPage] = $this->request('GET', '/dashboard?section=team&tab=tasks', '', $managerCookie);
+            self::assertSame(200, $tasksStatus);
+            self::assertStringContainsString('Tareas delegadas', $tasksPage);
+            self::assertStringContainsString('Mis validaciones', $tasksPage);
             self::assertSame(200, $this->request('GET', '/dashboard?section=team&tab=validation', '', $managerCookie)[0]);
             self::assertStringContainsString('validation=pending', $managerDashboard);
             self::assertSame(200, $this->request('GET', '/dashboard?period=today', '', $managerCookie)[0]);
@@ -147,19 +150,32 @@ final class CsiManagementFlowTest extends TestCase
             [$status, $list] = $this->request('GET', '/csi/requests', '', $managerCookie);
             self::assertSame(200, $status);
             self::assertStringContainsString($code, $list);
+            foreach (['Todas', 'Activas', 'Canceladas'] as $viewName) {
+                self::assertStringContainsString($viewName, $list);
+            }
+            self::assertStringContainsString('/csi/requests?view=all', $list);
+            self::assertStringContainsString('/csi/requests?view=active&amp;open=1', $list);
+            self::assertStringContainsString('/csi/requests?view=cancelled', $list);
             self::assertStringContainsString('urgentes sin asignar', $list);
             self::assertStringContainsString('alert=stale', $list);
             self::assertStringContainsString('alert=missing_priority', $list);
             self::assertStringContainsString('alert=missing_category', $list);
             self::assertStringNotContainsString('Detalle de solicitud prioritaria', $list);
             self::assertStringNotContainsString('id="detalle-solicitud"', $list);
-            self::assertStringContainsString('href="/csi/requests/' . $code . '"', $list);
+            self::assertStringContainsString('href="/csi/requests/' . $code . '?return=', $list);
             self::assertStringContainsString('> Registrar solicitud</a>', $list);
             self::assertStringContainsString('id="manager-global-search"', $list);
             self::assertStringContainsString('#asignar-responsable', $list);
             self::assertStringContainsString('#clasificar-solicitud', $list);
             self::assertStringContainsString('#priorizar-solicitud', $list);
             self::assertStringContainsString('Exportar', $list);
+            [$exportStatus, $exportFiltered] = $this->request('GET', '/csi/requests?view=active&search=' . rawurlencode($code) . '&page=1&per_page=1', '', $managerCookie);
+            self::assertSame(200, $exportStatus);
+            self::assertStringContainsString('href="/csi/reports.csv?search=' . rawurlencode($code), $exportFiltered);
+            self::assertStringContainsString('href="/csi/reports.pdf?search=' . rawurlencode($code), $exportFiltered);
+            self::assertStringNotContainsString('href="/csi/reports.csv?page=', $exportFiltered);
+            self::assertStringNotContainsString('href="/csi/reports.csv?search=' . rawurlencode($code) . '&amp;page=', $exportFiltered);
+            $this->capturePhase3Evidence('request-list', $exportFiltered);
             self::assertStringContainsString('Filas por página:', $list);
             self::assertStringContainsString('Última actualización', $list);
             self::assertSame(200, $this->request('GET', '/requests/new', '', $managerCookie)[0]);
@@ -179,6 +195,14 @@ final class CsiManagementFlowTest extends TestCase
             self::assertSame(200, $this->request('GET', '/csi/requests?alert=stale', '', $managerCookie)[0]);
             [$status, $detail] = $this->request('GET', '/csi/requests/' . $code, '', $managerCookie);
             self::assertSame(200, $status);
+            self::assertStringContainsString('request-detail-header', $detail);
+            self::assertStringContainsString('aria-label="Secciones del expediente"', $detail);
+            self::assertStringContainsString('<details id="gestion-combinada"', $detail);
+            self::assertStringContainsString('<details id="clasificar-solicitud"', $detail);
+            self::assertStringContainsString('<details id="asignar-responsable"', $detail);
+            self::assertStringContainsString('<details id="apoyo-csi"', $detail);
+            self::assertStringContainsString('<details id="tareas-colaboracion-disclosure"', $detail);
+            self::assertStringContainsString('<details id="historial-solicitud-panel"', $detail);
             self::assertStringContainsString('class="manager-sidebar"', $detail);
             self::assertStringContainsString('aria-current="page"', $detail);
             self::assertStringContainsString('id="clasificar-solicitud"', $detail);
@@ -220,6 +244,8 @@ final class CsiManagementFlowTest extends TestCase
             self::assertSame(200, $status);
             self::assertStringNotContainsString($code, $unassigned);
             self::assertStringContainsString('Http technician', $detail);
+            $this->capturePhase3Evidence('request-detail', $detail);
+            self::assertStringContainsString('href="/technician/requests/' . $code . '">', $detail);
             self::assertStringContainsString('Historial de acciones', $detail);
             self::assertStringContainsString('Responsable de atención asignado', $detail);
             self::assertStringContainsString('Estado de atención', $detail);
@@ -371,5 +397,21 @@ final class CsiManagementFlowTest extends TestCase
             if (stripos($line, 'Set-Cookie:') === 0) { return explode(';', trim(substr($line, 11)))[0]; }
         }
         return '';
+    }
+
+    private function capturePhase3Evidence(string $name, string $html): void
+    {
+        $directory = getenv('CSI_PHASE3_EVIDENCE_DIR');
+        if (!is_string($directory) || trim($directory) === '') {
+            return;
+        }
+        if (!is_dir($directory) && !mkdir($directory, 0770, true) && !is_dir($directory)) {
+            throw new \RuntimeException('Could not create the Phase 3 evidence directory.');
+        }
+        $safeHtml = preg_replace('/(name="_csrf"\s+value=")[^"]*(")/i', '$1[REDACTED]$2', $html) ?? $html;
+        $saved = file_put_contents(rtrim($directory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $name . '.html', $safeHtml, LOCK_EX);
+        if ($saved === false) {
+            throw new \RuntimeException('Could not save the authenticated Phase 3 HTML evidence.');
+        }
     }
 }

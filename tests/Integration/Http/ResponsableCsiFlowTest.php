@@ -536,8 +536,9 @@ final class ResponsableCsiFlowTest extends TestCase
 
             [$teamStatus, $teamHtml] = $this->request('GET', '/dashboard?section=team&tab=tasks', '', $manager);
             self::assertSame(200, $teamStatus);
+            self::assertStringContainsString('Tareas y validaciones', $teamHtml);
             self::assertStringContainsString('Devuelta para corrección', $teamHtml);
-            self::assertStringContainsString('Sin actualización (48 h)', $teamHtml);
+            self::assertStringNotContainsString('Sin actualización (48 h)', $teamHtml);
             self::assertStringNotContainsString('Solicitudes con demora', $teamHtml);
 
             // 4. Cancel tasks policy without reason -> 409; with reason -> 303
