@@ -111,3 +111,7 @@ Empieza por [`docs/indice-documental.md`](docs/indice-documental.md) para consul
 El [Design System vigente](docs/design-system.md) documenta la fuente de tokens, los componentes reutilizables, accesibilidad y el [catálogo visual local](docs/design-system-catalog.html). Los tokens se editan en `src/Presentation/Assets/css/app.css` y se distribuyen con `npm run build:css`.
 
 Los documentos de requisitos de Locador CSI y Responsable CSI conservan sus propuestas, decisiones y fechas de origen; los resultados técnicos están en `docs/evidence/`. Lee [`AGENTS.md`](AGENTS.md) antes de realizar cambios de ingeniería. No interpretes prototipos, ejemplos ni historias reconstruidas como políticas aprobadas.
+
+### Practicante CSI
+
+El panel de practicante ofrece **Inicio**, **Mis tareas** y **Mi actividad**. Las actividades se vinculan a solicitudes existentes; el registro de trabajo conserva autor y fecha. Un supervisor autorizado puede registrar una participación verificada comunicada verbalmente, que queda atribuida al supervisor y diferenciada de un envío electrónico del practicante. Requisitos y límites: [`docs/requirements/practicante-csi-v1.md`](docs/requirements/practicante-csi-v1.md). La experiencia observada no constituye política institucional formal.

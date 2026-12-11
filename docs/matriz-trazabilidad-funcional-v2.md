@@ -142,3 +142,20 @@ La tabla siguiente completa individualmente las 20 capacidades `V2-01`–`V2-20`
 ## Evidencia del corte
 
 La Fase 5 publicada en `bea0fe81` informa 70 pruebas y 1.730 aserciones; 20 escenarios analíticos; 46 capturas autenticadas del Responsable y 31 del Locador; comprobación de exportaciones y migración aislada. La inspección de accesibilidad es básica, no certifica WCAG 2.2 AA. Véanse `docs/evidence/phase-5/README.md`, `validation-matrix.md`, `test-results.md` y `accessibility-checks.md`.
+
+## RF-P01–RF-P10 — Practicante CSI V1
+
+Fuente: [`requirements/practicante-csi-v1.md`](requirements/practicante-csi-v1.md). Estado de código evaluado en `feature/v2-practicante-csi`; diferenciar pruebas técnicas de aceptación institucional.
+
+| ID | Requisito | Código de referencia | Pruebas/evidencias | Estado técnico | Pendiente / salvedad |
+|---|---|---|---|---|---|
+| RF-P01 | Inicio propio con conteos y actividad real | `intern-dashboard.php`, `PdoTaskRepository::summaryForIntern()` | `CsiOperationalFlowTest::testPractitionerPagesAndSupervisedRecordingRoutesRespectScope`; capturas `visual/practitioner/` | Implementado y verificado en suite y navegador responsive | No representa productividad, horas o asistencia. |
+| RF-P02 | Lista propia por estado y filtro sencillo | `intern-task-list.php`, `PdoTaskRepository::listForIntern()` | `CsiOperationalFlowTest`, `PdoTaskRepositoryTest` | Implementado | Confirmar facilidad de uso con practicantes. |
+| RF-P03 | Detalle contextual y adjuntos autorizados | `intern-task-detail.php`, `findForIntern()`, `attachmentsForIntern()` | `CsiOperationalFlowTest`, regresión de privacidad de tareas | Base existente consolidada | El practicante ve archivos autorizados de la solicitud relacionada. |
+| RF-P04 | Entrega ordinaria de trabajo propio | `SubmitTaskWork.php`, `/intern/tasks/{id}/submit` | Suite PHPUnit completa; `PdoTaskRepositoryTest`, `CsiOperationalFlowTest` | Implementado; regresión completa aprobada | `submitted_at` corresponde únicamente al envío propio. |
+| RF-P05 | Corrección y reenvío | `intern-task-detail.php`, `submit()` | `PdoTaskRepositoryTest`, `CsiOperationalFlowTest` | Implementado en base; etiquetas/corrección consolidadas | Mantener la observación y estados ya vigentes. |
+| RF-P06 | Actividad propia con autor y fecha | `/intern/activity`, `activityForIntern()` | `CsiOperationalFlowTest::testPractitionerPagesAndSupervisedRecordingRoutesRespectScope` | Implementado; prueba inicial verifica evento propio | Paginación no requerida para el volumen acotado de esta fase. |
+| RF-P07 | Notificaciones, perfil y ayuda existentes | `intern-shell-open.php`, rutas existentes | Suite completa; inspección autenticada de perfil y notificaciones | Integrado y verificado con componentes/rutas existentes | No se crea centro paralelo. |
+| RF-P08 | Registro supervisado sin suplantar entrega | `RecordSupervisedParticipation.php`, `PdoTaskRepository::recordSupervisedParticipation()` | `PdoTaskRepositoryTest::testSupervisorRecordsVerifiedParticipationAsSupervisorWithoutPretendingInternSubmitted`, `CsiOperationalFlowTest::testPractitionerPagesAndSupervisedRecordingRoutesRespectScope` | Implementado; persistencia, autorización y HTTP verificados; suite completa aprobada | Sin migración; aceptación institucional en Fase 7. |
+| RF-P09 | Participación individual de varios practicantes por caso | `recordSupervisedParticipation()`, detalle de solicitud | Pruebas de persistencia y HTTP focalizadas | Implementado; dos practicantes del mismo caso se conservan por separado | No gestiona grupos. |
+| RF-P10 | Interfaz responsive y Design System vigente | parciales y vistas `intern-*`, tokens Fase 2 | build, `check-design-tokens.cjs`, 26 inspecciones/capturas autenticadas entre 320–1440 px | Verificado técnicamente; cero overflow, errores de consola o controles sin nombre | No declarar WCAG integral ni prueba en dispositivos físicos. |

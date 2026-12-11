@@ -221,6 +221,12 @@ if ($path === '/dashboard') {
         $ownStatusCounts = $requests->countOwnByStatus($user->id);
         $recentOwnRequests = $requests->listOwn($user->id, 5, 0);
     }
+    if ($user->roleCode === 'intern' && $canAccess->execute($user, 'task.view_own')) {
+        $internTaskRepository = $container->get(TaskRepository::class);
+        $internSummary = $internTaskRepository->summaryForIntern($user->id);
+        $internTasks = $internTaskRepository->listForIntern($user->id);
+        $internRecentActivity = $internTaskRepository->activityForIntern($user->id, 8);
+    }
     if ($user->roleCode === 'technician' && $canAccess->execute($user, 'request.view_assigned')) {
         $technicianWorkspace = $container->get(\App\Application\Support\GetTechnicianWorkspace::class)->execute($user->id, $_GET);
         $selectedCode = is_string($_GET['selected'] ?? null) ? $_GET['selected'] : '';
@@ -353,6 +359,20 @@ if ($path === '/intern/tasks' || preg_match('~^/intern/tasks/([0-9]+)(?:/(submit
     $detail = $container->get(GetInternTask::class)->execute($taskId, $user->id);
     if ($detail === null) { http_response_code(404); require dirname(__DIR__) . '/src/Presentation/Views/not-found.php'; exit; }
     require dirname(__DIR__) . '/src/Presentation/Views/intern-task-detail.php';
+    exit;
+}
+
+if ($path === '/intern/activity') {
+    if ($user === null) { header('Location: /#acceso', true, 303); exit; }
+    if (!$canAccess->execute($user, 'task.view_own')) { http_response_code(403); require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php'; exit; }
+    if ($method !== 'GET') { http_response_code(405); header('Allow: GET'); require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit; }
+    $internActivity = $container->get(TaskRepository::class)->activityForIntern($user->id, 100);
+    $notifications = $container->get(PdoNotificationRepository::class);
+    $notificationUnread = $notifications->unreadCount($user->id);
+    $notificationRecent = $notifications->listFor($user->id, 5);
+    $csrfToken = $session->csrfToken();
+    $e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    require dirname(__DIR__) . '/src/Presentation/Views/intern-activity.php';
     exit;
 }
 
@@ -806,7 +826,7 @@ if ($path === '/technician/requests/new') {
     exit;
 }
 
-if ($path === '/technician/requests' || preg_match('~^/technician/requests/((?:SOL|CSI)-[0-9]{4}-[0-9]+)(?:/(progress|delegate|action|asset))?$~D', $path, $technicalMatch)) {
+if ($path === '/technician/requests' || preg_match('~^/technician/requests/((?:SOL|CSI)-[0-9]{4}-[0-9]+)(?:/(progress|delegate|action|asset|record-participation))?$~D', $path, $technicalMatch)) {
     if ($user === null) {
         header('Location: /#acceso', true, 303);
         exit;
@@ -837,9 +857,10 @@ if ($path === '/technician/requests' || preg_match('~^/technician/requests/((?:S
     $delegating = str_ends_with($path, '/delegate');
     $actioning = str_ends_with($path, '/action');
     $recordingAsset = str_ends_with($path, '/asset');
-    if ((($updating || $delegating || $actioning || $recordingAsset) && $method !== 'POST') || (!$updating && !$delegating && !$actioning && !$recordingAsset && $method !== 'GET')) {
+    $recordingParticipation = str_ends_with($path, '/record-participation');
+    if ((($updating || $delegating || $actioning || $recordingAsset || $recordingParticipation) && $method !== 'POST') || (!$updating && !$delegating && !$actioning && !$recordingAsset && !$recordingParticipation && $method !== 'GET')) {
         http_response_code(405);
-        header('Allow: ' . (($updating || $delegating || $actioning || $recordingAsset) ? 'POST' : 'GET'));
+        header('Allow: ' . (($updating || $delegating || $actioning || $recordingAsset || $recordingParticipation) ? 'POST' : 'GET'));
         require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php';
         exit;
     }
@@ -848,8 +869,21 @@ if ($path === '/technician/requests' || preg_match('~^/technician/requests/((?:S
         require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php';
         exit;
     }
-    if ($delegating && !$canAccess->execute($user, 'request.delegate')) {
+    if (($delegating || $recordingParticipation) && !$canAccess->execute($user, 'request.delegate')) {
         http_response_code(403); require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php'; exit;
+    }
+    if ($recordingParticipation) {
+        if (!$session->verifyCsrf($_POST['_csrf'] ?? null)) { http_response_code(419); $formErrors['participation'] = 'El formulario venció. Recarga la página.'; }
+        else {
+            try {
+                $savedParticipation = $container->get(\App\Application\Support\RecordSupervisedParticipation::class)->execute(
+                    $code, $user->id, (int) (filter_var($_POST['intern'] ?? null, FILTER_VALIDATE_INT) ?: 0),
+                    is_string($_POST['participation'] ?? null) ? $_POST['participation'] : '', false
+                );
+                if ($savedParticipation) { header('Location: /technician/requests/' . rawurlencode($code) . '?participation=recorded#tareas-colaboracion', true, 303); exit; }
+                http_response_code(409); $formErrors['participation'] = 'No se pudo registrar. Revisa la asignación, supervisión, estado del caso y si ya existe una participación verificada.';
+            } catch (InvalidRequest $exception) { http_response_code(422); $formErrors = $exception->errors; }
+        }
     }
     if ($actioning) {
         $operation = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
@@ -1327,7 +1361,7 @@ if (preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{4}-[0-9]+)/recommendation\.pd
     header('Content-Type: application/pdf'); header('Content-Disposition: attachment; filename="recomendacion-tecnica-' . rawurlencode($code) . '.pdf"'); header('Content-Length: ' . strlen($pdf)); header('X-Content-Type-Options: nosniff'); echo $pdf; exit;
 }
 
-if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{4}-[0-9]+)(?:/(classify|classify-category|classify-priority|classify-type|assign|manage|support|take|resume|delegate))?$~D', $path, $managerMatch)) {
+if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{4}-[0-9]+)(?:/(classify|classify-category|classify-priority|classify-type|assign|manage|support|take|resume|delegate|record-participation))?$~D', $path, $managerMatch)) {
     if ($user === null) {
         header('Location: /#acceso', true, 303);
         exit;
@@ -1345,6 +1379,7 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
     $actionPermission = match ($action) {
         'classify', 'classify-category', 'classify-priority', 'classify-type' => 'request.classify',
         'delegate' => 'request.delegate',
+        'record-participation' => 'request.delegate',
         'support', 'resume' => 'request.view_all',
         'manage' => ($canClassify ? 'request.classify' : 'request.assign'),
         default => 'request.assign',
@@ -1466,6 +1501,11 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
                         (int) (filter_var($_POST['intern'] ?? null, FILTER_VALIDATE_INT) ?: 0),
                         is_string($_POST['instructions'] ?? null) ? $_POST['instructions'] : '', $user->roleCode === 'csi_manager'
                     ),
+                    'record-participation' => $container->get(\App\Application\Support\RecordSupervisedParticipation::class)->execute(
+                        $code, $user->id,
+                        (int) (filter_var($_POST['intern'] ?? null, FILTER_VALIDATE_INT) ?: 0),
+                        is_string($_POST['participation'] ?? null) ? $_POST['participation'] : '', true
+                    ),
                     'support' => (function () use ($container, $code, $user): bool {
                         $note = is_string($_POST['observation'] ?? null) ? trim($_POST['observation']) : '';
                         $mode = is_string($_POST['support_mode'] ?? null) ? trim($_POST['support_mode']) : '';
@@ -1549,7 +1589,10 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
                     $returnToDashboard = $user->roleCode === 'csi_manager' && in_array($action, ['assign', 'classify', 'classify-category', 'classify-priority', 'classify-type', 'manage'], true) && ($_POST['return_to'] ?? null) === 'dashboard';
                     $returnQuery = is_string($_POST['return_query'] ?? null) ? trim($_POST['return_query']) : '';
                     $suffix = $returnQuery !== '' ? '&return=' . rawurlencode($returnQuery) : '';
-                    header('Location: ' . ($returnToDashboard ? '/dashboard?saved=' . $action : '/csi/requests/' . $code . '?saved=' . $action . $suffix), true, 303);
+                    $location = $action === 'record-participation'
+                        ? '/csi/requests/' . rawurlencode($code) . '?participation=recorded#tareas-colaboracion'
+                        : ($returnToDashboard ? '/dashboard?saved=' . $action : '/csi/requests/' . $code . '?saved=' . $action . $suffix);
+                    header('Location: ' . $location, true, 303);
                     exit;
                 }
                 if ($action === 'delegate') { http_response_code(409); $formErrors['delegate'] = 'No se pudo delegar: verifica la asignación, el estado y las tareas pendientes.'; }

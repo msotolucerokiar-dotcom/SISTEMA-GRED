@@ -14,6 +14,58 @@ use PHPUnit\Framework\TestCase;
 
 final class CsiOperationalFlowTest extends TestCase
 {
+    public function testPractitionerPagesAndSupervisedRecordingRoutesRespectScope(): void
+    {
+        $container = ContainerFactory::build();
+        $pdo = $container->get(PDO::class);
+        $area = (int) $container->get(PdoRequestRepository::class)->activeAreas()[0]['id'];
+        $ids = []; $emails = []; $code = null; $password = bin2hex(random_bytes(16));
+        try {
+            foreach (['worker', 'csi_manager', 'technician', 'intern', 'intern'] as $role) {
+                $email = 'intern-phase3-' . bin2hex(random_bytes(8)) . '@example.test';
+                $insert = $pdo->prepare('INSERT INTO users (role_id, area_id, email, full_name, password_hash) VALUES ((SELECT id FROM roles WHERE code = :role), :area, :email, :name, :hash) RETURNING id');
+                $insert->execute(['role' => $role, 'area' => $area, 'email' => $email, 'name' => 'Synthetic ' . $role, 'hash' => password_hash($password, PASSWORD_ARGON2ID)]);
+                $ids[] = (int) $insert->fetchColumn(); $emails[] = $email;
+            }
+            [$worker] = $this->login($emails[0], $password);
+            [$manager, $managerCsrf] = $this->login($emails[1], $password);
+            [$technician, $techCsrf] = $this->login($emails[2], $password);
+            [$intern] = $this->login($emails[3], $password);
+            $requests = $container->get(PdoRequestRepository::class);
+            $code = $requests->create($ids[0], $area, 'Caso sintético de participación', 'Solicitud de soporte para prueba aislada.', []);
+            $management = $container->get(PdoManagementRepository::class);
+            $tasks = $container->get(PdoTaskRepository::class);
+            self::assertTrue($management->assign($code, $ids[2], $ids[1]));
+            self::assertTrue($tasks->changeSupervision($ids[1], $ids[2], $ids[3], true));
+            self::assertTrue($tasks->changeSupervision($ids[1], $ids[2], $ids[4], true));
+            $permission = $pdo->prepare('INSERT INTO user_permissions (user_id, permission_id, granted_by) SELECT :user, id, :actor FROM permissions WHERE code = :permission');
+            $permission->execute(['user' => $ids[2], 'actor' => $ids[1], 'permission' => 'request.delegate']);
+
+            [$dashboardStatus, $dashboard] = $this->request('GET', '/dashboard', '', $intern);
+            self::assertSame(200, $dashboardStatus);
+            self::assertStringContainsString('Mi espacio de participación', $dashboard);
+            self::assertStringContainsString('Mis tareas', $dashboard);
+            self::assertStringContainsString('Mi actividad', $dashboard);
+            self::assertSame(200, $this->request('GET', '/intern/activity', '', $intern)[0]);
+
+            self::assertSame(403, $this->request('POST', '/technician/requests/' . $code . '/record-participation', http_build_query(['_csrf' => $techCsrf, 'intern' => $ids[3], 'participation' => 'Verificación no autorizada.']), $worker)[0]);
+            self::assertSame(303, $this->request('POST', '/technician/requests/' . $code . '/record-participation', http_build_query(['_csrf' => $techCsrf, 'intern' => $ids[3], 'participation' => 'Se verificó el equipo con el practicante.']), $technician)[0]);
+            self::assertSame(409, $this->request('POST', '/technician/requests/' . $code . '/record-participation', http_build_query(['_csrf' => $techCsrf, 'intern' => $ids[3], 'participation' => 'Intento repetido del mismo registro.']), $technician)[0]);
+            self::assertSame(303, $this->request('POST', '/csi/requests/' . $code . '/record-participation', http_build_query(['_csrf' => $managerCsrf, 'intern' => $ids[4], 'participation' => 'Se comprobó el punto de red junto al practicante.']), $manager)[0]);
+            $events = $tasks->activityForIntern($ids[3], 20);
+            self::assertNotEmpty($events);
+            self::assertSame('task_approved', $events[0]['action']);
+            self::assertSame('supervisor_verified', $events[0]['details']['recording_mode']);
+            $pdo->prepare('DELETE FROM user_permissions WHERE user_id = :user AND permission_id = (SELECT id FROM permissions WHERE code = :permission)')->execute(['user' => $ids[2], 'permission' => 'request.delegate']);
+            self::assertSame(403, $this->request('POST', '/technician/requests/' . $code . '/record-participation', http_build_query(['_csrf' => $techCsrf, 'intern' => $ids[4], 'participation' => 'Sin permiso delegado.']), $technician)[0]);
+        } finally {
+            if ($code !== null) { $pdo->prepare('DELETE FROM requests WHERE public_code = :code')->execute(['code' => $code]); }
+            foreach ($ids as $id) { $pdo->prepare('DELETE FROM intern_supervision WHERE intern_id = :id OR technician_id = :id')->execute(['id' => $id]); }
+            foreach ($ids as $id) { $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $id]); }
+            foreach ($emails as $email) { $pdo->prepare('DELETE FROM login_attempts WHERE email = :email')->execute(['email' => $email]); }
+        }
+    }
+
     public function testIndividualPermissionsAndInternWorkFlow(): void
     {
         $container = ContainerFactory::build();

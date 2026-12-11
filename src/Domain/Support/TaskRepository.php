@@ -35,6 +35,12 @@ interface TaskRepository
     /** @return list<array<string,mixed>> */
     public function listForIntern(int $internId): array;
 
+    /** @return array{assigned:int,returned:int,submitted:int,approved:int} */
+    public function summaryForIntern(int $internId): array;
+
+    /** @return list<array<string,mixed>> */
+    public function activityForIntern(int $internId, int $limit): array;
+
     /** @return array<string,mixed>|null */
     public function findForIntern(int $taskId, int $internId): ?array;
 
@@ -48,6 +54,8 @@ interface TaskRepository
     public function tasksForRequest(string $code): array;
 
     public function delegate(string $code, int $actorId, int $internId, string $instructions, bool $manager): bool;
+
+    public function recordSupervisedParticipation(string $code, int $actorId, int $internId, string $note, bool $manager): bool;
 
     public function submit(int $taskId, int $internId, string $note): bool;
 

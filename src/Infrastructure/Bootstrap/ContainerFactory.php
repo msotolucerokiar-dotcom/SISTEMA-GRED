@@ -54,6 +54,7 @@ use App\Application\Support\GetInternTask;
 use App\Application\Support\DelegateTask;
 use App\Application\Support\SubmitTaskWork;
 use App\Application\Support\ApproveTaskWork;
+use App\Application\Support\RecordSupervisedParticipation;
 use App\Application\Support\CancelTaskWork;
 use PDO;
 use RuntimeException;
@@ -133,6 +134,7 @@ final class ContainerFactory
             DelegateTask::class => new DelegateTask($tasks),
             SubmitTaskWork::class => new SubmitTaskWork($tasks),
             ApproveTaskWork::class => new ApproveTaskWork($tasks),
+            RecordSupervisedParticipation::class => new RecordSupervisedParticipation($tasks),
             CancelTaskWork::class => new CancelTaskWork($tasks),
             InsightsRepository::class => $insights,
             PdoInsightsRepository::class => $insights,

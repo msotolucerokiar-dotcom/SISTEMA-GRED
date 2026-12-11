@@ -16,6 +16,62 @@ use PHPUnit\Framework\TestCase;
 
 final class PdoTaskRepositoryTest extends TestCase
 {
+    public function testSupervisorRecordsVerifiedParticipationAsSupervisorWithoutPretendingInternSubmitted(): void
+    {
+        $container = ContainerFactory::build();
+        $pdo = $container->get(PDO::class);
+        $users = $container->get(PdoUserRepository::class);
+        $requests = $container->get(PdoRequestRepository::class);
+        $management = $container->get(PdoManagementRepository::class);
+        $tasks = $container->get(PdoTaskRepository::class);
+        $ids = [];
+        $code = null;
+        $closedCode = null;
+        try {
+            foreach (['worker', 'csi_manager', 'technician', 'technician', 'intern', 'intern'] as $role) {
+                $ids[] = $users->create('supervised-' . bin2hex(random_bytes(8)) . '@example.test', 'Synthetic ' . $role, 'test-hash', $role);
+            }
+            $code = $requests->create($ids[0], $requests->activeAreas()[0]['id'], 'Prueba de conectividad', 'Revisión sintética de conectividad.', []);
+            self::assertTrue($management->assign($code, $ids[2], $ids[1]));
+            self::assertTrue($tasks->changeSupervision($ids[1], $ids[2], $ids[4], true));
+            self::assertTrue($tasks->changeSupervision($ids[1], $ids[2], $ids[5], true));
+            $pdo->prepare('INSERT INTO user_permissions (user_id, permission_id, granted_by) SELECT :user, id, :actor FROM permissions WHERE code = :permission')
+                ->execute(['user' => $ids[2], 'actor' => $ids[1], 'permission' => 'request.delegate']);
+
+            self::assertFalse($tasks->recordSupervisedParticipation($code, $ids[3], $ids[4], 'Resultado revisado por otro técnico.', false));
+            self::assertTrue($tasks->recordSupervisedParticipation($code, $ids[2], $ids[4], 'Se verificó la conexión y quedó operativa.', false));
+            self::assertFalse($tasks->recordSupervisedParticipation($code, $ids[2], $ids[4], 'Reintento duplicado de registro.', false));
+            self::assertTrue($tasks->recordSupervisedParticipation($code, $ids[1], $ids[5], 'Se verificó el punto de red de apoyo.', true));
+            self::assertFalse($tasks->recordSupervisedParticipation($code, $ids[1], $ids[3], 'Practicante sin supervisión activa.', true));
+
+            $query = $pdo->prepare('SELECT t.id, t.intern_id, t.state, t.work_note, t.submitted_at, t.approved_by, h.actor_id, h.details
+                FROM request_tasks t JOIN request_history h ON h.request_id = t.request_id AND h.details->>\'task_id\' = t.id::TEXT
+                WHERE t.request_id = (SELECT id FROM requests WHERE public_code = :code) AND h.details->>\'recording_mode\' = \'supervisor_verified\' ORDER BY t.id');
+            $query->execute(['code' => $code]);
+            $records = $query->fetchAll();
+            self::assertCount(2, $records);
+            self::assertSame('approved', $records[0]['state']);
+            self::assertNull($records[0]['submitted_at']);
+            self::assertSame($ids[2], (int) $records[0]['approved_by']);
+            self::assertSame($ids[2], (int) $records[0]['actor_id']);
+            self::assertSame('Se verificó la conexión y quedó operativa.', json_decode($records[0]['details'], true, 512, JSON_THROW_ON_ERROR)['observation']);
+            self::assertTrue((bool) $tasks->findForIntern((int) $records[0]['id'], $ids[4])['supervisor_recorded']);
+            self::assertSame(1, $tasks->summaryForIntern($ids[4])['approved']);
+            self::assertFalse($tasks->recordSupervisedParticipation($code, $ids[4], $ids[4], 'El practicante no puede validar su propio trabajo.', false));
+
+            $closedCode = $requests->create($ids[0], $requests->activeAreas()[0]['id'], 'Caso terminal sintético', 'Solicitud cerrada para rechazo.', []);
+            self::assertTrue($management->assign($closedCode, $ids[2], $ids[1]));
+            $pdo->prepare("UPDATE requests SET status_id = (SELECT id FROM statuses WHERE code = 'resolved') WHERE public_code = :code")
+                ->execute(['code' => $closedCode]);
+            self::assertFalse($tasks->recordSupervisedParticipation($closedCode, $ids[2], $ids[4], 'No registrar en solicitud cerrada.', false));
+        } finally {
+            if ($code !== null) { $pdo->prepare('DELETE FROM requests WHERE public_code = :code')->execute(['code' => $code]); }
+            if ($closedCode !== null) { $pdo->prepare('DELETE FROM requests WHERE public_code = :code')->execute(['code' => $closedCode]); }
+            foreach ($ids as $id) { $pdo->prepare('DELETE FROM intern_supervision WHERE intern_id = :id OR technician_id = :id')->execute(['id' => $id]); }
+            foreach ($ids as $id) { $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $id]); }
+        }
+    }
+
     public function testFinishedRequestRejectsPendingTaskActions(): void
     {
         $container = ContainerFactory::build();

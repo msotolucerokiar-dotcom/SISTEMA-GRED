@@ -78,7 +78,7 @@ Las implementaciones citadas son el patrón real observado al corte; los element
 
 ## Layouts por perfil
 
-Los tokens de color/tipografía/forma y patrones de datos son compartidos. Responsable CSI conserva su sidebar de dirección y administración; Locador CSI conserva su navegación operacional y tema perfil. El trabajador y practicante aún no reciben rediseño en Fase 2; este documento solo describe patrones reutilizables para fases posteriores. Sus requisitos y pantallas existentes no se alteran.
+Los tokens de color/tipografía/forma y patrones de datos son compartidos. Responsable CSI conserva su sidebar de dirección y administración; Locador CSI conserva su navegación operacional y tema perfil. El practicante reutiliza Inter Variable, tokens y componentes de notificación/perfil/ayuda en su layout propio, sin alterar las interfaces de Responsable o Locador. La aplicación del sistema visual a este perfil se verificó en la Fase 3; las pantallas del trabajador no se rediseñan aquí.
 
 ## Accesibilidad: evaluación y límites
 

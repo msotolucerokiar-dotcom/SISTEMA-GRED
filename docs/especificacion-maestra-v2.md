@@ -18,7 +18,7 @@ Plataforma web interna del CSI de la Gerencia Regional de Educación de Lambayeq
 |---|---|---|
 | Responsable CSI | Dirigir, supervisar, decidir y atender personalmente cuando corresponda | Vista general, Solicitudes, Mis atenciones, Equipo CSI, Tareas y validaciones, Informes, Administración (usuarios, permisos, áreas, catálogos, auditoría), Ayuda |
 | Locador CSI | Atender con rapidez y documentar resultados | Mi jornada, Mis atenciones, Mi actividad, Tareas por validar, Mis informes, Ayuda y acciones de registro/autoasignación/alta delegada según permisos |
-| Practicante CSI | Ejecutar trabajo delegado y corregirlo bajo supervisión | Base existente: panel general, lista y detalle de tareas. Objetivo por validar: jornada especializada, tareas, entregas/observaciones, historial propio y ayuda; evitar secciones redundantes |
+| Practicante CSI | Ejecutar trabajo delegado y corregirlo bajo supervisión | Inicio, Mis tareas y Mi actividad; entregas propias y registro complementario por supervisor verificado; ayuda, perfil y notificaciones comunes. No administra proyectos ni horas. |
 | Trabajador GRED | Solicitar asistencia y consultar su progreso sin conocimientos técnicos | Inicio, Nueva solicitud, Mis solicitudes, detalle, notificaciones y guía. Evaluar oficina predeterminada, impacto laboral y comunicación de persistencia del problema antes de añadirlos |
 
 No convertir los cuatro perfiles en variantes de un administrador genérico. Compartir componentes y reglas, diferenciar navegación y jerarquía. El practicante no es un técnico autónomo; el trabajador no accede a expedientes ajenos.
@@ -169,3 +169,7 @@ I = implementación identificada en código/documentación y evidencias previas 
 - `docs/locador-v1-implementation.md`, `docs/responsable-csi-v1-implementacion.md`, `docs/evidence/phase-5/`.
 - `docs/product-backlog-reconstruido.md`, `docs/decisiones.md`, `docs/design-system.md`, `docs/entrega.md`.
 - Levantamiento aportado por la usuaria: especificación inicial de 49 apartados, funciones del locador, 19 preguntas de Locador y 20 preguntas de Responsable. Las observaciones y respuestas tentativas no equivalen a política aprobada.
+
+## Anexo de implementación — Experiencia del Practicante CSI (Fase 3)
+
+La especificación funcional vigente del perfil está en [`requirements/practicante-csi-v1.md`](requirements/practicante-csi-v1.md). La fase entrega Inicio, Mis tareas, Mi actividad y registro supervisado de participaciones vinculadas a casos. Conserva el flujo de entrega y corrección ordinario, los datos reales de fechas y la identidad de cada actor. Esta implementación deriva de la experiencia observada por una practicante de la GRED; no declara política institucional formal. No añade calendarios, asistencia, proyectos, horas ni informes universitarios. En `feature/v2-practicante-csi`, los resultados automatizados y la revisión visual autenticada responsive quedaron aprobados; el cambio permanece candidato a integración y la aceptación institucional sigue pendiente de Fase 7.

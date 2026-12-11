@@ -151,16 +151,49 @@ final class PdoTaskRepository implements TaskRepository
 
     public function listForIntern(int $internId): array
     {
-        $query = $this->pdo->prepare('SELECT t.id, t.instructions, t.state, t.created_at, r.public_code, r.title, s.name AS status_name FROM request_tasks t JOIN requests r ON r.id = t.request_id JOIN statuses s ON s.id = r.status_id WHERE t.intern_id = :intern ORDER BY t.created_at DESC, t.id DESC');
+        $query = $this->pdo->prepare('SELECT t.id, t.instructions, t.work_note, t.review_note, t.state, t.created_at, t.submitted_at, t.approved_at, t.returned_at, r.public_code, r.title, s.name AS status_name, responsible.full_name AS responsible_name FROM request_tasks t JOIN requests r ON r.id = t.request_id JOIN statuses s ON s.id = r.status_id JOIN users responsible ON responsible.id = t.responsible_id WHERE t.intern_id = :intern ORDER BY t.created_at DESC, t.id DESC');
         $query->execute(['intern' => $internId]);
         return $query->fetchAll();
     }
 
+    public function summaryForIntern(int $internId): array
+    {
+        $query = $this->pdo->prepare("SELECT COUNT(*) FILTER (WHERE state = 'assigned') AS assigned,
+            COUNT(*) FILTER (WHERE state = 'returned') AS returned,
+            COUNT(*) FILTER (WHERE state = 'submitted') AS submitted,
+            COUNT(*) FILTER (WHERE state = 'approved') AS approved FROM request_tasks WHERE intern_id = :intern");
+        $query->execute(['intern' => $internId]);
+        $row = $query->fetch() ?: [];
+        return ['assigned' => (int) ($row['assigned'] ?? 0), 'returned' => (int) ($row['returned'] ?? 0),
+            'submitted' => (int) ($row['submitted'] ?? 0), 'approved' => (int) ($row['approved'] ?? 0)];
+    }
+
+    public function activityForIntern(int $internId, int $limit): array
+    {
+        $limit = max(1, min(100, $limit));
+        $query = $this->pdo->prepare("SELECT h.action, h.details, h.created_at, actor.full_name AS actor_name,
+            t.id AS task_id, t.intern_id, t.state AS task_state, r.public_code, r.title
+            FROM request_history h JOIN request_tasks t ON t.id = NULLIF(h.details->>'task_id', '')::BIGINT
+            JOIN requests r ON r.id = t.request_id JOIN users actor ON actor.id = h.actor_id
+            WHERE t.intern_id = :intern AND h.action IN ('task_delegated', 'task_submitted', 'task_approved', 'task_returned', 'task_resubmitted', 'task_cancelled')
+            ORDER BY h.created_at DESC, h.id DESC LIMIT :limit");
+        $query->bindValue('intern', $internId, PDO::PARAM_INT);
+        $query->bindValue('limit', $limit, PDO::PARAM_INT);
+        $query->execute();
+        $events = $query->fetchAll();
+        foreach ($events as &$event) { $event['details'] = json_decode((string) $event['details'], true, 512, JSON_THROW_ON_ERROR); }
+        unset($event);
+        return $events;
+    }
+
     public function findForIntern(int $taskId, int $internId): ?array
     {
-        $query = $this->pdo->prepare('SELECT t.id, t.instructions, t.work_note, t.review_note, t.state, t.created_at, t.submitted_at, t.approved_at, r.public_code, r.title, r.description, s.name AS status_name, responsible.full_name AS responsible_name FROM request_tasks t JOIN requests r ON r.id = t.request_id JOIN statuses s ON s.id = r.status_id JOIN users responsible ON responsible.id = t.responsible_id WHERE t.id = :id AND t.intern_id = :intern');
+        $query = $this->pdo->prepare("SELECT t.id, t.instructions, t.work_note, t.review_note, t.state, t.created_at, t.submitted_at, t.approved_at,
+            EXISTS (SELECT 1 FROM request_history h WHERE h.action = 'task_approved' AND h.details->>'task_id' = t.id::TEXT AND h.details->>'recording_mode' = 'supervisor_verified') AS supervisor_recorded,
+            r.public_code, r.title, r.description, s.name AS status_name, responsible.full_name AS responsible_name FROM request_tasks t JOIN requests r ON r.id = t.request_id JOIN statuses s ON s.id = r.status_id JOIN users responsible ON responsible.id = t.responsible_id WHERE t.id = :id AND t.intern_id = :intern");
         $query->execute(['id' => $taskId, 'intern' => $internId]);
         $row = $query->fetch();
+        if ($row !== false) { $row['supervisor_recorded'] = filter_var($row['supervisor_recorded'], FILTER_VALIDATE_BOOLEAN); }
         return $row === false ? null : $row;
     }
 
@@ -181,9 +214,14 @@ final class PdoTaskRepository implements TaskRepository
 
     public function tasksForRequest(string $code): array
     {
-        $query = $this->pdo->prepare('SELECT t.id, t.instructions, t.work_note, t.review_note, t.state, t.created_at, t.submitted_at, t.approved_at, intern.full_name AS intern_name, responsible.full_name AS responsible_name, validator.full_name AS validator_name FROM request_tasks t JOIN requests r ON r.id = t.request_id JOIN users intern ON intern.id = t.intern_id JOIN users responsible ON responsible.id = t.responsible_id LEFT JOIN users validator ON validator.id = t.approved_by WHERE r.public_code = :code ORDER BY t.id DESC');
+        $query = $this->pdo->prepare("SELECT t.id, t.instructions, t.work_note, t.review_note, t.state, t.created_at, t.submitted_at, t.approved_at,
+            EXISTS (SELECT 1 FROM request_history h WHERE h.action = 'task_approved' AND h.details->>'task_id' = t.id::TEXT AND h.details->>'recording_mode' = 'supervisor_verified') AS supervisor_recorded,
+            intern.full_name AS intern_name, responsible.full_name AS responsible_name, validator.full_name AS validator_name FROM request_tasks t JOIN requests r ON r.id = t.request_id JOIN users intern ON intern.id = t.intern_id JOIN users responsible ON responsible.id = t.responsible_id LEFT JOIN users validator ON validator.id = t.approved_by WHERE r.public_code = :code ORDER BY t.id DESC");
         $query->execute(['code' => $code]);
-        return $query->fetchAll();
+        $tasks = $query->fetchAll();
+        foreach ($tasks as &$task) { $task['supervisor_recorded'] = filter_var($task['supervisor_recorded'], FILTER_VALIDATE_BOOLEAN); }
+        unset($task);
+        return $tasks;
     }
 
     public function delegate(string $code, int $actorId, int $internId, string $instructions, bool $manager): bool
@@ -213,6 +251,59 @@ final class PdoTaskRepository implements TaskRepository
             $insert->execute(['request' => $row['id'], 'intern' => $internId, 'responsible' => $responsibleId, 'actor' => $actorId, 'instructions' => $instructions]);
             $taskId = (int) $insert->fetchColumn();
             $this->history((int) $row['id'], $actorId, 'task_delegated', ['task_id' => $taskId, 'intern_id' => $internId]);
+            $this->pdo->commit();
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->pdo->inTransaction()) { $this->pdo->rollBack(); }
+            throw $exception;
+        }
+    }
+
+    public function recordSupervisedParticipation(string $code, int $actorId, int $internId, string $note, bool $manager): bool
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $request = $this->pdo->prepare('SELECT r.id, s.code AS status_code FROM requests r JOIN statuses s ON s.id = r.status_id WHERE r.public_code = :code FOR UPDATE OF r');
+            $request->execute(['code' => $code]);
+            $case = $request->fetch();
+            if ($case === false || !in_array($case['status_code'], ['pending', 'in_progress'], true)) { $this->pdo->rollBack(); return false; }
+
+            $actor = $this->pdo->prepare("SELECT role.code FROM users JOIN roles role ON role.id = users.role_id
+                WHERE users.id = :actor AND users.is_active = TRUE AND EXISTS (
+                    SELECT 1 FROM permissions p WHERE p.code = 'request.delegate' AND (
+                        EXISTS (SELECT 1 FROM role_permission rp WHERE rp.role_id = role.id AND rp.permission_id = p.id)
+                        OR EXISTS (SELECT 1 FROM user_permissions up WHERE up.user_id = users.id AND up.permission_id = p.id)))
+                FOR SHARE OF users");
+            $actor->execute(['actor' => $actorId]);
+            $actorRole = $actor->fetchColumn();
+            if (($manager && $actorRole !== 'csi_manager') || (!$manager && $actorRole !== 'technician')) { $this->pdo->rollBack(); return false; }
+
+            $assignment = $this->pdo->prepare('SELECT technician_id FROM request_assignments WHERE request_id = :request AND ended_at IS NULL FOR SHARE');
+            $assignment->execute(['request' => $case['id']]);
+            $responsibleId = $assignment->fetchColumn();
+            if ($responsibleId === false || (!$manager && (int) $responsibleId !== $actorId)) { $this->pdo->rollBack(); return false; }
+
+            $supervision = $this->pdo->prepare('SELECT 1 FROM intern_supervision s JOIN users intern ON intern.id = s.intern_id JOIN roles role ON role.id = intern.role_id
+                WHERE s.technician_id = :responsible AND s.intern_id = :intern AND s.ended_at IS NULL AND intern.is_active = TRUE AND role.code = \'intern\' FOR SHARE OF s, intern');
+            $supervision->execute(['responsible' => $responsibleId, 'intern' => $internId]);
+            if ($supervision->fetchColumn() === false) { $this->pdo->rollBack(); return false; }
+
+            $duplicate = $this->pdo->prepare("SELECT 1 FROM request_tasks t WHERE t.request_id = :request AND t.intern_id = :intern
+                AND (t.state IN ('assigned', 'submitted', 'returned', 'approved') OR EXISTS (
+                    SELECT 1 FROM request_history h WHERE h.request_id = t.request_id AND h.details->>'task_id' = t.id::TEXT
+                    AND h.action = 'task_approved' AND h.details->>'recording_mode' = 'supervisor_verified')) LIMIT 1");
+            $duplicate->execute(['request' => $case['id'], 'intern' => $internId]);
+            if ($duplicate->fetchColumn() !== false) { $this->pdo->rollBack(); return false; }
+
+            $insert = $this->pdo->prepare("INSERT INTO request_tasks (request_id, intern_id, responsible_id, delegated_by, instructions, work_note, state, approved_at, approved_by)
+                VALUES (:request, :intern, :responsible, :delegator, 'Participación comunicada verbalmente y verificada por el supervisor.', :note, 'approved', NOW(), :validator) RETURNING id");
+            $insert->execute(['request' => $case['id'], 'intern' => $internId, 'responsible' => $responsibleId, 'delegator' => $actorId, 'validator' => $actorId, 'note' => $note]);
+            $taskId = (int) $insert->fetchColumn();
+            $this->history((int) $case['id'], $actorId, 'task_approved', [
+                'task_id' => $taskId,
+                'recording_mode' => 'supervisor_verified',
+                'observation' => $note,
+            ]);
             $this->pdo->commit();
             return true;
         } catch (Throwable $exception) {

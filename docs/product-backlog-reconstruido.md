@@ -64,3 +64,7 @@ La base `bea0fe81` incluye las ampliaciones históricas de Responsable CSI y Loc
 4. Confirmar responsables, aprobaciones y fecha de entrada en vigor del backlog. Los commits y planes técnicos no contienen esas actas.
 
 Tras esa validación, este borrador podrá marcarse como backlog vigente y registrar versión, fecha, responsable y cambios aprobados. Hasta entonces, refleja la planificación inicial y el alcance implementado que sí se pueden rastrear.
+
+## Actualización de V2-E02 — Fase 3
+
+La fila de V2-E02 anterior conserva su corte documental de Fase 1. En Fase 3, el alcance técnico de RF-P01–RF-P10 se implementa y verifica en la rama `feature/v2-practicante-csi`: inicio, tareas propias, registro/corrección, actividad e ingreso supervisado individual. La suite completa pasó con 72 pruebas y 1.777 aserciones; build, tokens y verificación visual autenticada responsive también pasaron. El backlog conserva la prioridad y sprint sin asignar, pues no se recibió una planificación de Product Owner. La validación institucional del perfil sigue pendiente; el origen en la experiencia de una practicante no es una política formal.

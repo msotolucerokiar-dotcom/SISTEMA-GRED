@@ -53,3 +53,8 @@
 - Migraciones versionadas: `database/migrations/`; semillas: `database/seeds/`.
 - Suite PHPUnit: `tests/Unit/` y `tests/Integration/`.
 - Evidencia Fase 5 identifica el último resultado final conocido del corte: 70 pruebas, 1.730 aserciones, 0 fallos. No se repitió durante esta fase documental.
+
+## Practicante CSI V1 — Fase 3
+
+- [`requirements/practicante-csi-v1.md`](requirements/practicante-csi-v1.md): RF-P01–RF-P10 y criterios; requisitos derivados de experiencia observada, aún no política institucional formal.
+- [`evidence/v2-phase-3-practicante/`](evidence/v2-phase-3-practicante/README.md): configuración aislada, resultados, capturas sintéticas y límites de comprobación de Fase 3.
