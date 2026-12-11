@@ -101,3 +101,10 @@ Verificaciones obligatorias para nuevas vistas: foco `:focus-visible` perceptibl
 - **Implementado:** layouts de Responsable/Locador, tablas, formularios, notificaciones, perfil, listas, historial y reportes en PHP/CSS/JS actuales.
 - **Consolidado en Fase 2:** tokens, integración Tailwind, tipografía local común, aliases cromáticos, documentación maestra y catálogo visual. Los layouts aprobados no se reconstruyen.
 - **Patrón documentado, no funcionalidad creada:** WCAG completa, navegación tabs con patrón ARIA completo por cada módulo, tabla universal reusable, estados de carga homogéneos, y experiencias de Practicante/Trabajador.
+
+
+## Portal Trabajador GRED — Fase 4
+
+El shell del trabajador usa la fuente local Inter, tokens del producto, navegación **Inicio / Mis solicitudes / Ayuda**, enlace de salto al contenido, notificaciones y perfil existentes. Las pantallas priorizan descripción libre, controles grandes con etiquetas persistentes, instrucciones breves y tarjetas/listas adaptables; el formulario mantiene evidencias opcionales y estados de error accesibles. No incorpora tablas densas, iconos sin etiqueta, animaciones decorativas ni herramientas técnicas.
+
+La experiencia se comprobó con cuentas y registros sintéticos entre 320 y 1440 px. El recorrido automatizado revisa desbordamiento, controles con nombre, foco, fuente, errores de consola y respuestas HTTP; no certifica WCAG, zoom de todos los estados ni uso en dispositivos físicos. Ver [`evidence/v2-phase-4-trabajador/README.md`](evidence/v2-phase-4-trabajador/README.md).

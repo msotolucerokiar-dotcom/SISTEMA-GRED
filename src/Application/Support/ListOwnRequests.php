@@ -12,13 +12,19 @@ final class ListOwnRequests
     {
     }
 
-    /** @return array{items:list<array<string,mixed>>,total:int,page:int,pages:int} */
-    public function execute(int $requesterId, int $page = 1): array
+    /** @param array{search?:mixed,status?:mixed} $filters @return array{items:list<array<string,mixed>>,total:int,page:int,pages:int,filters:array{search:string,status:string}} */
+    public function execute(int $requesterId, int $page = 1, array $filters = []): array
     {
+        $search = is_string($filters['search'] ?? null) ? mb_substr(trim($filters['search']), 0, 100) : '';
+        $status = is_string($filters['status'] ?? null) && in_array($filters['status'], ['active', 'resolved', 'closed', 'cancelled'], true) ? $filters['status'] : '';
+        $normalized = ['search' => $search, 'status' => $status];
         $page = max(1, $page);
-        $total = $this->requests->countOwn($requesterId);
+        $total = $this->requests->countOwn($requesterId, $normalized);
         $pages = max(1, (int) ceil($total / 10));
         $page = min($page, $pages);
-        return ['items' => $this->requests->listOwn($requesterId, 10, ($page - 1) * 10), 'total' => $total, 'page' => $page, 'pages' => $pages];
+        return [
+            'items' => $this->requests->listOwn($requesterId, 10, ($page - 1) * 10, $normalized),
+            'total' => $total, 'page' => $page, 'pages' => $pages, 'filters' => $normalized,
+        ];
     }
 }

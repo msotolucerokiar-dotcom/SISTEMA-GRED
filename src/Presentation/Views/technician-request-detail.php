@@ -12,6 +12,7 @@ $techBreadcrumb = 'Expediente técnico';
 require __DIR__ . '/partials/technician-shell-open.php';
 ?>
 <div class="tech-page-head"><div><p class="tech-code"><?= $e($request['public_code']) ?> / EXPEDIENTE TÉCNICO</p><h1><?= $e($request['title']) ?></h1><p>Solicitud de <?= $e($request['requester_name']) ?> · <?= $e($request['area_name']) ?></p></div><a class="tech-page-link" href="/dashboard?tab=all#bandeja"><?= techIcon('back') ?> Mis atenciones</a></div>
+<?php if ($workerCommunications !== []): ?><?php require __DIR__ . '/partials/csi-worker-communications.php'; ?><?php endif; ?>
 <div class="tech-case-pills"><span class="tech-status">Estado: <?= $e($request['status_name']) ?></span><span class="tech-priority <?= in_array($request['priority_code'] ?? '', ['urgent', 'high'], true) ? 'high' : '' ?>">Prioridad: <?= $e($request['priority_name'] ?? 'Sin prioridad') ?></span><span>Registrada <?= $e($localDate($request['created_at'])) ?></span></div>
 <nav class="tech-case-nav" aria-label="Secciones del expediente"><a href="#resumen">Resumen</a><a href="#intervenciones">Intervenciones</a><a href="#tareas-colaboracion">Colaboración</a><a href="#evidencias">Evidencias</a><a href="#historial">Historial</a></nav>
 <?php if (isset($_GET['saved']) || isset($_GET['delegated'])): ?><p role="status" class="tech-feedback"><?= isset($_GET['delegated']) ? 'Tarea delegada correctamente.' : 'Avance guardado correctamente.' ?></p><?php endif; ?>

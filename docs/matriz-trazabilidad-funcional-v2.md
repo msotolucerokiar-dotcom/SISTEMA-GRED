@@ -159,3 +159,26 @@ Fuente: [`requirements/practicante-csi-v1.md`](requirements/practicante-csi-v1.m
 | RF-P08 | Registro supervisado sin suplantar entrega | `RecordSupervisedParticipation.php`, `PdoTaskRepository::recordSupervisedParticipation()` | `PdoTaskRepositoryTest::testSupervisorRecordsVerifiedParticipationAsSupervisorWithoutPretendingInternSubmitted`, `CsiOperationalFlowTest::testPractitionerPagesAndSupervisedRecordingRoutesRespectScope` | Implementado; persistencia, autorización y HTTP verificados; suite completa aprobada | Sin migración; aceptación institucional en Fase 7. |
 | RF-P09 | Participación individual de varios practicantes por caso | `recordSupervisedParticipation()`, detalle de solicitud | Pruebas de persistencia y HTTP focalizadas | Implementado; dos practicantes del mismo caso se conservan por separado | No gestiona grupos. |
 | RF-P10 | Interfaz responsive y Design System vigente | parciales y vistas `intern-*`, tokens Fase 2 | build, `check-design-tokens.cjs`, 26 inspecciones/capturas autenticadas entre 320–1440 px | Verificado técnicamente; cero overflow, errores de consola o controles sin nombre | No declarar WCAG integral ni prueba en dispositivos físicos. |
+
+
+## RF-T01–RF-T15 — Trabajador GRED V1
+
+Fuente normativa de trabajo: [`requirements/trabajador-gred-v1.md`](requirements/trabajador-gred-v1.md). Requisitos derivados del prompt de Fase 4; los criterios de producto aún requieren aceptación institucional. Evidencia en `evidence/v2-phase-4-trabajador/`.
+
+| ID | Requisito | Código | Pruebas/evidencia | Estado técnico | Pendiente |
+|---|---|---|---|---|---|
+| RF-T01 | Inicio de autoservicio | `worker-dashboard.php` | `WorkerRequestFlowTest`; visual autenticada | Implementado | Validación con trabajadores |
+| RF-T02 | Formulario cotidiano y errores claros | `request-new.php`, `CreateRequest.php` | `CreateRequestTest`, `WorkerRequestFlowTest` | Implementado | Validar comprensión |
+| RF-T03 | Área activa predeterminada sin cambiar perfil | `RequestRepository`, `PdoRequestRepository`, ruta `/requests/new` | `WorkerRequestFlowTest`, persistencia | Implementado | Ninguno técnico |
+| RF-T04 | Descripción libre y asunto determinista | `CreateRequest.php` | `CreateRequestTest`, `WorkerRequestFlowTest` | Implementado | Ninguno técnico |
+| RF-T05 | Impacto orientativo sin prioridad automática | `request_history.details.work_impact`, `request-history.php` | `PdoWorkerCommunicationRepositoryTest`, detalle visual | Implementado sin migración | Aceptar redacción institucionalmente |
+| RF-T06 | Evidencias opcionales y seguras | `CreateRequest.php`, almacenamiento privado | `WorkerRequestFlowTest` | Conservado y verificado | Revisión integral de seguridad en Fase 6 |
+| RF-T07 | Confirmación y envío idempotente | `PdoRequestRepository.php`, `CreateRequest.php` | prueba de duplicidad HTTP y unitarias | Implementado | Ninguno técnico |
+| RF-T08 | Lista propia, filtros simples y paginación | `ListOwnRequests.php`, `request-list.php` | `ReadOwnRequestsTest`, recorrido visual | Implementado | Validación con usuarios |
+| RF-T09 | Detalle e historial público sin notas internas | `GetOwnRequest.php`, `GetRequestHistory`, `request-detail.php` | `WorkerRequestFlowTest`, permisos propios/ajenos | Implementado | Ninguno técnico |
+| RF-T10 | Seguimiento urgente de caso activo | `RecordWorkerCommunication`, repositorio y vista | `PdoWorkerCommunicationRepositoryTest` | Implementado como comunicación | Acordar proceso operativo CSI |
+| RF-T11 | Aviso de problema persistente tras solución | repositorio de comunicaciones y detalle | `PdoWorkerCommunicationRepositoryTest` | Implementado; no reabre caso | Acordar proceso operativo CSI |
+| RF-T12 | Solicitud de cancelación activa | repositorio de comunicaciones y detalle | `PdoWorkerCommunicationRepositoryTest` | Implementado; no cancela caso | Acordar resolución CSI |
+| RF-T13 | Notificaciones, perfil, acceso y ayuda existentes | shell del trabajador y rutas existentes | recorrido autenticado | Integrado | Validación de navegación |
+| RF-T14 | Mantener canales habituales sin inventar contactos | dashboard y formulario | inspección de contenido | Implementado | CSI confirma textos/canales |
+| RF-T15 | Accesibilidad y responsive del sistema | vistas de trabajador y Design System | teclado, etiquetas, tokens y 6 anchos | Verificado básicamente | Auditoría WCAG/usuarios/dispositivos en Fase 6–7 |

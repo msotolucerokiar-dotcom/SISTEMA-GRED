@@ -58,3 +58,8 @@
 
 - [`requirements/practicante-csi-v1.md`](requirements/practicante-csi-v1.md): RF-P01–RF-P10 y criterios; requisitos derivados de experiencia observada, aún no política institucional formal.
 - [`evidence/v2-phase-3-practicante/`](evidence/v2-phase-3-practicante/README.md): configuración aislada, resultados, capturas sintéticas y límites de comprobación de Fase 3.
+
+## Trabajador GRED — Fase 4
+
+- [`requirements/trabajador-gred-v1.md`](requirements/trabajador-gred-v1.md): RF-T01–RF-T15, criterios, reglas y pendientes de aceptación institucional.
+- [`evidence/v2-phase-4-trabajador/`](evidence/v2-phase-4-trabajador/README.md): Docker aislado, pruebas, resultados y evidencias visuales sintéticas de autoservicio.

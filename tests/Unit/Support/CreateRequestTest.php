@@ -8,6 +8,7 @@ use App\Application\Support\CreateRequest;
 use App\Application\Support\InvalidRequest;
 use App\Domain\Support\PrivateFileStore;
 use App\Domain\Support\RequestRepository;
+use App\Domain\Support\DuplicateRequestSubmission;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -81,29 +82,71 @@ final class CreateRequestTest extends TestCase
             unlink($path);
         }
     }
+
+    public function testGeneratesShortTitleAndPassesIdempotencyAndImpactMetadata(): void
+    {
+        $repository = new FakeRequestRepository();
+        $token = str_repeat('a', 64);
+        $code = (new CreateRequest($repository, new FakeFileStore()))->execute(
+            5, 1, '', 'No puedo abrir el sistema. Aparece un mensaje al iniciar.', [], $token, 'yes'
+        );
+
+        self::assertSame('SOL-2026-000001', $code);
+        self::assertSame('No puedo abrir el sistema.', $repository->lastTitle);
+        self::assertSame($token, $repository->lastToken);
+        self::assertSame('yes', $repository->lastWorkImpact);
+    }
+
+    public function testDuplicateSubmissionReturnsOriginalCodeAndRemovesItsTemporaryFiles(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'gred');
+        file_put_contents($path, "%PDF-1.4\n%%EOF");
+        $repository = new FakeRequestRepository();
+        $repository->duplicate = true;
+        $store = new FakeFileStore();
+        try {
+            $file = ['name' => 'evidence.pdf', 'tmp_name' => $path, 'error' => UPLOAD_ERR_OK, 'size' => filesize($path)];
+            $code = (new CreateRequest($repository, $store))->execute(
+                5, 1, 'Problema red', 'No funciona la red de la oficina.', [$file], str_repeat('b', 64)
+            );
+            self::assertSame('SOL-2026-000007', $code);
+            self::assertSame(['stored-key'], $store->deleted);
+        } finally {
+            unlink($path);
+        }
+    }
 }
 
 final class FakeRequestRepository implements RequestRepository
 {
     public int $created = 0;
     public bool $fail = false;
+    public bool $duplicate = false;
+    public string $lastTitle = '';
+    public string $lastToken = '';
+    public ?string $lastWorkImpact = null;
     public function activeWorkers(): array { return []; }
     public function createForOther(int $requesterId, int $actorId, int $areaId, string $title, string $description, string $channel, ?string $assetCode, array $options = []): string { return 'CSI-2026-000001'; }
     public function createRetrospective(int $requesterId, int $actorId, int $areaId, string $title, string $description, string $channel, ?string $assetCode, string $solution, string $mode, ?string $effectiveAt, array $options = []): string { return 'CSI-2026-000002'; }
     public function hasPotentialDuplicate(int $requesterId, string $title): bool { return false; }
     public function activeAreas(): array { return [['id' => 1, 'name' => 'Sede central']]; }
-    public function create(int $requesterId, int $areaId, string $title, string $description, array $attachments): string
+    public function create(int $requesterId, int $areaId, string $title, string $description, array $attachments, string $idempotencyToken = '', ?string $workImpact = null): string
     {
         $this->created++;
+        $this->lastTitle = $title;
+        $this->lastToken = $idempotencyToken;
+        $this->lastWorkImpact = $workImpact;
+        if ($this->duplicate) { throw new DuplicateRequestSubmission('SOL-2026-000007'); }
         if ($this->fail) { throw new RuntimeException('Database failure'); }
         return 'SOL-2026-000001';
     }
-    public function listOwn(int $requesterId, int $limit, int $offset): array { return []; }
-    public function countOwn(int $requesterId): int { return 0; }
+    public function listOwn(int $requesterId, int $limit, int $offset, array $filters = []): array { return []; }
+    public function countOwn(int $requesterId, array $filters = []): int { return 0; }
     public function countOwnByStatus(int $requesterId): array { return []; }
     public function findOwn(string $code, int $requesterId): ?array { return null; }
     public function attachmentsForOwn(string $code, int $requesterId): array { return []; }
     public function attachmentForOwn(int $attachmentId, int $requesterId): ?array { return null; }
+    public function activeAreaForUser(int $userId): ?int { return 1; }
 }
 
 final class FakeFileStore implements PrivateFileStore

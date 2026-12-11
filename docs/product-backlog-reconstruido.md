@@ -68,3 +68,8 @@ Tras esa validación, este borrador podrá marcarse como backlog vigente y regis
 ## Actualización de V2-E02 — Fase 3
 
 La fila de V2-E02 anterior conserva su corte documental de Fase 1. En Fase 3, el alcance técnico de RF-P01–RF-P10 se implementa y verifica en la rama `feature/v2-practicante-csi`: inicio, tareas propias, registro/corrección, actividad e ingreso supervisado individual. La suite completa pasó con 72 pruebas y 1.777 aserciones; build, tokens y verificación visual autenticada responsive también pasaron. El backlog conserva la prioridad y sprint sin asignar, pues no se recibió una planificación de Product Owner. La validación institucional del perfil sigue pendiente; el origen en la experiencia de una practicante no es una política formal.
+
+
+## Actualización V2-E03 — Fase 4 Trabajador GRED
+
+En `feature/v2-trabajador-gred` se implementa RF-T01–RF-T15: inicio de autoservicio, registro simplificado, impacto orientativo, envío idempotente, listado con búsqueda/estado, detalle público, tres comunicaciones revisables por CSI, notificaciones y verificación responsive. Se reutilizan solicitudes/historial/notificaciones y no se añade migración. Resultados y límites se documentan en `evidence/v2-phase-4-trabajador/`. Esta actualización informa estado técnico y no asigna prioridad, sprint, calendario ni aprobación institucional. La validación por trabajadores/CSI sigue pendiente para Fase 7.

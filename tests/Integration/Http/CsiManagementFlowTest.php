@@ -289,7 +289,7 @@ final class CsiManagementFlowTest extends TestCase
             self::assertStringContainsString($code, $this->request('GET', '/csi/requests?technician=' . $users[1], '', $managerCookie)[1]);
             [$status, $workerDetail] = $this->request('GET', '/requests/' . $code, '', $workerCookie);
             self::assertSame(200, $status);
-            self::assertStringContainsString('Historial de acciones', $workerDetail);
+            self::assertStringContainsString('Acontecimientos de la solicitud', $workerDetail);
             [$status, $filtered] = $this->request('GET', '/csi/requests?search=' . rawurlencode($code), '', $managerCookie);
             self::assertSame(200, $status);
             self::assertStringContainsString($code, $filtered);
@@ -367,7 +367,7 @@ final class CsiManagementFlowTest extends TestCase
             self::assertSame(409, $status);
             self::assertStringContainsString('No se puede asignar, reasignar ni clasificar', $terminalError);
             self::assertSame(409, $this->request('POST', '/csi/requests/' . $code . '/classify', http_build_query(['_csrf' => $csrf, 'category' => $category, 'priority' => $priority]), $managerCookie)[0]);
-            self::assertStringContainsString('Asignación: Asignada', $this->request('GET', '/requests/' . $code, '', $workerCookie)[1]);
+            self::assertStringContainsString("Estado: Solucionada", $this->request("GET", "/requests/" . $code, "", $workerCookie)[1]);
             [$status] = $this->request('GET', '/csi/users', '', $workerCookie);
             self::assertSame(403, $status);
             [$status, $accounts] = $this->request('GET', '/csi/users', '', $managerCookie);

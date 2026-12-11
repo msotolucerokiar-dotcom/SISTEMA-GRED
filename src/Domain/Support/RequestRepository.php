@@ -7,7 +7,7 @@ namespace App\Domain\Support;
 interface RequestRepository
 {
     /** @param list<array{key:string,name:string,mime:string,size:int}> $attachments */
-    public function create(int $requesterId, int $areaId, string $title, string $description, array $attachments): string;
+    public function create(int $requesterId, int $areaId, string $title, string $description, array $attachments, string $idempotencyToken = '', ?string $workImpact = null): string;
 
     /** @param array{type?:?string,category_id?:?int,priority_id?:?int,technician_id?:?int,initial_note?:?string,assign_to_actor?:bool} $options */
     public function createForOther(int $requesterId, int $actorId, int $areaId, string $title, string $description, string $channel, ?string $assetCode, array $options = []): string;
@@ -21,9 +21,11 @@ interface RequestRepository
     public function activeWorkers(): array;
 
     /** @return list<array<string,mixed>> */
-    public function listOwn(int $requesterId, int $limit, int $offset): array;
+    /** @param array{search?:string,status?:string} $filters */
+    public function listOwn(int $requesterId, int $limit, int $offset, array $filters = []): array;
 
-    public function countOwn(int $requesterId): int;
+    /** @param array{search?:string,status?:string} $filters */
+    public function countOwn(int $requesterId, array $filters = []): int;
 
     /** @return array<string,int> Counts keyed by status code. */
     public function countOwnByStatus(int $requesterId): array;
@@ -39,4 +41,6 @@ interface RequestRepository
 
     /** @return list<array{id:int,name:string}> */
     public function activeAreas(): array;
+
+    public function activeAreaForUser(int $userId): ?int;
 }

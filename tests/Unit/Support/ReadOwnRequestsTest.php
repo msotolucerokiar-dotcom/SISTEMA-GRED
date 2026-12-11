@@ -26,6 +26,15 @@ final class ReadOwnRequestsTest extends TestCase
         self::assertNull((new GetOwnRequest($repository))->execute(18, 'SOL-2026-000001'));
         self::assertSame(18, $repository->lastUserId);
     }
+
+    public function testListNormalizesSearchAndRejectsUnknownStatuses(): void
+    {
+        $repository = new ReadRepository();
+        $result = (new ListOwnRequests($repository))->execute(17, 1, ['search' => '  impresora  ', 'status' => 'admin']);
+
+        self::assertSame(['search' => 'impresora', 'status' => ''], $result['filters']);
+        self::assertSame(['search' => 'impresora', 'status' => ''], $repository->lastFilters);
+    }
 }
 
 final class ReadRepository implements RequestRepository
@@ -36,12 +45,14 @@ final class ReadRepository implements RequestRepository
     public function hasPotentialDuplicate(int $requesterId, string $title): bool { return false; }
     public int $lastOffset = -1;
     public int $lastUserId = -1;
-    public function create(int $requesterId, int $areaId, string $title, string $description, array $attachments): string { return ''; }
-    public function listOwn(int $requesterId, int $limit, int $offset): array { $this->lastUserId = $requesterId; $this->lastOffset = $offset; return []; }
-    public function countOwn(int $requesterId): int { return 11; }
+    public array $lastFilters = [];
+    public function create(int $requesterId, int $areaId, string $title, string $description, array $attachments, string $idempotencyToken = '', ?string $workImpact = null): string { return ''; }
+    public function listOwn(int $requesterId, int $limit, int $offset, array $filters = []): array { $this->lastUserId = $requesterId; $this->lastOffset = $offset; $this->lastFilters = $filters; return []; }
+    public function countOwn(int $requesterId, array $filters = []): int { $this->lastFilters = $filters; return 11; }
     public function countOwnByStatus(int $requesterId): array { return []; }
     public function findOwn(string $code, int $requesterId): ?array { $this->lastUserId = $requesterId; return null; }
     public function attachmentsForOwn(string $code, int $requesterId): array { return []; }
     public function attachmentForOwn(int $attachmentId, int $requesterId): ?array { return null; }
     public function activeAreas(): array { return []; }
+    public function activeAreaForUser(int $userId): ?int { return null; }
 }

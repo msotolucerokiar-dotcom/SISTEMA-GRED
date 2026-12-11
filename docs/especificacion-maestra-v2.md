@@ -173,3 +173,10 @@ I = implementación identificada en código/documentación y evidencias previas 
 ## Anexo de implementación — Experiencia del Practicante CSI (Fase 3)
 
 La especificación funcional vigente del perfil está en [`requirements/practicante-csi-v1.md`](requirements/practicante-csi-v1.md). La fase entrega Inicio, Mis tareas, Mi actividad y registro supervisado de participaciones vinculadas a casos. Conserva el flujo de entrega y corrección ordinario, los datos reales de fechas y la identidad de cada actor. Esta implementación deriva de la experiencia observada por una practicante de la GRED; no declara política institucional formal. No añade calendarios, asistencia, proyectos, horas ni informes universitarios. En `feature/v2-practicante-csi`, los resultados automatizados y la revisión visual autenticada responsive quedaron aprobados; el cambio permanece candidato a integración y la aceptación institucional sigue pendiente de Fase 7.
+
+
+## Anexo de implementación — Autoservicio del Trabajador GRED (Fase 4)
+
+La especificación del perfil es [`requirements/trabajador-gred-v1.md`](requirements/trabajador-gred-v1.md), con RF-T01–RF-T15 y criterios trazables. El portal ofrece registro en lenguaje cotidiano, consulta propia, filtro sencillo y comunicaciones de seguimiento. El impacto indicado se conserva como orientación y no altera prioridad. Las comunicaciones urgente, problema persistente y cancelación solicitada se registran en historial, generan notificaciones existentes y requieren revisión CSI; no ejecutan cambios de estado o prioridad. Se reutilizan `request_history` y `notifications`, sin migración. El registro por Responsable CSI/Locador continúa disponible y sus paneles no se reconstruyen.
+
+El alcance responde a observaciones del contexto de uso y a decisiones de diseño del proyecto; la aceptación institucional, la utilidad de los textos y las reglas de atención deben validarse con trabajadores y CSI. Véanse las pruebas y capturas sintéticas en `evidence/v2-phase-4-trabajador/`. La revisión visual básica no constituye certificación WCAG ni prueba en dispositivos físicos.

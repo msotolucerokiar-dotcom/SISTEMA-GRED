@@ -29,3 +29,8 @@
 ## Fuera del roadmap inmediato
 
 Inventario integral, mantenimiento preventivo autónomo, compras/consumibles, integraciones externas, monitoreo directo de infraestructura, aplicación nativa y SLA no aprobados permanecen fuera del alcance inmediato. Reconsiderarlos solo con necesidad documentada, impacto y autorización.
+
+
+## Actualización de fase — Autoservicio del trabajador
+
+La Fase 4 (V2-E03) se implementa y verifica técnicamente en `feature/v2-trabajador-gred`, basada en RF-T01–RF-T15. Reutiliza el modelo de historial y notificaciones sin migración; conserva las rutas de registro asistido y los paneles de los otros perfiles. PHPUnit, lint, build, tokens y recorrido autenticado en tamaños 320–1440 px se documentan en `evidence/v2-phase-4-trabajador/`. La aceptación institucional continúa en Fase 7. La Fase 5 no forma parte de este trabajo y no se inicia aquí.

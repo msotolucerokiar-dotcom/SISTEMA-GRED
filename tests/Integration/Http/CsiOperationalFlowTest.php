@@ -91,8 +91,9 @@ final class CsiOperationalFlowTest extends TestCase
             [$formStatus, $form] = $this->request('GET', '/requests/new', '', $worker);
             self::assertSame(200, $formStatus);
             preg_match('/name="_csrf" value="([a-f0-9]+)"/', $form, $formCsrf);
+            preg_match('/name="submission_token" value="([a-f0-9]{64})"/', $form, $submissionToken);
             [$createdStatus, , $createdHeaders] = $this->request('POST', '/requests/new', http_build_query([
-                '_csrf' => $formCsrf[1] ?? '', 'title' => 'Impresora sin red',
+                '_csrf' => $formCsrf[1] ?? '', 'submission_token' => $submissionToken[1] ?? '', 'title' => 'Impresora sin red',
                 'description' => 'La impresora no responde en oficina.', 'area' => $area,
             ]), $worker);
             self::assertSame(303, $createdStatus);
@@ -100,7 +101,7 @@ final class CsiOperationalFlowTest extends TestCase
             $code = $createdCode[1] ?? null;
             self::assertNotNull($code);
             [$otherStatus, , $otherHeaders] = $this->request('POST', '/requests/new', http_build_query([
-                '_csrf' => $formCsrf[1] ?? '', 'title' => 'Solicitud ajena sin asignar',
+                '_csrf' => $formCsrf[1] ?? '', 'submission_token' => bin2hex(random_bytes(32)), 'title' => 'Solicitud ajena sin asignar',
                 'description' => 'No debe ser accesible por request.classify sin asignación.', 'area' => $area,
             ]), $worker);
             self::assertSame(303, $otherStatus);

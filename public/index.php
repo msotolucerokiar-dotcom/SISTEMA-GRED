@@ -8,6 +8,9 @@ use App\Application\Authorization\CanAccess;
 use App\Infrastructure\Bootstrap\ContainerFactory;
 use App\Infrastructure\Http\Session;
 use App\Application\Support\CreateRequest;
+use App\Application\Support\RecordWorkerCommunication;
+use App\Application\Support\ReviewWorkerCommunication;
+use App\Domain\Support\WorkerCommunicationRepository;
 use App\Application\Support\GetOwnRequest;
 use App\Application\Support\InvalidRequest;
 use App\Application\Support\ListOwnRequests;
@@ -965,6 +968,7 @@ if ($path === '/technician/requests' || preg_match('~^/technician/requests/((?:S
         exit;
     }
     $history = $container->get(GetRequestHistory::class)->forTechnician($code, $user->id);
+    $workerCommunications = $container->get(WorkerCommunicationRepository::class)->forTechnician($code, $user->id);
     $taskRepository = $container->get(TaskRepository::class);
     $caseTasks = $taskRepository->tasksForRequest($code);
     $interns = $user->can('request.delegate') ? ($user->roleCode === 'csi_manager' ? $taskRepository->interns() : $taskRepository->internsForSupervisor($user->id)) : [];
@@ -1361,7 +1365,7 @@ if (preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{4}-[0-9]+)/recommendation\.pd
     header('Content-Type: application/pdf'); header('Content-Disposition: attachment; filename="recomendacion-tecnica-' . rawurlencode($code) . '.pdf"'); header('Content-Length: ' . strlen($pdf)); header('X-Content-Type-Options: nosniff'); echo $pdf; exit;
 }
 
-if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{4}-[0-9]+)(?:/(classify|classify-category|classify-priority|classify-type|assign|manage|support|take|resume|delegate|record-participation))?$~D', $path, $managerMatch)) {
+if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{4}-[0-9]+)(?:/(classify|classify-category|classify-priority|classify-type|assign|manage|support|take|resume|delegate|record-participation|worker-communications/[0-9]+/review))?$~D', $path, $managerMatch)) {
     if ($user === null) {
         header('Location: /#acceso', true, 303);
         exit;
@@ -1376,10 +1380,22 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
         exit;
     }
     $action = $managerMatch[2] ?? null;
+    $workerCommunicationId = null;
+    if (is_string($action) && preg_match('~^worker-communications/([0-9]+)/review$~D', $action, $communicationRouteMatch) === 1) {
+        if ($user->roleCode !== 'csi_manager' || !$canViewAll) {
+            http_response_code(403);
+            $error = 'Solo el Responsable CSI puede revisar mensajes de trabajadores.';
+            require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php';
+            exit;
+        }
+        $workerCommunicationId = (int) $communicationRouteMatch[1];
+        $action = 'worker-communication-review';
+    }
     $actionPermission = match ($action) {
         'classify', 'classify-category', 'classify-priority', 'classify-type' => 'request.classify',
         'delegate' => 'request.delegate',
         'record-participation' => 'request.delegate',
+        'worker-communication-review' => 'request.view_all',
         'support', 'resume' => 'request.view_all',
         'manage' => ($canClassify ? 'request.classify' : 'request.assign'),
         default => 'request.assign',
@@ -1506,6 +1522,10 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
                         (int) (filter_var($_POST['intern'] ?? null, FILTER_VALIDATE_INT) ?: 0),
                         is_string($_POST['participation'] ?? null) ? $_POST['participation'] : '', true
                     ),
+                    'worker-communication-review' => $container->get(ReviewWorkerCommunication::class)->execute(
+                        $code, (int) $workerCommunicationId, $user->id,
+                        is_string($_POST['observation'] ?? null) ? $_POST['observation'] : ''
+                    ),
                     'support' => (function () use ($container, $code, $user): bool {
                         $note = is_string($_POST['observation'] ?? null) ? trim($_POST['observation']) : '';
                         $mode = is_string($_POST['support_mode'] ?? null) ? trim($_POST['support_mode']) : '';
@@ -1589,18 +1609,27 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
                     $returnToDashboard = $user->roleCode === 'csi_manager' && in_array($action, ['assign', 'classify', 'classify-category', 'classify-priority', 'classify-type', 'manage'], true) && ($_POST['return_to'] ?? null) === 'dashboard';
                     $returnQuery = is_string($_POST['return_query'] ?? null) ? trim($_POST['return_query']) : '';
                     $suffix = $returnQuery !== '' ? '&return=' . rawurlencode($returnQuery) : '';
-                    $location = $action === 'record-participation'
+                    $location = $action === 'worker-communication-review'
+                        ? '/csi/requests/' . rawurlencode($code) . '?communication=reviewed#comunicaciones-trabajador'
+                        : ($action === 'record-participation'
                         ? '/csi/requests/' . rawurlencode($code) . '?participation=recorded#tareas-colaboracion'
-                        : ($returnToDashboard ? '/dashboard?saved=' . $action : '/csi/requests/' . $code . '?saved=' . $action . $suffix);
+                        : ($returnToDashboard ? '/dashboard?saved=' . $action : '/csi/requests/' . $code . '?saved=' . $action . $suffix));
                     header('Location: ' . $location, true, 303);
                     exit;
                 }
-                if ($action === 'delegate') { http_response_code(409); $formErrors['delegate'] = 'No se pudo delegar: verifica la asignación, el estado y las tareas pendientes.'; }
+                if ($action === 'worker-communication-review') { http_response_code(409); $formErrors['worker_communication_review'] = 'El mensaje ya fue revisado o no pertenece a esta solicitud.'; }
+                elseif ($action === 'delegate') { http_response_code(409); $formErrors['delegate'] = 'No se pudo delegar: verifica la asignación, el estado y las tareas pendientes.'; }
                 elseif (in_array($action, ['assign', 'manage'], true) && $container->get(ManagementRepository::class)->find($code) !== null) {
                     http_response_code(409);
                     $formErrors['assignment'] = 'No se pudo reasignar: si existen tareas abiertas, selecciona una decisión explícita de transferencia (y motivo si se cancelan).';
                 }
                 else { http_response_code(404); require dirname(__DIR__) . '/src/Presentation/Views/not-found.php'; exit; }
+            } catch (\InvalidArgumentException $exception) {
+                if ($action !== 'worker-communication-review') { throw $exception; }
+                http_response_code(403);
+                $error = 'Solo el Responsable CSI puede revisar mensajes de trabajadores.';
+                require dirname(__DIR__) . '/src/Presentation/Views/forbidden.php';
+                exit;
             } catch (FinishedRequest $exception) {
                 http_response_code(409);
                 $formErrors['form'] = 'La solicitud ya terminó. No se puede asignar, reasignar ni clasificar sin un procedimiento de reapertura autorizado.';
@@ -1621,6 +1650,9 @@ if ($path === '/csi/requests' || preg_match('~^/csi/requests/((?:SOL|CSI)-[0-9]{
     $priorities = $management->priorities();
     $technicians = $management->technicians();
     $history = $container->get(GetRequestHistory::class)->forManager($code);
+    $workerCommunications = $user->roleCode === 'csi_manager' && $canViewAll
+        ? $container->get(WorkerCommunicationRepository::class)->forManager($code)
+        : [];
     $taskRepository = $container->get(TaskRepository::class);
     $caseTasks = $taskRepository->tasksForRequest($code);
     $interns = $user->can('request.delegate') ? ($user->roleCode === 'csi_manager' ? $taskRepository->interns() : $taskRepository->internsForSupervisor($user->id)) : [];
@@ -1651,7 +1683,7 @@ if (preg_match('~^/csi/attachments/([0-9]+)$~D', $path, $managerAttachmentMatch)
     exit;
 }
 
-if ($path === '/requests' || $path === '/requests/new' || preg_match('~^/requests/((?:SOL|CSI)-[0-9]{4}-[0-9]+)$~D', $path, $requestMatch)) {
+if ($path === '/requests' || $path === '/requests/new' || preg_match('~^/requests/((?:SOL|CSI)-[0-9]{4}-[0-9]+)(?:/(communications))?$~D', $path, $requestMatch)) {
     if ($user === null) {
         header('Location: /#acceso', true, 303);
         exit;
@@ -1669,14 +1701,17 @@ if ($path === '/requests' || $path === '/requests/new' || preg_match('~^/request
             require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php';
             exit;
         }
-        $areas = $container->get(RequestRepository::class)->activeAreas();
+        $requestRepository = $container->get(RequestRepository::class);
+        $areas = $requestRepository->activeAreas();
         $formErrors = [];
-        $form = ['title' => '', 'description' => '', 'area' => ''];
+        $form = ['title' => '', 'description' => '', 'area' => (string) ($requestRepository->activeAreaForUser($user->id) ?? ''), 'work_impact' => '', 'submission_token' => bin2hex(random_bytes(32))];
         if ($method === 'POST') {
             $form = [
                 'title' => is_string($_POST['title'] ?? null) ? $_POST['title'] : '',
                 'description' => is_string($_POST['description'] ?? null) ? $_POST['description'] : '',
                 'area' => is_string($_POST['area'] ?? null) ? $_POST['area'] : '',
+                'work_impact' => is_string($_POST['work_impact'] ?? null) ? $_POST['work_impact'] : '',
+                'submission_token' => is_string($_POST['submission_token'] ?? null) ? $_POST['submission_token'] : '',
             ];
             if (!$session->verifyCsrf($_POST['_csrf'] ?? null)) {
                 http_response_code(419);
@@ -1697,29 +1732,55 @@ if ($path === '/requests' || $path === '/requests/new' || preg_match('~^/request
                     }
                 }
                 try {
+                    if ($user->roleCode === 'worker' && !preg_match('/^[a-f0-9]{64}$/D', $form['submission_token'])) {
+                        $form['submission_token'] = bin2hex(random_bytes(32));
+                        throw new InvalidRequest(['form' => 'El formulario vencio. Revisa tus datos y vuelve a intentarlo.']);
+                    }
                     $code = $container->get(CreateRequest::class)->execute(
-                        $user->id, (int) $form['area'], $form['title'], $form['description'], $uploads
+                        $user->id, (int) $form['area'], $form['title'], $form['description'], $uploads,
+                        $form['submission_token'], $form['work_impact'] === '' ? null : $form['work_impact']
                     );
-                    header('Location: ' . ($user->roleCode === 'csi_manager' ? '/csi/requests/' : '/requests/') . rawurlencode($code), true, 303);
+                    header('Location: ' . ($user->roleCode === 'csi_manager' ? '/csi/requests/' : '/requests/') . rawurlencode($code) . ($user->roleCode === 'worker' ? '?registered=1' : ''), true, 303);
                     exit;
                 } catch (InvalidRequest $exception) {
                     http_response_code(422);
                     $formErrors = $exception->errors;
+                    if ($user->roleCode === 'worker' && !preg_match('/^[a-f0-9]{64}$/D', $form['submission_token'])) {
+                        $form['submission_token'] = bin2hex(random_bytes(32));
+                    }
                 }
             }
         }
         require dirname(__DIR__) . '/src/Presentation/Views/request-new.php';
         exit;
     }
-    if ($method !== 'GET') {
-        http_response_code(405);
-        header('Allow: GET');
-        require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php';
-        exit;
+    $requestAction = $requestMatch[2] ?? null;
+    $formErrors = [];
+    if ($requestAction === 'communications') {
+        if ($method !== 'POST') { http_response_code(405); header('Allow: POST'); require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit; }
+        if (!$session->verifyCsrf($_POST['_csrf'] ?? null)) { http_response_code(419); $formErrors['form'] = 'El formulario venció. Recarga la página e inténtalo de nuevo.'; $formErrors[is_string($_POST['type'] ?? null) ? $_POST['type'] : 'form'] = $formErrors['form']; }
+        else {
+            $type = is_string($_POST['type'] ?? null) ? $_POST['type'] : '';
+            $observation = is_string($_POST['observation'] ?? null) ? $_POST['observation'] : null;
+            try {
+                $recorded = $container->get(RecordWorkerCommunication::class)->execute($requestMatch[1], $user->id, $type, $observation);
+                header('Location: /requests/' . rawurlencode($requestMatch[1]) . '?communication=' . ($recorded ? 'sent' : 'pending') . '#comunicaciones', true, 303);
+                exit;
+            } catch (InvalidRequest $exception) {
+                http_response_code(422);
+                $formErrors = $exception->errors;
+                $formErrors[$type] = $exception->errors['observation'] ?? $exception->errors['type'] ?? $exception->errors['form'] ?? 'No se pudo enviar este mensaje.';
+            } catch (\InvalidArgumentException $exception) {
+                http_response_code(409);
+                $formErrors[$type] = $exception->getMessage();
+            }
+        }
+    } elseif ($method !== 'GET') {
+        http_response_code(405); header('Allow: GET'); require dirname(__DIR__) . '/src/Presentation/Views/method-not-allowed.php'; exit;
     }
     if ($path === '/requests') {
         $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
-        $listing = $container->get(ListOwnRequests::class)->execute($user->id, $page);
+        $listing = $container->get(ListOwnRequests::class)->execute($user->id, $page, $_GET);
         require dirname(__DIR__) . '/src/Presentation/Views/request-list.php';
         exit;
     }
@@ -1731,6 +1792,7 @@ if ($path === '/requests' || $path === '/requests/new' || preg_match('~^/request
     }
     $solution = $container->get(AssignedRequestRepository::class)->solution($requestMatch[1], $user->id);
     $history = $container->get(GetRequestHistory::class)->forWorker($requestMatch[1], $user->id);
+    $workerCommunications = $container->get(WorkerCommunicationRepository::class)->forWorker($requestMatch[1], $user->id);
     require dirname(__DIR__) . '/src/Presentation/Views/request-detail.php';
     exit;
 }

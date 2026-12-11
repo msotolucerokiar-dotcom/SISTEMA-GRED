@@ -1,0 +1,48 @@
+{
+  "algorithm": "WCAG relative luminance",
+  "results": [
+    {
+      "foreground": "--ds-color-text",
+      "background": "--ds-color-surface",
+      "use": "primary text on white",
+      "ratio": 15.23,
+      "passesNormalTextAA": true
+    },
+    {
+      "foreground": "--ds-color-text-muted",
+      "background": "--ds-color-surface",
+      "use": "secondary text on white",
+      "ratio": 6.13,
+      "passesNormalTextAA": true
+    },
+    {
+      "foreground": "--ds-color-action",
+      "background": "--ds-color-surface",
+      "use": "interactive blue on white",
+      "ratio": 6.36,
+      "passesNormalTextAA": true
+    },
+    {
+      "foreground": "--ds-color-service",
+      "background": "--ds-color-surface",
+      "use": "petroleum on white",
+      "ratio": 5.47,
+      "passesNormalTextAA": true
+    },
+    {
+      "foreground": "--ds-color-surface",
+      "background": "--ds-color-brand",
+      "use": "white on institutional blue",
+      "ratio": 11.14,
+      "passesNormalTextAA": true
+    },
+    {
+      "foreground": "--ds-color-warning",
+      "background": "--ds-color-warning-soft",
+      "use": "warning text on warning surface",
+      "ratio": 6.46,
+      "passesNormalTextAA": true
+    }
+  ],
+  "failures": []
+}

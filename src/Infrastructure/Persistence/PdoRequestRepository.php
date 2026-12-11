@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Persistence;
 
 use App\Domain\Support\RequestRepository;
+use App\Domain\Support\DuplicateRequestSubmission;
 use PDO;
 use RuntimeException;
 use Throwable;
@@ -15,10 +16,32 @@ final class PdoRequestRepository implements RequestRepository
     {
     }
 
-    public function create(int $requesterId, int $areaId, string $title, string $description, array $attachments): string
+    public function create(int $requesterId, int $areaId, string $title, string $description, array $attachments, string $idempotencyToken = '', ?string $workImpact = null): string
     {
         $this->pdo->beginTransaction();
         try {
+            $actor = $this->pdo->prepare("SELECT 1 FROM users u JOIN roles role ON role.id = u.role_id
+                WHERE u.id = :id AND u.is_active = TRUE
+                  AND (EXISTS (SELECT 1 FROM role_permission rp JOIN permissions p ON p.id = rp.permission_id WHERE rp.role_id = role.id AND p.code = 'request.create')
+                    OR EXISTS (SELECT 1 FROM user_permissions up JOIN permissions p ON p.id = up.permission_id WHERE up.user_id = u.id AND p.code = 'request.create'))
+                FOR UPDATE OF u");
+            $actor->execute(['id' => $requesterId]);
+            if ($actor->fetchColumn() === false) { throw new \InvalidArgumentException('La cuenta no está activa o no tiene permiso para registrar solicitudes.'); }
+            $area = $this->pdo->prepare('SELECT 1 FROM areas WHERE id = :id AND is_active = TRUE FOR SHARE');
+            $area->execute(['id' => $areaId]);
+            if ($area->fetchColumn() === false) { throw new \InvalidArgumentException('Selecciona un área activa para esta solicitud.'); }
+            $tokenHash = $idempotencyToken === '' ? null : hash('sha256', $idempotencyToken);
+            if ($tokenHash !== null) {
+                $existing = $this->pdo->prepare("SELECT r.public_code FROM requests r JOIN request_history h ON h.request_id = r.id
+                    WHERE r.requester_id = :requester AND h.action = 'created'
+                      AND h.details->>'submission_token_hash' = :token_hash ORDER BY h.id LIMIT 1");
+                $existing->execute(['requester' => $requesterId, 'token_hash' => $tokenHash]);
+                $existingCode = $existing->fetchColumn();
+                if (is_string($existingCode)) {
+                    $this->pdo->rollBack();
+                    throw new DuplicateRequestSubmission($existingCode);
+                }
+            }
             $sequence = (int) $this->pdo->query("SELECT nextval('request_public_number_seq')")->fetchColumn();
             $year = (new \DateTimeImmutable('now', new \DateTimeZone('America/Lima')))->format('Y');
             $code = sprintf('CSI-%s-%06d', $year, $sequence);
@@ -38,12 +61,17 @@ final class PdoRequestRepository implements RequestRepository
                     'name' => $attachment['name'], 'mime' => $attachment['mime'], 'size' => $attachment['size'],
                 ]);
             }
-            $history = $this->pdo->prepare("INSERT INTO request_history (request_id, actor_id, action) VALUES (:request, :actor, 'created')");
-            $history->execute(['request' => $id, 'actor' => $requesterId]);
+            $details = array_filter([
+                'submission_token_hash' => $tokenHash,
+                'work_impact' => $workImpact,
+            ], static fn (mixed $value): bool => $value !== null);
+            $history = $this->pdo->prepare("INSERT INTO request_history (request_id, actor_id, action, details)
+                VALUES (:request, :actor, 'created', CAST(:details AS JSONB))");
+            $history->execute(['request' => $id, 'actor' => $requesterId, 'details' => json_encode($details, JSON_THROW_ON_ERROR)]);
             $this->pdo->commit();
             return $code;
         } catch (Throwable $exception) {
-            $this->pdo->rollBack();
+            if ($this->pdo->inTransaction()) { $this->pdo->rollBack(); }
             throw $exception;
         }
     }
@@ -214,25 +242,44 @@ final class PdoRequestRepository implements RequestRepository
         return array_map(static fn (array $row): array => ['id' => (int) $row['id'], 'name' => $row['name'], 'area_id' => $row['area_id'] === null ? null : (int) $row['area_id']], $rows);
     }
 
-    public function listOwn(int $requesterId, int $limit, int $offset): array
+    public function listOwn(int $requesterId, int $limit, int $offset, array $filters = []): array
     {
+        [$where, $params] = $this->ownWhere($requesterId, $filters);
         $statement = $this->pdo->prepare(
             'SELECT r.public_code, r.title, r.created_at, s.name AS status_name, s.code AS status_code, a.name AS area_name
              FROM requests r JOIN statuses s ON s.id = r.status_id JOIN areas a ON a.id = r.area_id
-             WHERE r.requester_id = :user ORDER BY r.created_at DESC, r.id DESC LIMIT :limit OFFSET :offset'
+             WHERE ' . $where . ' ORDER BY r.created_at DESC, r.id DESC LIMIT :limit OFFSET :offset'
         );
-        $statement->bindValue('user', $requesterId, PDO::PARAM_INT);
+        foreach ($params as $name => $value) { $statement->bindValue($name, $value); }
         $statement->bindValue('limit', $limit, PDO::PARAM_INT);
         $statement->bindValue('offset', $offset, PDO::PARAM_INT);
         $statement->execute();
         return $statement->fetchAll();
     }
 
-    public function countOwn(int $requesterId): int
+    public function countOwn(int $requesterId, array $filters = []): int
     {
-        $statement = $this->pdo->prepare('SELECT COUNT(*) FROM requests WHERE requester_id = :user');
-        $statement->execute(['user' => $requesterId]);
+        [$where, $params] = $this->ownWhere($requesterId, $filters);
+        $statement = $this->pdo->prepare('SELECT COUNT(*) FROM requests r JOIN statuses s ON s.id = r.status_id WHERE ' . $where);
+        $statement->execute($params);
         return (int) $statement->fetchColumn();
+    }
+
+    /** @param array{search?:string,status?:string} $filters @return array{string,array<string,int|string>} */
+    private function ownWhere(int $requesterId, array $filters): array
+    {
+        $where = 'r.requester_id = :user';
+        $params = ['user' => $requesterId];
+        $search = is_string($filters['search'] ?? null) ? trim($filters['search']) : '';
+        if ($search !== '') {
+            $where .= ' AND (r.public_code ILIKE :code_search OR r.title ILIKE :title_search OR r.description ILIKE :description_search)';
+            $pattern = '%' . $search . '%';
+            $params += ['code_search' => $pattern, 'title_search' => $pattern, 'description_search' => $pattern];
+        }
+        $status = is_string($filters['status'] ?? null) ? $filters['status'] : '';
+        if ($status === 'active') { $where .= " AND s.code IN ('pending', 'in_progress', 'waiting')"; }
+        elseif (in_array($status, ['resolved', 'closed', 'cancelled'], true)) { $where .= ' AND s.code = :status_filter'; $params['status_filter'] = $status; }
+        return [$where, $params];
     }
 
     public function countOwnByStatus(int $requesterId): array
@@ -287,5 +334,13 @@ final class PdoRequestRepository implements RequestRepository
     {
         $rows = $this->pdo->query('SELECT id, name FROM areas WHERE is_active = TRUE ORDER BY name')->fetchAll();
         return array_map(static fn (array $row): array => ['id' => (int) $row['id'], 'name' => $row['name']], $rows);
+    }
+
+    public function activeAreaForUser(int $userId): ?int
+    {
+        $query = $this->pdo->prepare('SELECT a.id FROM users u JOIN areas a ON a.id = u.area_id WHERE u.id = :user AND u.is_active = TRUE AND a.is_active = TRUE');
+        $query->execute(['user' => $userId]);
+        $areaId = $query->fetchColumn();
+        return $areaId === false ? null : (int) $areaId;
     }
 }

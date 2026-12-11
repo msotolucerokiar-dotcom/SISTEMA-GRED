@@ -115,3 +115,7 @@ Los documentos de requisitos de Locador CSI y Responsable CSI conservan sus prop
 ### Practicante CSI
 
 El panel de practicante ofrece **Inicio**, **Mis tareas** y **Mi actividad**. Las actividades se vinculan a solicitudes existentes; el registro de trabajo conserva autor y fecha. Un supervisor autorizado puede registrar una participación verificada comunicada verbalmente, que queda atribuida al supervisor y diferenciada de un envío electrónico del practicante. Requisitos y límites: [`docs/requirements/practicante-csi-v1.md`](docs/requirements/practicante-csi-v1.md). La experiencia observada no constituye política institucional formal.
+
+### Trabajador GRED
+
+El portal del trabajador ofrece Inicio, Mis solicitudes y Ayuda. El trabajador registra solicitudes con una descripción en lenguaje cotidiano, consulta únicamente sus casos y puede enviar comunicaciones de seguimiento si necesita atención, si la solución no resolvió el problema o si ya no necesita asistencia. Estas comunicaciones no cambian automáticamente estado ni prioridad; el Responsable CSI registra su revisión. Los archivos siguen siendo opcionales y privados. Requisitos y criterios RF-T01–RF-T15: [`docs/requirements/trabajador-gred-v1.md`](docs/requirements/trabajador-gred-v1.md). Evidencia sintética de Fase 4: [`docs/evidence/v2-phase-4-trabajador/`](docs/evidence/v2-phase-4-trabajador/README.md). La aceptación institucional sigue pendiente.

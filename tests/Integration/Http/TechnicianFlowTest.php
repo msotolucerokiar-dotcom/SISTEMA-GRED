@@ -43,7 +43,7 @@ final class TechnicianFlowTest extends TestCase
             self::assertSame(404, $status);
             [$status, $detail] = $this->request('GET', '/technician/requests/' . $code, '', $technician);
             self::assertSame(200, $status);
-            self::assertStringContainsString('Historial de acciones', $detail);
+            self::assertStringContainsString('Acontecimientos de la solicitud', $detail);
             preg_match('/name="_csrf" value="([a-f0-9]+)"/', $detail, $match);
             $csrf = $match[1] ?? '';
             self::assertNotSame('', $csrf);
@@ -55,7 +55,7 @@ final class TechnicianFlowTest extends TestCase
             self::assertSame(303, $status);
             [$status, $workerDetail] = $this->request('GET', '/requests/' . $code, '', $worker);
             self::assertSame(200, $status);
-            self::assertStringContainsString('Estado de atención: En atención', $workerDetail);
+            self::assertStringContainsString('Estado: En atención', $workerDetail);
             self::assertStringContainsString('Revisé el equipo', $workerDetail);
             self::assertStringNotContainsString('Solución registrada', $workerDetail);
             [$status] = $this->request('POST', '/technician/requests/' . $code . '/progress', http_build_query(['_csrf' => $csrf, 'status' => 'resolved', 'observation' => 'Probado', 'solution' => '']), $technician);
@@ -64,10 +64,10 @@ final class TechnicianFlowTest extends TestCase
             self::assertSame(303, $status);
             [$status, $workerDetail] = $this->request('GET', '/requests/' . $code, '', $worker);
             self::assertSame(200, $status);
-            self::assertStringContainsString('Estado de atención: Solucionada', $workerDetail);
+            self::assertStringContainsString('Estado: Solucionada', $workerDetail);
             self::assertStringContainsString('Probado', $workerDetail);
             self::assertStringContainsString('Se reconectó el equipo.', $workerDetail);
-            self::assertStringContainsString('Solucionada: CSI registró una solución.', $workerDetail);
+            self::assertStringContainsString("El CSI registr", $workerDetail);
             try {
                 $container->get(PdoManagementRepository::class)->assign($code, $users[3], $users[1]);
                 self::fail('Una solicitud solucionada no debe reasignarse.');

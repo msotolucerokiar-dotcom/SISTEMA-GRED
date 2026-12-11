@@ -48,7 +48,9 @@ use App\Application\Authentication\ChangeUserPermission;
 use App\Application\Authentication\CreateUser;
 use App\Application\Authentication\ChangeInitialPassword;
 use App\Domain\Support\TaskRepository;
+use App\Domain\Support\WorkerCommunicationRepository;
 use App\Infrastructure\Persistence\PdoTaskRepository;
+use App\Infrastructure\Persistence\PdoWorkerCommunicationRepository;
 use App\Application\Support\ListInternTasks;
 use App\Application\Support\GetInternTask;
 use App\Application\Support\DelegateTask;
@@ -85,6 +87,7 @@ final class ContainerFactory
         $management = new PdoManagementRepository($pdo);
         $assigned = new PdoAssignedRequestRepository($pdo);
         $tasks = new PdoTaskRepository($pdo);
+        $workerCommunications = new PdoWorkerCommunicationRepository($pdo);
         $insights = new PdoInsightsRepository($pdo);
         $notifications = new PdoNotificationRepository($pdo);
         $filterParser = new RequestFilters();
@@ -108,10 +111,14 @@ final class ContainerFactory
             CanAccess::class => new CanAccess(),
             RequestRepository::class => $requests,
             PdoRequestRepository::class => $requests,
+            WorkerCommunicationRepository::class => $workerCommunications,
+            PdoWorkerCommunicationRepository::class => $workerCommunications,
             PrivateFileStore::class => $files,
             CreateRequest::class => new CreateRequest($requests, $files),
             ListOwnRequests::class => new ListOwnRequests($requests),
             GetOwnRequest::class => new GetOwnRequest($requests),
+            \App\Application\Support\RecordWorkerCommunication::class => new \App\Application\Support\RecordWorkerCommunication($workerCommunications),
+            \App\Application\Support\ReviewWorkerCommunication::class => new \App\Application\Support\ReviewWorkerCommunication($workerCommunications),
             ManagementRepository::class => $management,
             PdoManagementRepository::class => $management,
             ViewAllRequests::class => new ViewAllRequests($management),
