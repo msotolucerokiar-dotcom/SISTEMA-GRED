@@ -1,7 +1,13 @@
-const { copyFileSync, mkdirSync } = require('node:fs');
+const { copyFileSync, mkdirSync, readFileSync } = require('node:fs');
 const { join } = require('node:path');
 
 const output = join(__dirname, '..', 'public', 'assets');
+const project = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf8'));
+const installed = require('gsap/package.json').version;
+if (project.dependencies?.gsap !== installed) {
+  throw new Error(`GSAP version mismatch: package.json requires ${project.dependencies?.gsap}, installed package is ${installed}. Run npm ci before building assets.`);
+}
+
 mkdirSync(output, { recursive: true });
 
 for (const [source, destination] of [

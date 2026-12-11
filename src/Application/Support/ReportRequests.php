@@ -43,13 +43,13 @@ final class ReportRequests
             $to = $start->modify('+' . ((int) floor(($index + 1) * $days / $count) - 1) . ' days');
             $bins[$index] = ['label' => $from->format('d/m') . ($from->format('Y-m-d') === $to->format('Y-m-d') ? '' : '–' . $to->format('d/m')), 'received' => 0, 'resolved_events' => 0];
         }
-        foreach ($operational['trend'] as $week) {
-            $weekDate = new \DateTimeImmutable($week['week'], $zone);
-            $offset = max(0, (int) $start->diff($weekDate)->format('%r%a'));
+        foreach ($operational['trend'] as $day) {
+            $trendDate = new \DateTimeImmutable($day['date'], $zone);
+            $offset = max(0, (int) $start->diff($trendDate)->format('%r%a'));
             if ($offset >= $days) { continue; }
             $index = min($count - 1, (int) floor($offset * $count / $days));
-            $bins[$index]['received'] += $week['received'];
-            $bins[$index]['resolved_events'] += $week['resolved_events'];
+            $bins[$index]['received'] += $day['received'];
+            $bins[$index]['resolved_events'] += $day['resolved_events'];
         }
         $asMap = static function (array $rows, string $value): array {
             $result = [];
@@ -57,6 +57,19 @@ final class ReportRequests
             return $result;
         };
         $statusCounts = array_column($operational['cohort']['statuses'], 'total', 'code');
+        $times = $operational['times'];
+        $timeMetrics = [
+            ['key' => 'avg_to_assignment_seconds', 'sample' => 'assignment_sample', 'label' => 'Recepción a primera asignación', 'description' => 'Tiempo transcurrido; no equivale a horas de trabajo.'],
+            ['key' => 'avg_to_first_attention_seconds', 'sample' => 'attention_sample', 'label' => 'Recepción a primer inicio de atención', 'description' => 'Tiempo transcurrido desde la fecha efectiva o la fecha de registro alternativa.'],
+            ['key' => 'avg_from_reception_to_first_resolution_seconds', 'sample' => 'reception_resolution_sample', 'label' => 'Recepción a primera resolución', 'description' => 'Tiempo transcurrido; incluye esperas.'],
+            ['key' => 'avg_from_attention_to_first_resolution_seconds', 'sample' => 'attention_resolution_sample', 'label' => 'Inicio de atención a primera resolución', 'description' => 'Tiempo transcurrido entre el primer inicio y la primera resolución; incluye esperas.'],
+        ];
+        foreach ($timeMetrics as &$metric) {
+            $metric['value'] = self::formatElapsed($times[$metric['key']] ?? null);
+            $metric['sample_size'] = (int) ($times[$metric['sample']] ?? 0);
+            $metric['sample_label'] = $metric['sample_size'] . ' ' . ($metric['sample_size'] === 1 ? 'solicitud' : 'solicitudes');
+        }
+        unset($metric);
         $leadingCategories = array_slice($operational['cohort']['by_category'], 0, 2);
         $leadingAreas = array_slice($operational['cohort']['by_area'], 0, 2);
         $peakBin = null;
@@ -77,6 +90,7 @@ final class ReportRequests
             'status_counts' => array_map('intval', $statusCounts),
             'open_at_cutoff' => (int) ($statusCounts['pending'] ?? 0) + (int) ($statusCounts['in_progress'] ?? 0) + (int) ($statusCounts['waiting'] ?? 0),
             'times' => $operational['times'],
+            'time_metrics' => $timeMetrics,
             'wait_cases' => $operational['cohort']['waiting_cases'] ?? [],
             'task_states' => $operational['task_states'],
             'fallback_effective_dates' => $operational['cohort']['effective_date_fallback_count'],
@@ -109,4 +123,20 @@ final class ReportRequests
 
     /** @param array<string,mixed> $filters @return iterable<array<string,mixed>> */
     public function rows(array $filters): iterable { return $this->insights->exportFiltered($filters); }
+
+    private static function formatElapsed(mixed $seconds): string
+    {
+        if (!is_numeric($seconds) || (float) $seconds < 0) { return 'Sin datos'; }
+        $seconds = (float) $seconds;
+        if ($seconds < 3600) { return self::formatNumber($seconds / 60, 'min'); }
+        if ($seconds < 86400) { return self::formatNumber($seconds / 3600, 'h'); }
+        return self::formatNumber($seconds / 86400, 'días');
+    }
+
+    private static function formatNumber(float $value, string $unit): string
+    {
+        $formatted = number_format($value, $value < 10 ? 1 : 0, ',', '');
+        if (str_contains($formatted, ',')) { $formatted = rtrim(rtrim($formatted, '0'), ','); }
+        return ($formatted === '' ? '0' : $formatted) . ' ' . $unit;
+    }
 }

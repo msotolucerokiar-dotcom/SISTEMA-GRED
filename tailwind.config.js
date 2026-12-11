@@ -5,10 +5,11 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        ink: '#1D375C',
-        institutional: { 50: '#EAF3FA', 100: '#D5E7F4', 600: '#3A699B', 700: '#1D375C', 800: '#162B49' },
-        accent: { 50: '#FBF6E6', 600: '#D9AF32', 700: '#715811' },
-        paper: '#F5F7FA'
+        ink: '#123B70',
+        institutional: { 50: '#EAF1FC', 100: '#D7E4F8', 600: '#1D5BBF', 700: '#123B70', 800: '#0D2D56' },
+        service: { 50: '#E6F4F1', 600: '#0F766E', 700: '#115E59' },
+        accent: { 50: '#E6F4F1', 600: '#0F766E', 700: '#115E59' },
+        paper: '#F5F7FB'
       },
       fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
       boxShadow: { card: '0 12px 34px rgba(29, 55, 92, 0.07)' }

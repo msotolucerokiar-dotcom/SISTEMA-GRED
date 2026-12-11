@@ -28,7 +28,7 @@ $csrf = $session->csrfToken();
     <input type="hidden" name="return_to" value="available">
     <span class="text-sm font-semibold">Mi disponibilidad operativa:</span>
     <select name="available" aria-label="Mi disponibilidad" class="min-h-10 rounded-lg border border-slate-300 px-3 text-sm"><option value="1">Disponible</option><option value="0">No disponible temporal</option></select>
-    <input type="text" name="note" maxlength="160" placeholder="Motivo opcional (ej. Comisión)" class="min-h-10 flex-1 rounded-lg border border-slate-300 px-3 text-sm">
+    <input type="text" name="note" maxlength="160" placeholder="Motivo opcional (ej. Comisión)" aria-label="Motivo opcional de disponibilidad" class="min-h-10 flex-1 rounded-lg border border-slate-300 px-3 text-sm">
     <button type="submit" class="min-h-10 rounded-lg border border-institutional-700 px-3 text-sm font-bold text-institutional-700">Actualizar disponibilidad</button>
   </form>
   <?php if ($availableError !== ''): ?><p role="alert" class="mt-5 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-900"><?= $e($availableError) ?></p><?php endif; ?>

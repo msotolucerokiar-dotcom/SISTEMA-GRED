@@ -1050,8 +1050,8 @@ if (in_array($path, ['/csi/reports', '/csi/reports.csv', '/csi/reports.pdf', '/c
         $filterSummary = implode('; ', $filterParts);
         $pdf = $container->get(PdfReport::class)->render($reports->rows($summary['filters']), $summary['total'], $summary['statuses'], $summary['filters']['from'], $summary['filters']['to'], 'Informe operativo CSI', 'Solicitante / Asunto', 'Estado actual', [
             'Filtros aplicados: ' . ($filterSummary === '' ? 'ninguno adicional' : $filterSummary),
-            'Cohorte: ' . $summary['total'] . ' por fecha efectiva; ' . ($summary['registered_total'] ?? 0) . ' capturadas en el intervalo; ' . $op['cohort']['effective_date_fallback_count'] . ' fechas efectivas sustituidas.',
-            'Estado actual de la cohorte: ' . $currentStatuses,
+            'Solicitudes del período: ' . $summary['total'] . ' por fecha efectiva; ' . ($summary['registered_total'] ?? 0) . ' capturadas en el intervalo; ' . $op['cohort']['effective_date_fallback_count'] . ' fechas efectivas sustituidas.',
+            'Estado actual del período: ' . $currentStatuses,
             'Resoluciones en el periodo: ' . $op['flow']['resolved_cases'] . ' solicitudes unicas en ' . $op['flow']['resolved_events'] . ' acontecimientos.',
             'Asignaciones: ' . $op['flow']['assignments_events'] . '; reaperturas: ' . $op['flow']['reopened_events'] . '; esperas: ' . $op['flow']['waiting_events'] . '; reanudaciones: ' . $op['flow']['resumed_events'] . '.',
             'Oficinas con mÃ¡s solicitudes: ' . $topNames($op['cohort']['by_area'], 'total'),

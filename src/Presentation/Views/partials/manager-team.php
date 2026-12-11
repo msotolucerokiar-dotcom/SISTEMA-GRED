@@ -71,7 +71,7 @@ $csrfTeam = $session->csrfToken();
             <input type="hidden" name="_csrf" value="<?= $e($csrfTeam) ?>">
             <input type="hidden" name="user_id" value="<?= (int) $member['id'] ?>">
             <input type="hidden" name="available" value="<?= $isAvail ? '0' : '1' ?>">
-            <input type="text" name="note" maxlength="160" value="<?= $e($availNote) ?>" placeholder="Motivo (opcional)" class="text-xs border rounded px-1 py-0.5">
+            <input type="text" name="note" maxlength="160" value="<?= $e($availNote) ?>" placeholder="Motivo (opcional)" aria-label="Motivo opcional de disponibilidad para <?= $e($name) ?>" class="text-xs border rounded px-1 py-0.5">
             <button type="submit" class="text-xs underline"><?= $isAvail ? 'Marcar no disponible' : 'Marcar disponible' ?></button>
           </form>
         </td>

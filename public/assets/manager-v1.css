@@ -208,8 +208,8 @@ body.manager-panel {
 .manager-panel.manager-request-detail .request-detail-disclosure[open] > .request-detail-disclosure__summary:after { content:"−"; }
 .manager-panel.manager-request-detail .request-detail-disclosure__hint { margin-left:auto; color:var(--csi-muted); font-size:.72rem; font-weight:550; }
 .manager-panel.manager-request-detail .request-detail-disclosure--wide { margin-top:1rem; }
-.manager-panel.csi-list-page .csi-list-create { border-color:var(--csi-petrol); background:var(--csi-petrol); }
-.manager-panel.csi-list-page .csi-list-create:hover { background:var(--csi-petrol-hover); }
+.manager-panel.csi-list-page .csi-list-create { border-color:var(--csi-secondary); background:var(--csi-secondary); }
+.manager-panel.csi-list-page .csi-list-create:hover { background:var(--csi-primary-hover); }
 .manager-panel.csi-list-page .csi-list-table--compact .csi-list-code { display:inline-block; max-width:100%; overflow-wrap:anywhere; white-space:normal; }
 .manager-panel.manager-request-detail .request-detail-disclosure > section { margin-top:.8rem; border:0; padding:.5rem 0 0; box-shadow:none; }
 .manager-panel.manager-request-detail .request-detail-disclosure > section > h2 { display:none; }
@@ -236,7 +236,7 @@ body.manager-panel {
 .manager-panel .team-kpis--tasks { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .manager-panel .team-tabs { display:flex; flex-wrap:wrap; gap:.5rem; }
 .manager-panel .team-tabs a { display:inline-flex; min-height:2.65rem; align-items:center; border:1px solid var(--csi-line); border-radius:8px; background:var(--csi-surface); padding:.45rem .8rem; color:var(--csi-primary); font-size:.82rem; font-weight:650; text-decoration:none; }
-.manager-panel .team-tabs a[aria-current="page"] { border-color:var(--csi-petrol); background:var(--csi-petrol); color:var(--csi-surface); }
+.manager-panel .team-tabs a[aria-current="page"] { border-color:var(--csi-secondary); background:var(--csi-secondary); color:var(--csi-surface); }
 .manager-panel .team-panel--distribution .team-table-wrap { max-width:100%; overflow-x:auto; }
 @media (max-width:760px) {
   .manager-panel .manager-form-card { padding:1rem; }

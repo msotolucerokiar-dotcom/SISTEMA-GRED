@@ -18,6 +18,7 @@ final class CsiManagementFlowTest extends TestCase
     {
         $container = ContainerFactory::build();
         $pdo = $container->get(PDO::class);
+        $dashboardBaseline = $container->get(PdoInsightsRepository::class)->managerDashboardSummary();
         $area = $container->get(PdoRequestRepository::class)->activeAreas()[0]['id'];
         $users = [];
         $emails = [];
@@ -342,7 +343,9 @@ final class CsiManagementFlowTest extends TestCase
             [$dashboardStatus, $resolvedDashboard] = $this->request('GET', '/dashboard', '', $managerCookie);
             self::assertSame(200, $dashboardStatus);
             self::assertStringContainsString('Resoluciones hoy', $resolvedDashboard);
-            self::assertMatchesRegularExpression('/<strong class="manager-kpi__value">2<\/strong>.*?1 solicitudes únicas/s', $resolvedDashboard);
+            self::assertSame($dashboardBaseline['resolved_events_today'] + 2, (int) $container->get(PdoInsightsRepository::class)->managerDashboardSummary()['resolved_events_today']);
+            self::assertSame($dashboardBaseline['resolved_cases_today'] + 1, (int) $container->get(PdoInsightsRepository::class)->managerDashboardSummary()['resolved_cases_today']);
+            self::assertMatchesRegularExpression('/<strong class="manager-kpi__value">' . ($dashboardBaseline['resolved_events_today'] + 2) . '<\/strong>.*?<span class="manager-kpi__title">Resoluciones hoy<\/span>.*?<span class="manager-kpi__caption">' . ($dashboardBaseline['resolved_cases_today'] + 1) . ' solicitudes únicas/s', $resolvedDashboard);
             $this->capturePhase3Evidence('phase-4-dashboard', $resolvedDashboard, 'html');
             [$reportStatus, $resolvedReport] = $this->request('GET', '/csi/reports?search=' . rawurlencode($code), '', $managerCookie);
             self::assertSame(200, $reportStatus);
@@ -352,8 +355,8 @@ final class CsiManagementFlowTest extends TestCase
             self::assertSame(200, $activityCsvStatus);
             self::assertStringContainsString('METADATOS', $activityCsv);
             $this->capturePhase3Evidence('phase-4-activity', $activityCsv, 'csv');
-            self::assertStringContainsString('Hasta la primera resolución', $resolvedReport);
-            self::assertStringContainsString('Tiempo transcurrido de 1 solicitudes; incluye esperas.', $resolvedReport);
+            self::assertStringContainsString('Recepción a primera resolución', $resolvedReport);
+            self::assertStringContainsString('Promedio de 1 solicitud; tiempo transcurrido e incluye esperas.', $resolvedReport);
             self::assertStringNotContainsString($code, $this->request('GET', '/csi/requests?priority=' . $priority . '&open=1', '', $managerCookie)[1]);
             [$status, $finishedDetail] = $this->request('GET', '/csi/requests/' . $code, '', $managerCookie);
             self::assertSame(200, $status);

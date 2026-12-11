@@ -42,7 +42,7 @@ interface InsightsRepository
     /** @return list<array<string,mixed>> */
     public function waitingImpediments(int $limit): array;
 
-    /** @param array<string,mixed> $filters @return array<string,mixed> */
+    /** @param array<string,mixed> $filters @return array{range:array{from:string,to:string},cohort:array<string,mixed>,flow:array<string,int>,flow_scope:array<string,mixed>,by_actor:list<array<string,mixed>>,by_asset:list<array<string,mixed>>,trend:list<array{date:string,received:int,resolved_events:int,resolved_cases:int}>,times:array<string,int|float|null>,task_states:list<array{state:string,total:int}>,current_snapshot:array<string,int>} */
     public function operationalReport(array $filters): array;
 
     /** @return array{unassigned:int,in_progress:int,waiting:int,resolved_events_today:int,resolved_cases_today:int} */

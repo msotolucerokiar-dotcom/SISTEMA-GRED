@@ -419,17 +419,17 @@ final class PdoInsightsRepository implements InsightsRepository
         $fallbackEffectiveDates = (int) $fallbackQuery->fetchColumn();
 
         $requestWhere = $where;
-        $receivedQuery = $this->pdo->prepare("SELECT date_trunc('week', (COALESCE(r.effective_at, r.created_at) AT TIME ZONE 'America/Lima'))::date AS week_start, COUNT(DISTINCT r.id) AS total" . self::JOINS . $requestWhere . ' GROUP BY 1 ORDER BY 1');
+        $receivedQuery = $this->pdo->prepare("SELECT (COALESCE(r.effective_at, r.created_at) AT TIME ZONE 'America/Lima')::date AS trend_date, COUNT(DISTINCT r.id) AS total" . self::JOINS . $requestWhere . ' GROUP BY 1 ORDER BY 1');
         $receivedQuery->execute($params);
         $trend = [];
-        foreach ($receivedQuery->fetchAll() as $row) { $trend[(string) $row['week_start']] = ['week' => (string) $row['week_start'], 'received' => (int) $row['total'], 'resolved_events' => 0, 'resolved_cases' => 0]; }
-        $resolvedTrendQuery = $this->pdo->prepare("SELECT date_trunc('week', (" . $eventAt . " AT TIME ZONE 'America/Lima'))::date AS week_start, COUNT(*) AS events, COUNT(DISTINCT h.request_id) AS cases FROM request_history h JOIN requests r ON r.id = h.request_id WHERE " . $eventWhere . " AND h.action IN ('resolved', 'retrospective_resolved') GROUP BY 1 ORDER BY 1");
+        foreach ($receivedQuery->fetchAll() as $row) { $trend[(string) $row['trend_date']] = ['date' => (string) $row['trend_date'], 'received' => (int) $row['total'], 'resolved_events' => 0, 'resolved_cases' => 0]; }
+        $resolvedTrendQuery = $this->pdo->prepare("SELECT (" . $eventAt . " AT TIME ZONE 'America/Lima')::date AS trend_date, COUNT(*) AS events, COUNT(DISTINCT h.request_id) AS cases FROM request_history h JOIN requests r ON r.id = h.request_id WHERE " . $eventWhere . " AND h.action IN ('resolved', 'retrospective_resolved') GROUP BY 1 ORDER BY 1");
         $resolvedTrendQuery->execute(array_diff_key($eventParams, array_flip(['capture_from', 'capture_to', 'effective_from', 'effective_to'])));
         foreach ($resolvedTrendQuery->fetchAll() as $row) {
-            $week = (string) $row['week_start'];
-            $trend[$week] ??= ['week' => $week, 'received' => 0, 'resolved_events' => 0, 'resolved_cases' => 0];
-            $trend[$week]['resolved_events'] = (int) $row['events'];
-            $trend[$week]['resolved_cases'] = (int) $row['cases'];
+            $date = (string) $row['trend_date'];
+            $trend[$date] ??= ['date' => $date, 'received' => 0, 'resolved_events' => 0, 'resolved_cases' => 0];
+            $trend[$date]['resolved_events'] = (int) $row['events'];
+            $trend[$date]['resolved_cases'] = (int) $row['cases'];
         }
         ksort($trend);
 
@@ -438,8 +438,10 @@ final class PdoInsightsRepository implements InsightsRepository
                 COUNT(*) FILTER (WHERE first_assignment.at >= COALESCE(r.effective_at, r.created_at)) AS assignment_sample,
                 AVG(EXTRACT(EPOCH FROM (first_start.at - COALESCE(r.effective_at, r.created_at)))) FILTER (WHERE first_start.at >= COALESCE(r.effective_at, r.created_at)) AS avg_to_first_attention,
                 COUNT(*) FILTER (WHERE first_start.at >= COALESCE(r.effective_at, r.created_at)) AS attention_sample,
-                AVG(EXTRACT(EPOCH FROM (first_resolution.at - COALESCE(r.effective_at, r.created_at)))) FILTER (WHERE first_resolution.at >= COALESCE(r.effective_at, r.created_at)) AS avg_to_first_resolution,
-                COUNT(*) FILTER (WHERE first_resolution.at >= COALESCE(r.effective_at, r.created_at)) AS resolution_sample
+                AVG(EXTRACT(EPOCH FROM (first_resolution.at - COALESCE(r.effective_at, r.created_at)))) FILTER (WHERE first_resolution.at >= COALESCE(r.effective_at, r.created_at)) AS avg_from_reception_to_first_resolution,
+                COUNT(*) FILTER (WHERE first_resolution.at >= COALESCE(r.effective_at, r.created_at)) AS reception_resolution_sample,
+                AVG(EXTRACT(EPOCH FROM (first_resolution.at - first_start.at))) FILTER (WHERE first_start.at IS NOT NULL AND first_resolution.at >= first_start.at) AS avg_from_attention_to_first_resolution,
+                COUNT(*) FILTER (WHERE first_start.at IS NOT NULL AND first_resolution.at >= first_start.at) AS attention_resolution_sample
             FROM requests r JOIN statuses s ON s.id = r.status_id JOIN areas a ON a.id = r.area_id JOIN users u ON u.id = r.requester_id
             LEFT JOIN categories c ON c.id = r.category_id LEFT JOIN priorities p ON p.id = r.priority_id
             LEFT JOIN request_assignments ra ON ra.request_id = r.id AND ra.ended_at IS NULL LEFT JOIN users tech ON tech.id = ra.technician_id
@@ -466,7 +468,16 @@ final class PdoInsightsRepository implements InsightsRepository
             'by_actor' => $byActor,
             'by_asset' => $byAsset,
             'trend' => array_values($trend),
-            'times' => ['avg_to_assignment_seconds' => $time['avg_to_assignment'] === null ? null : (float) $time['avg_to_assignment'], 'assignment_sample' => (int) $time['assignment_sample'], 'avg_to_first_attention_seconds' => $time['avg_to_first_attention'] === null ? null : (float) $time['avg_to_first_attention'], 'attention_sample' => (int) $time['attention_sample'], 'avg_to_first_resolution_seconds' => $time['avg_to_first_resolution'] === null ? null : (float) $time['avg_to_first_resolution'], 'resolution_sample' => (int) $time['resolution_sample']],
+            'times' => [
+                'avg_to_assignment_seconds' => $time['avg_to_assignment'] === null ? null : (float) $time['avg_to_assignment'],
+                'assignment_sample' => (int) $time['assignment_sample'],
+                'avg_to_first_attention_seconds' => $time['avg_to_first_attention'] === null ? null : (float) $time['avg_to_first_attention'],
+                'attention_sample' => (int) $time['attention_sample'],
+                'avg_from_reception_to_first_resolution_seconds' => $time['avg_from_reception_to_first_resolution'] === null ? null : (float) $time['avg_from_reception_to_first_resolution'],
+                'reception_resolution_sample' => (int) $time['reception_resolution_sample'],
+                'avg_from_attention_to_first_resolution_seconds' => $time['avg_from_attention_to_first_resolution'] === null ? null : (float) $time['avg_from_attention_to_first_resolution'],
+                'attention_resolution_sample' => (int) $time['attention_resolution_sample'],
+            ],
             'task_states' => $taskStates,
             'current_snapshot' => array_map('intval', $snapshot),
         ];
