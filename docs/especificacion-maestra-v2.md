@@ -131,11 +131,13 @@ I = implementación identificada en código/documentación y evidencias previas 
 | V2-16 | Design System y componentes globales | P | `tailwind.config.js`, CSS por rol, `docs/design-system.md` |
 | V2-17 | Seguridad, accesibilidad y rendimiento integral | P | `docs/evidence/phase-5/accessibility-checks.md`; falta comprobación integral |
 | V2-18 | Especificaciones y backlog vigentes | P | `docs/product-backlog-reconstruido.md`, requisitos y decisiones existentes |
-| V2-19 | Validación final de los cuatro roles | V | Fase 5 cubre Responsable y Locador; falta regresión integral del producto final |
+| V2-19 | Validación final de los cuatro roles | V | Fase 5 V2 agrega recorridos y regresión técnica de los cuatro perfiles, incluido el flujo autenticado trabajador→CSI→Locador; quedan pendientes aceptación institucional y auditoría integral de Fases 6–7 |
 | V2-20 | Validación institucional y despliegue | V | `docs/entrega.md`; sin evidencia de aceptación/producción |
 | V2-F01 | Inventario, mantenimiento programado, SLA formal y otras ampliaciones | F | Alcance de esta especificación y decisiones previas |
 
-**Corte comprobado en repositorio:** Fase 5 del Responsable publicada. Evidencia reporta 70 pruebas, 1.730 aserciones, 20 escenarios analíticos aprobados, 77 capturas (46 Responsable y 31 Locador), comprobaciones básicas de accesibilidad y actualización histórica aislada. No equivale a certificación completa de WCAG ni validación con usuarios reales. `composer test` alcanzó 300 s; PHPUnit directo completó la suite. No se han reejecutado estas pruebas para redactar este documento.
+**Corte histórico documentado:** la Fase 5 del Responsable/Locador publicó 70 pruebas, 1.730 aserciones, 20 escenarios analíticos y 77 capturas. No equivale a certificación completa de WCAG ni validación con usuarios reales.
+
+**Actualización técnica V2 — Fase 5 transversal (11/12/2026):** la evidencia de pruebas, matriz E01–E26, CSP y visualización de cuatro perfiles se conserva en [`evidence/v2-phase-5-integracion/`](evidence/v2-phase-5-integracion/). Esta integración verifica técnicamente continuidades entre los cuatro perfiles; los resultados de la suite final se registran en `test-results.md`. No implica aceptación institucional ni da por ejecutada la Fase 6.
 
 ## 11. Decisiones abiertas
 

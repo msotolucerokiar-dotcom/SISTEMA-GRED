@@ -66,6 +66,7 @@ final class FakeWorkerCommunicationRepository implements WorkerCommunicationRepo
     }
 
     public function forManager(string $code): array { return []; }
+    public function pendingForManager(int $managerId, int $limit = 5): array { return ['items' => [], 'total' => 0]; }
     public function forWorker(string $code, int $workerId): array { return []; }
     public function forTechnician(string $code, int $technicianId): array { return []; }
 }

@@ -26,6 +26,7 @@
 - [`design-system-catalog.html`](design-system-catalog.html): galería estática, local y sintética que referencia CSS del producto.
 - [`../design-system/csi-soporte-gred-lambayeque/MASTER.md`](../design-system/csi-soporte-gred-lambayeque/MASTER.md) y [`design/locador/`](design/locador/): referencias históricas/secundarias subordinadas a la fuente vigente. [`design/responsable/especificacion-interfaces.md`](design/responsable/especificacion-interfaces.md) conserva los requisitos de presentación específicos del rol.
 - [`evidence/v2-phase-2-design-system/`](evidence/v2-phase-2-design-system/README.md): validación de Design System y comparación visual de la Fase 2.
+- [`evidence/v2-phase-4-trabajador/`](evidence/v2-phase-4-trabajador/README.md): evidencia técnica y visual sintética del portal del trabajador; no implica aceptación institucional.
 - [`notificaciones.md`](notificaciones.md): documentación especializada de avisos internos.
 - [`csi-workflow-plan.md`](csi-workflow-plan.md): contexto del modelo de colaboración CSI y tareas.
 
@@ -34,6 +35,7 @@
 | Ruta | Contenido | Alcance / cautela |
 |---|---|---|
 | [`evidence/phase-5/`](evidence/phase-5/README.md) | Resultados finales del Responsable/Locador, escenarios analíticos, capturas autenticadas, exportaciones y actualización histórica | Corte publicado en `bea0fe81`; accesibilidad básica, no certificación WCAG. No repetir la Fase 5 como parte de esta consolidación. |
+| [`evidence/v2-phase-5-integracion/`](evidence/v2-phase-5-integracion/diagnostico-inicial.md) | Auditoría de integración cuatro perfiles V2, E01–E26, pruebas, CSP, visuales autenticados y limitaciones | Distinta de la Fase 5 histórica del Responsable/Locador; evidencia sintética, no aceptación institucional. |
 | [`evidence/phase-4/`](evidence/phase-4/README.md) | Evidencias sintéticas de informes/exportaciones y regresión visual | Conservar como evidencia histórica de esa fase. |
 | [`evidence/phase-3/`](evidence/phase-3/README.md) | Evidencia visual del Responsable CSI | Conservar; criterios pueden haber evolucionado. |
 | [`evidencias-pruebas/`](evidencias-pruebas/README.md) | Evidencias de HU14–HU16, flujos, acceso y móvil | Corte 22/11; no reemplaza evidencia Fase 5 posterior. |
@@ -52,7 +54,7 @@
 - Código por capas: `src/Domain/`, `src/Application/`, `src/Infrastructure/`, `src/Presentation/`.
 - Migraciones versionadas: `database/migrations/`; semillas: `database/seeds/`.
 - Suite PHPUnit: `tests/Unit/` y `tests/Integration/`.
-- Evidencia Fase 5 identifica el último resultado final conocido del corte: 70 pruebas, 1.730 aserciones, 0 fallos. No se repitió durante esta fase documental.
+- `evidence/phase-5/` es evidencia histórica Responsable/Locador (70 pruebas, 1.730 aserciones). La validación transversal vigente está en `evidence/v2-phase-5-integracion/` y registra su propio resultado reproducible.
 
 ## Practicante CSI V1 — Fase 3
 

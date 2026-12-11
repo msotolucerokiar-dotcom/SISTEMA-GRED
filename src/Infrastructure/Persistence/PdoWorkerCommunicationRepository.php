@@ -123,6 +123,48 @@ final class PdoWorkerCommunicationRepository implements WorkerCommunicationRepos
         return $this->listForCase($code, null, null);
     }
 
+    public function pendingForManager(int $managerId, int $limit = 5): array
+    {
+        if (!$this->activeManagerCanReview($managerId)) {
+            throw new \InvalidArgumentException('No tienes permiso para revisar comunicaciones de trabajadores.');
+        }
+        $limit = max(1, min($limit, 20));
+        $count = $this->pdo->prepare("SELECT count(*) FROM request_history communication
+            WHERE communication.action = 'worker_communication'
+              AND NOT EXISTS (SELECT 1 FROM request_history review
+                WHERE review.request_id = communication.request_id
+                  AND review.action = 'worker_communication_reviewed'
+                  AND review.details->>'communication_id' = communication.id::text)");
+        $count->execute();
+        $total = (int) $count->fetchColumn();
+
+        $query = $this->pdo->prepare("SELECT communication.id, communication.details->>'communication_type' AS type,
+                communication.details->>'observation' AS observation, communication.created_at,
+                r.public_code, r.title, a.name AS area_name, requester.full_name AS requester_name,
+                technician.full_name AS technician_name
+            FROM request_history communication
+            JOIN requests r ON r.id = communication.request_id
+            JOIN areas a ON a.id = r.area_id
+            JOIN users requester ON requester.id = r.requester_id
+            LEFT JOIN request_assignments assignment ON assignment.request_id = r.id AND assignment.ended_at IS NULL
+            LEFT JOIN users technician ON technician.id = assignment.technician_id
+            WHERE communication.action = 'worker_communication'
+              AND NOT EXISTS (SELECT 1 FROM request_history review
+                WHERE review.request_id = communication.request_id
+                  AND review.action = 'worker_communication_reviewed'
+                  AND review.details->>'communication_id' = communication.id::text)
+            ORDER BY communication.created_at ASC, communication.id ASC
+            LIMIT :limit");
+        $query->bindValue('limit', $limit, PDO::PARAM_INT);
+        $query->execute();
+        $items = array_map(static function (array $row): array {
+            $row['id'] = (int) $row['id'];
+            return $row;
+        }, $query->fetchAll());
+
+        return ['items' => $items, 'total' => $total];
+    }
+
     public function forWorker(string $code, int $workerId): array
     {
         return $this->listForCase($code, 'worker', $workerId);
@@ -206,13 +248,21 @@ final class PdoWorkerCommunicationRepository implements WorkerCommunicationRepos
         $managers->execute(['history' => $historyId, 'message' => $message, 'target' => '/csi/requests/' . rawurlencode($code) . '#comunicaciones-trabajador', 'actor' => $actorId]);
 
         $technician = $this->pdo->prepare("INSERT INTO notifications (recipient_id, history_id, title, message, target_url)
-            SELECT u.id, :history, 'Mensaje de trabajador', :message, :target
+            SELECT u.id, :history, 'Mensaje de trabajador', :message,
+                CASE WHEN r.code = 'csi_manager' THEN :manager_target ELSE :technician_target END
             FROM request_assignments ra JOIN users u ON u.id = ra.technician_id
             JOIN roles r ON r.id = u.role_id
             WHERE ra.request_id = :request AND ra.ended_at IS NULL AND u.is_active = TRUE
               AND r.code IN ('technician', 'csi_manager') AND u.id <> :actor
             ON CONFLICT (recipient_id, history_id) DO NOTHING");
-        $technician->execute(['history' => $historyId, 'message' => $message, 'target' => '/technician/requests/' . rawurlencode($code) . '#comunicaciones-trabajador', 'request' => $requestId, 'actor' => $actorId]);
+        $technician->execute([
+            'history' => $historyId,
+            'message' => $message,
+            'manager_target' => '/csi/requests/' . rawurlencode($code) . '#comunicaciones-trabajador',
+            'technician_target' => '/technician/requests/' . rawurlencode($code) . '#comunicaciones-trabajador',
+            'request' => $requestId,
+            'actor' => $actorId,
+        ]);
     }
 
     private function notifyWorker(int $historyId, int $managerId, int $requestId, string $code): void

@@ -199,6 +199,7 @@ final class PdoManagementRepository implements ManagementRepository
                 $details['reason'] = trim($reason);
             }
             $this->history($requestId, $actorId, $previousId === false ? 'assigned' : 'reassigned', $details);
+            $this->syncWorkerCommunicationNotifications($requestId, $code, $previousId === false ? null : (int) $previousId, $technicianId);
             $this->pdo->commit();
             return true;
         } catch (Throwable $exception) {
@@ -258,6 +259,7 @@ final class PdoManagementRepository implements ManagementRepository
                         $details['reason'] = trim($reason);
                     }
                     $this->history($requestId, $actorId, $previousId === false ? 'assigned' : 'reassigned', $details);
+                    $this->syncWorkerCommunicationNotifications($requestId, $code, $previousId === false ? null : (int) $previousId, $technicianId);
                 }
             }
             $this->pdo->commit();
@@ -266,6 +268,37 @@ final class PdoManagementRepository implements ManagementRepository
             if ($this->pdo->inTransaction()) { $this->pdo->rollBack(); }
             throw $exception;
         }
+    }
+
+    private function syncWorkerCommunicationNotifications(int $requestId, string $code, ?int $previousTechnicianId, int $technicianId): void
+    {
+        if ($previousTechnicianId !== null && $previousTechnicianId !== $technicianId) {
+            $retarget = $this->pdo->prepare("UPDATE notifications n SET target_url = '/dashboard'
+                FROM request_history communication
+                WHERE n.history_id = communication.id AND n.recipient_id = :previous
+                  AND communication.request_id = :request AND communication.action = 'worker_communication'");
+            $retarget->execute(['previous' => $previousTechnicianId, 'request' => $requestId]);
+        }
+
+        $message = $this->pdo->prepare("INSERT INTO notifications (recipient_id, history_id, title, message, target_url)
+            SELECT u.id, communication.id, 'Mensaje de trabajador', 'Hay una comunicación pendiente en una solicitud asignada.',
+                CASE WHEN role.code = 'csi_manager' THEN :manager_target ELSE :technician_target END
+            FROM request_history communication
+            JOIN users u ON u.id = :technician AND u.is_active = TRUE
+            JOIN roles role ON role.id = u.role_id AND role.code IN ('technician', 'csi_manager')
+            WHERE communication.request_id = :request AND communication.action = 'worker_communication'
+              AND NOT EXISTS (SELECT 1 FROM request_history review
+                WHERE review.request_id = communication.request_id
+                  AND review.action = 'worker_communication_reviewed'
+                  AND review.details->>'communication_id' = communication.id::text)
+            ON CONFLICT (recipient_id, history_id) DO UPDATE SET title = EXCLUDED.title,
+                message = EXCLUDED.message, target_url = EXCLUDED.target_url, read_at = NULL");
+        $message->execute([
+            'manager_target' => '/csi/requests/' . rawurlencode($code) . '#comunicaciones-trabajador',
+            'technician_target' => '/technician/requests/' . rawurlencode($code) . '#comunicaciones-trabajador',
+            'technician' => $technicianId,
+            'request' => $requestId,
+        ]);
     }
 
     private function applyTaskTransferPolicy(int $requestId, int $toTechnicianId, string $targetRoleCode, int $actorId, string $reason, array $taskPolicies): bool
@@ -433,6 +466,7 @@ final class PdoManagementRepository implements ManagementRepository
             $this->pdo->prepare('INSERT INTO request_assignments (request_id, technician_id, assigned_by) VALUES (:request, :technician, :actor)')
                 ->execute(['request' => $request['id'], 'technician' => $technicianId, 'actor' => $technicianId]);
             $this->history((int) $request['id'], $technicianId, 'self_assigned', ['technician_id' => $technicianId]);
+            $this->syncWorkerCommunicationNotifications((int) $request['id'], $code, null, $technicianId);
             $this->pdo->commit();
             return true;
         } catch (Throwable $exception) {
@@ -518,6 +552,7 @@ final class PdoManagementRepository implements ManagementRepository
                 'previous_technician_id' => $previousId === false ? null : (int) $previousId,
                 'reason' => $reason,
             ]);
+            $this->syncWorkerCommunicationNotifications($requestId, $code, $previousId === false ? null : (int) $previousId, $toTechnicianId);
             $this->pdo->commit();
             return 'transferred';
         } catch (Throwable $exception) {
@@ -570,6 +605,7 @@ final class PdoManagementRepository implements ManagementRepository
                     'transfer_batch' => '1',
                     'batch_size' => (string) count($codes),
                 ]);
+                $this->syncWorkerCommunicationNotifications($requestId, $code, $previousId === false ? null : (int) $previousId, $toTechnicianId);
             }
             $this->pdo->commit();
             return 'transferred';

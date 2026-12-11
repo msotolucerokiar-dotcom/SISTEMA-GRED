@@ -9,6 +9,7 @@ use App\Infrastructure\Persistence\PdoManagementRepository;
 use App\Infrastructure\Persistence\PdoInsightsRepository;
 use App\Infrastructure\Persistence\PdoAssignedRequestRepository;
 use App\Infrastructure\Persistence\PdoRequestRepository;
+use App\Infrastructure\Persistence\PdoWorkerCommunicationRepository;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
@@ -34,6 +35,7 @@ final class CsiManagementFlowTest extends TestCase
                 $emails[] = $email;
             }
             $code = $container->get(PdoRequestRepository::class)->create($users[0], $area, '=SUM(1,2) Sin Internet', 'No hay Internet en la oficina principal.', []);
+            self::assertTrue($container->get(PdoWorkerCommunicationRepository::class)->recordOwn($code, $users[0], 'urgent_follow_up', 'El trabajador solicita seguimiento sintético.'));
             $workerCookie = $this->login($emails[0], $password);
             [$status] = $this->request('GET', '/csi/requests', '', $workerCookie);
             self::assertSame(403, $status);
@@ -82,6 +84,11 @@ final class CsiManagementFlowTest extends TestCase
             self::assertStringContainsString('href="/assets/app.css?v=', $managerDashboard);
             self::assertStringContainsString('event=resolved%2Cretrospective_resolved', $managerDashboard);
             self::assertStringContainsString('Solicitudes que requieren mi intervenci&oacute;n', $managerDashboard);
+            self::assertStringContainsString('Mensajes de trabajadores pendientes', $managerDashboard);
+            self::assertStringContainsString('Comunicaciones por revisar, sin necesidad de buscar cada expediente.', $managerDashboard);
+            self::assertStringContainsString('/csi/requests/' . $code . '#comunicaciones-trabajador', $managerDashboard);
+            self::assertStringContainsString('/assets/csp-interactions.js?v=', $managerDashboard);
+            self::assertDoesNotMatchRegularExpression('/<script\b(?![^>]*\bsrc=)[^>]*>/i', $managerDashboard);
             self::assertStringNotContainsString('Ã', $managerDashboard);
             self::assertStringNotContainsString('De la solicitud al resultado', $managerDashboard);
             self::assertStringContainsString('Actividad reciente', $managerDashboard);
@@ -168,6 +175,8 @@ final class CsiManagementFlowTest extends TestCase
             self::assertStringContainsString('href="/csi/requests/' . $code . '?return=', $list);
             self::assertStringContainsString('> Registrar solicitud</a>', $list);
             self::assertStringContainsString('id="manager-global-search"', $list);
+            self::assertStringContainsString('data-submit-on-change', $list);
+            self::assertStringNotContainsString('onchange=', $list);
             self::assertStringContainsString('#asignar-responsable', $list);
             self::assertStringContainsString('#clasificar-solicitud', $list);
             self::assertStringContainsString('#priorizar-solicitud', $list);
@@ -310,6 +319,7 @@ final class CsiManagementFlowTest extends TestCase
             self::assertStringContainsString('<h1>Informes</h1>', $report);
             self::assertStringContainsString('id="report-period"', $report);
             self::assertStringContainsString('Rango personalizado', $report);
+            self::assertStringContainsString('data-open-report-period', $report);
             self::assertStringContainsString('Exportar reporte', $report);
             self::assertStringContainsString('class="manager-sidebar"', $report);
             self::assertStringContainsString('href="/csi/reports" aria-current="page"', $report);

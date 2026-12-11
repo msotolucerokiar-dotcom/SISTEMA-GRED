@@ -44,6 +44,7 @@ final class TechnicianFlowTest extends TestCase
             [$status, $detail] = $this->request('GET', '/technician/requests/' . $code, '', $technician);
             self::assertSame(200, $status);
             self::assertStringContainsString('Acontecimientos de la solicitud', $detail);
+            self::assertStringContainsString('/assets/csp-interactions.js?v=', $detail);
             preg_match('/name="_csrf" value="([a-f0-9]+)"/', $detail, $match);
             $csrf = $match[1] ?? '';
             self::assertNotSame('', $csrf);

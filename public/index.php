@@ -288,6 +288,7 @@ if ($path === '/dashboard') {
         ]);
         $managerAttention = $insights->attentionNeeded(5);
         $managerImpediments = $insights->waitingImpediments(5);
+        $managerPendingCommunications = $container->get(WorkerCommunicationRepository::class)->pendingForManager($user->id, 5);
         $managerWorkload = $insights->technicianWorkload();
         $managerValidationCount = count($container->get(TaskRepository::class)->pendingValidationGlobal());
         if (($_GET['section'] ?? null) === 'team') {

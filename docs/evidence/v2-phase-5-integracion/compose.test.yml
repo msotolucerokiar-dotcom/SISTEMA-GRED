@@ -1,0 +1,28 @@
+services:
+  app:
+    environment:
+      DB_NAME: gred_v2_phase5_test
+      DB_USER: gred_phase5_test
+      DB_PASSWORD: ${PHASE5_TEST_DB_PASSWORD:?Set PHASE5_TEST_DB_PASSWORD for this disposable Compose stack}
+    command: ["sh", "-lc", "mkdir -p storage/private && chown -R www-data:www-data storage/private && composer install --no-interaction && php bin/migrate.php && php-fpm -F"]
+    volumes: !override
+      - ./:/var/www/app
+      - type: tmpfs
+        target: /var/www/app/storage/private
+  db:
+    environment:
+      POSTGRES_DB: gred_v2_phase5_test
+      POSTGRES_USER: gred_phase5_test
+      POSTGRES_PASSWORD: ${PHASE5_TEST_DB_PASSWORD:?Set PHASE5_TEST_DB_PASSWORD for this disposable Compose stack}
+    ports: !override []
+    volumes: !override []
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gred_phase5_test -d gred_v2_phase5_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  web:
+    ports: !override
+      - "127.0.0.1:18085:80"

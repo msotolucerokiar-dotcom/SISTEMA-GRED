@@ -59,5 +59,4 @@ $pageUrl = static fn (int $number): string => '/csi/users?' . http_build_query([
     </section>
     <?php endif; ?>
 
-<script>document.querySelectorAll('[data-user-row]').forEach(function(button){button.addEventListener('click',function(){var row=document.getElementById(button.dataset.userRow);if(!row)return;var expanded=button.getAttribute('aria-expanded')==='true';row.hidden=expanded;button.setAttribute('aria-expanded',expanded?'false':'true');});});</script>
 <?php require __DIR__ . '/partials/manager-shell-close.php'; ?>

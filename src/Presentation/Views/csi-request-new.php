@@ -23,7 +23,7 @@ $canAssign = $user->can('request.assign');
     <input type="hidden" name="_submission_token" value="<?= $e($submissionToken) ?>">
     <fieldset class="manager-form-section"><legend>Trabajador y recepción</legend><p class="manager-form-section__help">Indica quién reportó el problema y cómo llegó el aviso al CSI.</p><div class="grid gap-4 sm:grid-cols-2">
       <label class="block text-sm font-semibold">Solicitante real
-        <select id="csi-requester" name="requester" required class="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3">
+        <select id="csi-requester" name="requester" required data-sync-area class="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3">
           <option value="">Selecciona un trabajador activo</option>
           <?php foreach ($workers as $worker): ?>
             <option value="<?= (int) $worker['id'] ?>" data-area="<?= (int) ($worker['area_id'] ?? 0) ?>" <?= (string) ($form['requester'] ?? '') === (string) $worker['id'] ? 'selected' : '' ?>><?= $e($worker['name']) ?></option>
@@ -108,13 +108,4 @@ $canAssign = $user->can('request.assign');
       <a href="/csi/requests" class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 font-semibold text-slate-700">Cancelar</a>
     </div>
   </form>
-<script>
-document.getElementById('csi-requester')?.addEventListener('change', e => {
-  const areaId = e.target.selectedOptions[0]?.dataset.area;
-  const areaSelect = document.getElementById('csi-area');
-  if (areaId && areaId !== '0' && areaSelect && [...areaSelect.options].some(o => o.value === areaId)) {
-    areaSelect.value = areaId;
-  }
-});
-</script>
 <?php require __DIR__ . '/partials/manager-shell-close.php'; ?>

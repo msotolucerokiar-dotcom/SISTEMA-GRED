@@ -100,7 +100,7 @@ Desde `/csi/requests`, el responsable puede buscar por código o asunto y filtra
 
 ## Estado del proyecto
 
-El corte funcional de referencia es `main` `bea0fe81f3af1485dbc53929e563a35fe818cac2`: contiene autenticación, administración de acceso, flujos de solicitudes, atención CSI, colaboración con practicantes, historial, búsqueda, informes y exportaciones. La verificación de la Fase 5 del Responsable CSI quedó documentada en `docs/evidence/phase-5/`.
+La base de referencia para la consolidación V2 fue `main` `28156419d63846c52d37442dfa7d626094c811fc`. El producto incluye autenticación, administración de acceso, flujos de solicitudes, atención CSI, tareas de practicantes, autoservicio del trabajador, historial, búsqueda, informes y exportaciones. La antigua Fase 5 del Responsable/Locador se documenta en `docs/evidence/phase-5/`; la integración transversal V2 de cuatro perfiles, CSP y recorridos visuales se documenta en `docs/evidence/v2-phase-5-integracion/`.
 
 La **Especificación Maestra V2 es una referencia estratégica de trabajo, no una aprobación institucional**. La base del Design System para Responsable CSI y Locador CSI se consolidó técnicamente en la Fase 2; sus evidencias, verificaciones y límites están en `docs/evidence/v2-phase-2-design-system/`. Las mejoras de experiencia para practicantes y trabajadores, la validación integral, la aceptación institucional y la entrega permanecen sujetas a sus fases y aprobaciones documentadas. La guía de operación local en `docs/entrega.md` no acredita un despliegue en producción.
 

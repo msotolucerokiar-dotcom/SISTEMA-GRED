@@ -15,6 +15,9 @@ interface WorkerCommunicationRepository
     /** @return list<array<string,mixed>> */
     public function forManager(string $code): array;
 
+    /** @return array{items:list<array<string,mixed>>,total:int} */
+    public function pendingForManager(int $managerId, int $limit = 5): array;
+
     /** @return list<array<string,mixed>> */
     public function forWorker(string $code, int $workerId): array;
 

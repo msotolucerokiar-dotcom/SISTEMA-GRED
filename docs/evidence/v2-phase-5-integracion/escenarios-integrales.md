@@ -1,0 +1,34 @@
+# Escenarios integrales E01–E26
+
+Evidencia funcional sintética de Fase 5 V2. Salvo donde se indica “parcial”, los resultados se observan en pruebas de integración/persistencia referenciadas; los escenarios se componen de fixtures de prueba y no de datos institucionales. `CrossProfileFlowTest` autentica sesiones separadas de trabajador, Responsable CSI y Locador en un mismo caso.
+
+| ID | Precondición y actores | Operación comprobada | Esperado / observado | Evidencia | Estado |
+|---|---|---|---|---|---|
+| E01 | Caso propio; trabajador, CSI, técnico | Registro → clasificación/asignación → inicio/solución → consulta de solución | Código, asignación, actividad y solución coherentes en cada sesión | `CrossProfileFlowTest`, `TechnicianFlowTest` | Aprobado |
+| E02 | Actor autorizado para registro por terceros | Registro conserva solicitante y registrador y no autoasigna | Autoría/ámbito separados | `PdoLocadorActionsTest::testThirdPartyRegistrationPreservesRequesterAndRegistrarWithoutAssignment` | Aprobado |
+| E03 | Capturista autorizado; fecha efectiva distinta de hoy | Registro rápido y retrospectivo | Canal, autoría y fechas quedan trazables | `PdoLocadorActionsTest::testEmailChannelRetrospectiveEntriesPersonalReportAndAuthorizedClose` | Aprobado |
+| E04 | CSI con permiso de atención propia | Responsable se asigna y registra atención | Evento atribuido al CSI | `ResponsableCsiFlowTest` (incrementos B/C) | Aprobado |
+| E05 | Técnico con `request.self_assign` | Autoasignación de caso elegible | Concede solo por permiso y disponibilidad | `ResponsableCsiFlowTest::testIncrementBOperationsWaitingRetrospectiveAvailabilityAndSelfAssign` | Aprobado |
+| E06 | Técnico sin permiso / permiso revocado | Intento posterior de autoasignar | Denegado por autorización de servidor | `CsiOperationalFlowTest::testAssistedRegistrationSelfAssignRequiresDelegatedPermission`, pruebas de permisos | Aprobado |
+| E07 | Técnico asignado | Inicia, declara espera y reanuda | Estado e historial reflejan transiciones | `PdoLocadorActionsTest::testWaitResumeNotesQuickResolutionAndReopenKeepHistoryPrivate` | Aprobado |
+| E08 | Técnico no disponible y solicitud asignada | Bloqueo de asignación no disponible y reasignación individual | Destino inválido rechazado; asignación anterior deja de tener acceso activo | `PdoManagementRepositoryTest::testUnavailableTechnicianCannotReceiveAssignmentsOrTransfers`, `PdoAssignedRequestRepositoryTest` | Aprobado |
+| E09 | Solicitudes con tareas abiertas | Transferencia por lote con decisiones completas e incompletas | Operación atómica; exige política por tarea | `PdoManagementRepositoryTest::testBatchTransferIsAtomicAndSupportsDifferentTaskDecisionsAcrossRequests`, flujo CSI | Aprobado |
+| E10 | Técnico supervisor y practicante supervisado | Delegación, entrega y validación | Tarea autorizada; principal se mantiene asignado | `PdoTaskRepositoryTest::testDelegationValidationAndReassignmentKeepPrincipalAssignment` | Aprobado |
+| E11 | Tarea enviada | Devolución, corrección y reenvío | Estado, observación y avisos correctos | mismo test de `PdoTaskRepositoryTest` | Aprobado |
+| E12 | Participación comunicada al supervisor | Registro supervisado | Autor es el supervisor; no finge envío del practicante | `PdoTaskRepositoryTest::testSupervisorRecordsVerifiedParticipationAsSupervisorWithoutPretendingInternSubmitted` | Aprobado |
+| E13 | Dos practicantes supervisados en un caso | Delegaciones múltiples y trabajos separados | Cada practicante ve solo su tarea; ambas deben completarse antes de resolver | `PdoTaskRepositoryTest::testDelegationValidationAndReassignmentKeepPrincipalAssignment` | Aprobado |
+| E14 | Solicitud con tarea abierta | Intentar resolución antes de validación | Se rechaza hasta completar las tareas | `PdoTaskRepositoryTest::testFinishedRequestRejectsPendingTaskActions`, prueba de delegación | Aprobado |
+| E15 | Trabajador registra seguimiento urgente | CSI recibe, revisa y el trabajador ve respuesta | Lectura de aviso no sustituye revisión; cola mantiene pendientes | `PdoWorkerCommunicationRepositoryTest`, `CsiManagementFlowTest` | Aprobado |
+| E16 | Caso resuelto; problema persiste | CSI revisa; acción técnica autorizada reabre | Revisión no reabre por sí sola; acción explícita cambia estado | `PdoWorkerCommunicationRepositoryTest::testMessagesArePrivateReviewableNotifiedAndDoNotChangeRequestState` | Aprobado |
+| E17 | Caso abierto y solicitud de cancelación | CSI revisa y decide continuar | Mensaje no cancela automáticamente el caso | mismo test de comunicaciones | Aprobado |
+| E18 | Comunicación pendiente equivalente | Segundo envío duplicado | Rechazado mientras haya mensaje pendiente | mismo test de comunicaciones | Aprobado |
+| E19 | Comunicación anterior revisada | Nuevo seguimiento legítimo | Aceptado como nuevo evento pendiente | mismo test de comunicaciones | Aprobado |
+| E20 | Token de idempotencia repetido | Reintentar registro | Devuelve caso original y limpia temporal de segundo intento | `CreateRequestTest::testDuplicateSubmissionReturnsOriginalCodeAndRemovesItsTemporaryFiles` | Aprobado |
+| E21 | Recursos ajenos de solicitudes/tareas/informes/archivos | Acceso cruzado por actor de menor alcance | Not found/forbidden sin exponer contenido | `WorkerRequestFlowTest`, `CsiOperationalFlowTest`, `CanAccessTest`, `InsightsUseCasesTest` | Aprobado |
+| E22 | Sesión autenticada | Desactivar cuenta y volver a pedir recurso privado | Sesión deja de autorizar; historia se conserva | `SessionRevocationTest::testExistingSessionFollowsRoleChangeAndIsRevokedAfterDeactivation` | Aprobado |
+| E23 | Caso reasignado con mensaje sin revisar | Técnico anterior y nuevo consultan y reciben aviso | Anterior pierde acceso y enlace queda en dashboard; destinatario actual recibe destino según rol | `PdoAssignedRequestRepositoryTest`, `PdoWorkerCommunicationRepositoryTest::testPendingMessagesFollowTheCurrentAssignmentAndOldNotificationLinksAreRetargeted` | Aprobado |
+| E24 | Usuario con contraseña inicial o vigente | Cambio/restablecimiento autorizado | Se exige cambio inicial; reset invalida sesión anterior | `UserCreationFlowTest`, `ResponsableCsiFlowTest` | Aprobado |
+| E25 | Datos sintéticos con filtros, eventos y reaperturas | Comparar conteos, actividad, reportes y exportaciones | Unidades/denominadores aplican definiciones actuales y filtros | `PdoInsightsRepositoryTest`, `InsightsUseCasesTest`, `CsiManagementFlowTest` | Aprobado |
+| E26 | Notificaciones para cuatro perfiles | Listar/abrir/leer y comprobar destino/propiedad | Solo destinatario abre; destinos por rol y asignación vigente | `PdoNotificationRepositoryTest`, persistencia de comunicaciones, navegador autenticado | Aprobado |
+
+La matriz prueba el comportamiento técnico observable. No representa aprobación de reglas institucionales, política de retención, SLA o aceptación de usuario final.
