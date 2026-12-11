@@ -1,4 +1,4 @@
 /* The technician workspace owns layout and navigation. These rules are limited to its forms. */
-.tech-app .tech-main input,.tech-app .tech-main select,.tech-app .tech-main textarea{border-color:#dce2de}
-.tech-app .tech-main input:focus-visible,.tech-app .tech-main select:focus-visible,.tech-app .tech-main textarea:focus-visible{outline:3px solid #287d76;outline-offset:2px}
+.tech-app .tech-main input,.tech-app .tech-main select,.tech-app .tech-main textarea{border-color:var(--ds-color-border)}
+.tech-app .tech-main input:focus-visible,.tech-app .tech-main select:focus-visible,.tech-app .tech-main textarea:focus-visible{outline:3px solid var(--ds-color-service);outline-offset:2px}
 .tech-app .tech-main button{cursor:pointer}

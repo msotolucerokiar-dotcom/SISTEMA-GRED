@@ -1,22 +1,4 @@
-/* Sistema GRED — identidad funcional compartida con el panel técnico */
-:root {
-  --csi-ink: #17263C;
-  --csi-primary: #123B70;
-  --csi-primary-hover: #102F5B;
-  --csi-secondary: #1D5BBF;
-  --csi-petrol: #0F766E;
-  --csi-petrol-hover: #0B625D;
-  --csi-accent: #0F766E;
-  --csi-mineral: #F1F5F9;
-  --csi-paper: #F5F7FB;
-  --csi-surface: #FFFFFF;
-  --csi-muted: #52637A;
-  --csi-line: #DEE5EE;
-  --csi-focus: #1D5BBF;
-  --csi-soft-blue: #EAF1FC;
-  --csi-warning-surface: #FFF3DE;
-  --csi-warning-ink: #8A5600;
-}
+/* CSI component styles consume the shared tokens from app.css. */
 body.manager-panel {
   background: var(--csi-paper);
   color: var(--csi-ink);
@@ -28,7 +10,7 @@ body.manager-panel {
   border-right: 1px solid var(--csi-line);
 }
 .manager-panel .manager-sidebar__nav a[aria-current="page"] {
-  background: #EAF1FC;
+  background: var(--ds-color-nav-active);
   box-shadow: inset 3px 0 var(--csi-secondary);
   color: var(--csi-secondary);
 }
@@ -78,7 +60,7 @@ body.manager-panel {
   align-items: center;
   min-height: 40px;
   padding: 8px 14px;
-  border: 1px solid #c8d5ce;
+  border: 1px solid var(--ds-color-border);
   border-radius: 6px;
   background: #fff;
   color: var(--csi-petrol);
@@ -87,7 +69,7 @@ body.manager-panel {
   text-decoration: none;
 }
 .manager-panel .csi-retro-link:hover {
-  background: #edf3ef;
+  background: var(--ds-color-success-soft);
 }
 .manager-panel .manager-impediments {
   background: var(--csi-surface);
@@ -121,12 +103,12 @@ body.manager-panel {
 .manager-panel .manager-trends footer a,.manager-panel .manager-help-grid a { color:var(--csi-petrol); font-weight:600; text-decoration:underline; }
 .manager-panel .manager-help-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
 .manager-panel .manager-help-grid ul { display:grid; gap:10px; margin-top:12px; padding-left:20px; list-style:disc; }
-.manager-panel .manager-intervention__validation { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin:12px 0; padding:12px 14px; border:1px solid #d8e5f1; border-radius:10px; background:#f3f8fc; color:var(--csi-ink); font-size:13px; }
+.manager-panel .manager-intervention__validation { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin:12px 0; padding:12px 14px; border:1px solid var(--ds-color-border); border-radius:10px; background:var(--ds-color-info-soft); color:var(--csi-ink); font-size:13px; }
 .manager-panel .manager-intervention__validation span { color:var(--csi-muted); }
 .manager-panel .manager-intervention__validation a { margin-left:auto; color:var(--csi-petrol); font-weight:700; text-decoration:underline; }
 .manager-panel .manager-institution { border-color:var(--csi-line); }
 .manager-panel .manager-institution>div+div { border-color:var(--csi-line); }
-.manager-panel .manager-institution>div>span { border-color:var(--csi-line); background:#EAF3FA; color:var(--csi-primary); }
+.manager-panel .manager-institution>div>span { border-color:var(--csi-line); background:var(--ds-color-nav-hover); color:var(--csi-primary); }
 .manager-panel .manager-institution strong { color:var(--csi-ink); }
 .manager-panel .manager-institution small { color:var(--csi-muted); }
 .manager-panel .manager-institution-footer { border-color:var(--csi-line); }
@@ -135,7 +117,7 @@ body.manager-panel {
 .manager-panel .manager-sidebar__group p { color:var(--csi-muted); }
 .manager-panel .manager-sidebar__submenu summary { color:var(--csi-ink); }
 .manager-panel .manager-sidebar__submenu summary svg { width:20px; height:20px; flex:none; color:var(--csi-muted); }
-.manager-panel .manager-sidebar__nav-summary { color:var(--csi-ink); background:#EAF3FA; }
+.manager-panel .manager-sidebar__nav-summary { color:var(--csi-ink); background:var(--ds-color-nav-hover); }
 .manager-panel.manager-tech-page .manager-content.tech-main { width:auto; max-width:none; margin:0; }
 @media (max-width: 1199px) {
   .manager-panel .manager-shell,
@@ -147,7 +129,7 @@ body.manager-panel {
     flex-wrap: wrap;
     gap: 10px;
   }
-  .manager-panel .manager-sidebar__nav-summary { display:flex; justify-content:space-between; padding:10px 12px; border:1px solid var(--csi-line); border-radius:8px; color:var(--csi-ink); background:#EAF3FA; font-weight:700; cursor:pointer; }
+  .manager-panel .manager-sidebar__nav-summary { display:flex; justify-content:space-between; padding:10px 12px; border:1px solid var(--csi-line); border-radius:8px; color:var(--csi-ink); background:var(--ds-color-nav-hover); font-weight:700; cursor:pointer; }
   .manager-panel .manager-sidebar__nav { display:grid; gap:12px; overflow:visible; padding-top:8px; }
   .manager-panel .manager-sidebar__group { display:grid; }
   .manager-panel .manager-sidebar__group p { display:block; }

@@ -8,8 +8,8 @@
 
 | Fase | Propósito y alcance | Estado en el corte | Puerta de salida |
 |---|---|---|---|
-| 1. Consolidación documental | Integrar V2, individualizar trazabilidad, actualizar backlog, decisiones, inventario por perfil, AGENTS, índice, roadmap y README; comprobar que el cambio sea documental. | En curso en esta rama; no implementar requisitos. | Archivos trazables, referencias válidas, diff sin archivos funcionales, commit documental local. Publicar en `main` solo con autorización expresa y revisión limpia. |
-| 2. Design System | Resolver DV2-04; una fuente visual documentada, tokens y componentes compartidos; evaluar contraste y verificar los paneles existentes. | Pendiente. No reconstruir paneles ya aprobados. | Decisiones visuales documentadas; validación visual/responsive autenticada de Responsable y Locador; regresión sin alterar permisos ni flujos. |
+| 1. Consolidación documental | Integrar V2, trazabilidad, backlog, decisiones, inventario, AGENTS, índice, roadmap y README; verificar que el cambio sea documental. | Completada y publicada en `main` en `e1a544e15d8c492e8dde0b371b7c017afbe2fd24`. | Cierre registrado en Git; no se alteró funcionalidad. |
+| 2. Design System | Resolver DV2-04; una fuente visual, tokens y patrones compartidos; evaluar contraste y verificar pantallas existentes. | Implementación y comprobaciones técnicas completadas en `feature/v2-design-system`; publicación pendiente del cierre Git. No se reconstruyeron paneles. | 70 pruebas/1.730 aserciones; build, contraste, catálogo y comparación visual autenticada responsive Responsable/Locador completados. Avisos CSP preexistentes documentados; no se declara auditoría WCAG integral. |
 | 3. Experiencia del practicante | Levantar requisitos con personas usuarias; definir límites, navegación, historias y criterios; contrastar con tareas/supervisión existentes; implementar solo brechas aprobadas. | Pendiente; la lógica de tareas ya existe y no debe duplicarse. | Requisitos y backlog aprobados; entrega/corrección, privacidad, historial, supervisión y regresión demostrados. |
 | 4. Experiencia del trabajador | Revisar autoservicio móvil, registro, progreso y solución; decidir si oficina predeterminada, impacto o persistencia del problema agregan valor; diseñar y cerrar solo cambios aceptados. | Pendiente; registro, adjuntos y consulta ya existen. | Criterios acordados, pruebas de acceso propio, flujos responsive y lenguaje claro; no abrir acceso a expedientes ajenos. |
 | 5. Integración transversal | Verificar continuidad entre los cuatro perfiles, permisos, navegación, asignaciones, tareas, notificaciones, historial y reportes. | Pendiente. Las verificaciones de Fase 5 de Responsable/Locador son evidencia previa conservada, no repetición del alcance completo. | Flujos entre roles, pruebas negativas, conteos/enlaces coherentes, datos sintéticos y matriz de trazabilidad actualizada. |
@@ -19,8 +19,8 @@
 
 ## Dependencias y control de cambios
 
-1. Cerrar la Fase 1 antes de comenzar trabajo de producto V2.
-2. Acordar DV2-04 y las decisiones de seguridad/roles antes de rediseñar interfaces o cambiar permisos.
+1. Fase 1 documental cerrada. La Fase 2 no inicia paneles de nuevos perfiles.
+2. DV2-04 queda resuelta como decisión visual de producto; no modifica permisos, rutas, reglas o identidad oficial.
 3. No iniciar el desarrollo del practicante ni del trabajador durante la Fase 1. Sus requisitos requieren levantamiento y aprobación, aunque las implementaciones base existan.
 4. El Product Owner debe priorizar historias y aprobar su sprint/fase; el orden anterior no asigna prioridad, fecha ni esfuerzo.
 5. Cada fase futura debe actualizar [`matriz-trazabilidad-funcional-v2.md`](matriz-trazabilidad-funcional-v2.md), [`product-backlog-reconstruido.md`](product-backlog-reconstruido.md), el registro de decisiones y las evidencias correspondientes.

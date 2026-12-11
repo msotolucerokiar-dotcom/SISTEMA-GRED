@@ -1,62 +1,103 @@
-# Sistema de diseño · CSI Soporte
+# Design System vigente — SISTEMA-GRED
 
-## Dirección visual
+**Estado:** fuente visual vigente desde la Fase 2. Paleta de producto; no constituye una declaración de identidad gráfica oficial de la GRED.
+**Fuente de tokens de ejecución:** [`src/Presentation/Assets/css/app.css`](../src/Presentation/Assets/css/app.css), bloque `:root` de `@layer base`.
+**Integración Tailwind:** [`tailwind.config.js`](../tailwind.config.js) consume las variables CSS; no debe duplicar sus valores.
+**Estilos de distribución:** `public/assets/manager-v1.css`, `technician-v1.css`, `technician-workspace.css` y `technician-forms.css` deben usar los tokens compartidos o aliases de perfil.
+**Catálogo:** [`design-system-catalog.html`](design-system-catalog.html), HTML local con datos sintéticos.
 
-La portada presenta la mesa de ayuda como un servicio público cercano y ordenado. El azul institucional domina las superficies y acciones; el dorado aparece solo en detalles discretos. La composición combina un encabezado compacto, una entrada clara al portal y tres pasos de atención. Estos colores son una paleta acordada para el sistema, no una declaración de colores corporativos oficiales.
+## Decisión DV2-04
 
-## Fundamentos
+Se adopta una base visual compartida con Azul institucional `#123B70`, Azul interactivo `#1D5BBF`, Verde petróleo `#0F766E`, fondo `#F5F7FB`, superficies blancas, texto `#17263C`, texto secundario `#52637A` y bordes `#DEE5EE`. Colores de estado semántico permanecen diferenciados y siempre se acompañan de una etiqueta textual. No se escoge una paleta corporativa oficial ni se cambia el nombre visible vigente.
 
-- **Color:** azul principal `#1D375C` para encabezados y botones; azul secundario `#3A699B` para enlaces y estados activos; celeste `#EAF3FA` para avisos; blanco `#FFFFFF` para tarjetas; gris `#F5F7FA` para el fondo; dorado `#D9AF32` como acento moderado. Los errores, éxitos y advertencias usan colores semánticos y texto explícito.
-- **Tipografía:** Manrope para encabezados y DM Sans para interfaz. Ambas se sirven desde Google Fonts; las familias del sistema son el fallback cuando no haya conexión.
-- **Espaciado:** escala base de 4 px, controles de al menos 48 px de alto, tarjetas con 20–24 px de padding, contenido con ancho máximo de 1280 px.
-- **Forma y profundidad:** radio de 8 px en controles, 16 px en tarjetas principales; bordes finos y sombras suaves reservadas para elevar superficies accionables.
-- **Iconos:** SVG lineales sencillos, acompañados por texto cuando la acción no sea obvia.
+La expresión aprobada visualmente para el Locador CSI se conserva mediante aliases de perfil sobre la misma escala de tokens. Graphite & Petroleum de la propuesta anterior y el tema Fira/navy del Master generado se marcan como referencias históricas, no como sistemas normativos paralelos. La interfaz operativa validada conserva el azul/petróleo compartido y su navegación propia. Responsable y Locador comparten fundamentos, tipografía y componentes, pero no están obligados a tener igual navegación.
 
-## Componentes y estados
+## Capas y reglas de tokens
 
-- **Botón primario:** azul institucional con texto blanco de alto contraste; hover oscurece la superficie. Foco visible de 2–3 px. El dorado no se usa como fondo principal de botones.
-- **Campos:** etiqueta persistente, altura mínima de 48 px, borde neutro y ayuda junto al control. Error combina texto explícito e indicador visual; no depende solo del color.
-- **Badges:** texto y color comparten el significado; no usar color como único indicador. Prioridad urgente puede sumar un icono.
-- **Tablas:** encabezados claramente separados, columnas que colapsan o se desplazan en móvil, filtros antes del listado, paginación con controles táctiles.
-- **Vacío/carga/error:** estado vacío con siguiente acción; carga con skeleton y texto accesible; error explica cómo reintentar y conserva los datos del formulario.
-- **Confirmación/toast:** confirmación para cambios irreversibles con acción descrita; toast breve con región `aria-live`, sin ocultar errores persistentes.
-- **Historial:** timeline cronológica con actor, evento y fecha legible; solución destacada como resultado.
-- **Métricas:** tarjetas de resumen en dashboard con etiqueta y valor, sin depender de mini gráficos para comunicar el dato.
+1. **Primitivos:** canales RGB cromáticos, escala de 4 px, tipografía, radios, sombras y tiempos de movimiento en el bloque `:root` de `app.css`.
+2. **Semánticos:** marca, acción, servicio, texto, fondo, superficie, borde, foco, éxito, advertencia y error. Los componentes no asignan significado directamente a un valor hexadecimal.
+3. **Componente:** aliases de botones, campos, tarjetas, tablas y navegación definidos en el mismo bloque. Las hojas de perfil pueden reasignar el alias de rol, no crear una paleta independiente.
 
-## Adaptación por rol
+La hoja fuente `src/Presentation/Assets/css/app.css` se compila a `public/assets/app.css` con `npm run build:css` o el perfil Docker `assets`. Todas las pantallas incluyen `app.css`; por eso los tokens están disponibles antes de las hojas por perfil. `public/assets/app.css` es artefacto generado y no se edita a mano. No descargar fuentes de Google ni añadir bibliotecas de iconos solo para el catálogo.
 
-Trabajador: acceso rápido a “Nueva solicitud”, seguimiento de estados y sus solicitudes recientes. Técnico: cola asignada, prioridades, antigüedad y acciones para actualizar estado. Responsable CSI: volumen por estado, asignación pendiente, filtros, reportes y administración. La navegación y el contenido se autorizan en servidor; ocultar un enlace nunca sustituye la autorización.
+### Valores primitivos y semánticos
 
-## Accesibilidad
+| Token | Valor | Uso |
+|---|---|---|
+| `--ds-color-brand` | `#123B70` | Identificación CSI y navegación institucional |
+| `--ds-color-action` | `#1D5BBF` | Acción primaria interactiva y foco |
+| `--ds-color-service` | `#0F766E` | Acciones de servicio / acento operativo |
+| `--ds-color-surface-soft` | `#E6F4F1` | Superficie suave de servicio |
+| `--ds-color-background` | `#F5F7FB` | Fondo de aplicación |
+| `--ds-color-surface` | `#FFFFFF` | Tarjetas y controles |
+| `--ds-color-text` | `#17263C` | Texto principal |
+| `--ds-color-text-muted` | `#52637A` | Texto secundario, etiquetas |
+| `--ds-color-text-subtle` | `#64748B` | Metadatos, solo cuando supera contraste AA |
+| `--ds-color-border` | `#DEE5EE` | Bordes y separadores |
+| `--ds-color-success` | `#15803D` | Éxito, acompañado de texto |
+| `--ds-color-warning` | `#92400E` | Advertencia, sobre superficie clara |
+| `--ds-color-danger` | `#B91C1C` | Error/destructivo, acompañado de texto |
+| `--ds-color-focus` | `#1D5BBF` | Indicador de foco visible |
 
-Diseño mobile-first, contraste objetivo WCAG AA, orden de tabulación natural, skip link, etiquetas asociadas, botones con área táctil de 44×44 px o mayor y `:focus-visible`. Respetar movimiento reducido para animaciones futuras. Los mensajes de validación deben anunciarse a tecnologías de asistencia.
+Neutrales/sombras específicas de datos deben usar los aliases definidos en el mismo bloque. No se usan degradados decorativos, transparencia de tipo glass, sombra fuerte ni animación de adorno. Movimiento reducido elimina animación y transición global. El gradiente existente en la tarjeta de atención del Locador es una pieza de identidad histórica validada y se conserva como excepción contextual; no debe generalizarse.
 
-## Aplicación y revisión
+### Tipografía, ritmo y forma
 
-UI UX Pro Max quedó instalado para Codex en `.agents/skills/ui-ux-pro-max/`. Su sistema visual persistido está en `design-system/csi-soporte-gred-lambayeque/MASTER.md` y recomienda estilo accesible y ético, paleta navy/azul de alto contraste, Fira Sans/Fira Code, foco claro, controles táctiles amplios y respeto por movimiento reducido. Usa ese archivo como fuente para páginas nuevas y revisa primero cualquier override bajo `design-system/csi-soporte-gred-lambayeque/pages/`.
+- **Inter Variable local** (archivo con licencia en `public/assets/fonts/`); fallbacks de sistema. No hay dependencia de Google Fonts.
+- `--ds-font-mono` es monoespaciada de sistema para códigos y metadatos. IBM Plex Mono no está instalada localmente, por lo que no se afirma que se sirva esa familia.
+- Espaciado: múltiplos base de 4 px (`--ds-space-1`…`--ds-space-12`); secciones usan escalones visuales más amplios.
+- Radios de control 6 px, tarjeta 8 px y panel 12 px; borde 1 px. Sombras solo para superficies elevadas o popovers.
+- Iconos: SVG inline lineales presentes en vistas y parciales. El inventario usa grosor/terminaciones coherentes con Lucide como dirección visual; no se importa el paquete Lucide ni se afirma compatibilidad de cada path. SVG decorativo usa `aria-hidden`; botón con solo icono requiere nombre accesible.
 
-Los tokens de la portada existente viven en `tailwind.config.js`; estilos globales en `src/Presentation/Assets/css/app.css`. Esa portada precede la instalación del skill; aplica el sistema persistido al rediseñarla y a las nuevas pantallas de producto.
+## Especificación del catálogo de componentes
 
-## Sprint 2: flujo de solicitudes
+Las implementaciones citadas son el patrón real observado al corte; los elementos no existentes se describen como patrones, no se agregan al producto solo por aparecer aquí.
 
-Las vistas de nueva solicitud, listado y detalle mantienen la paleta institucional ya presente. Se aplican las recomendaciones de UI UX Pro Max para formularios: etiquetas visibles, instrucciones junto al campo, errores vinculados por `aria-describedby`, foco claro y acciones de al menos 44 px. El listado ofrece estado textual y paginación; el detalle separa descripción y evidencias. La tabla permite desplazamiento horizontal en pantallas estrechas para conservar los encabezados y datos completos.
+| Componente | Propósito y anatomía | Variantes, estados y comportamiento | Accesibilidad y responsive | Implementación / estado |
+|---|---|---|---|---|
+| Botones | Acción textual; etiqueta, icono opcional y contexto. | Primario (crear/guardar), secundario (alternativa), terciario (enlace), destructivo (cancelación). Hover/focus/disabled; confirmación para acción irreversible. | `button`/`a` nativos, nombre claro, foco visible, objetivo táctil >=44 px; en móvil se apilan si falta espacio. | `manager-register`, `csi-list-create`, `tech-submit`, utilidades Tailwind; consolidados por tokens. |
+| Campos y fechas | Control con etiqueta persistente, valor y ayuda/error asociado. | Texto, búsqueda, select, fecha, textarea, file; vacío, válido, inválido, disabled. Error junto al campo y valor conservado. | `<label for>`, `aria-describedby`, `aria-invalid`; no usar placeholder como única etiqueta; ancho fluido. | Formularios PHP existentes, `technician-forms.css`; implementados, migración de estilos gradual. |
+| Checkbox y radio | Opción binaria o excluyente con texto visible. | Marcado, no marcado, disabled; grupo con leyenda; estado persistido al error. | Controles nativos y agrupación semántica (`fieldset/legend`); foco y target de 44 px. | Controles nativos de formularios; documentado, sin componente propietario equivalente. |
+| Búsqueda y filtros | Refinar un conjunto; filtros antes del resultado. | Búsqueda, selects, filtros expandibles, activos, limpieza y query persistida. | Formularios GET/POST según operación; labels y botón para ejecutar; en tablet/móvil envuelven o apilan. | `csi-list-filters.php`, `csi-report-filters.php`, filtros de técnico. |
+| Tabla y paginación | Comparar filas y navegar conjuntos. | Encabezados, orden únicamente donde está soportado, acciones por fila, vacío, paginación y cantidad. | `table/thead/th/scope`; scroll localizado o presentación móvil por tarjetas; nunca ocultar solo por recorte global. | Tablas CSI y `.tech-table`; componentes consolidados por tokens compartidos. |
+| Acciones contextuales | Operaciones secundarias de una fila/caso. | Menú nativo `<details>` con enlaces y control de permiso antes de renderizar; abierto/cerrado. | Nombre accesible del `summary`, teclado nativo y sin acciones hover-only. | `.csi-list-more`, `.manager-workload__more`; implementado. |
+| Tarjeta e indicador KPI | Resumen operativo con cifra, etiqueta y contexto. | Normal, enlace, alerta; número no reemplaza una descripción. | Orden de lectura lógico, cifra legible, target solo si toda la tarjeta enlaza. | `.manager-kpi`, `.tech-metrics`, tarjetas Tailwind; implementado. |
+| Etiquetas de estado/prioridad | Explicar situación de una solicitud o tarea. | Estado y prioridad semánticos; texto persistente, color de apoyo. | Nunca depender solo de color; contraste sobre fondo del badge. | Clases de vistas Responsable/Locador; paleta semántica preservada. |
+| Alerta y mensaje | Feedback persistente, claro y cercano al contexto. | Error, advertencia, éxito, información; texto y próxima acción si aplica. | `role=alert` para error urgente, `role=status` para éxito; no cerrar automáticamente avisos esenciales. | Mensajes PHP existentes y patrones Tailwind; parcialmente consolidados. |
+| Notificación/toast | Aviso dirigido y estado leído. | Campana, contador, menú, lista, vacío, sin leer. No incluye toast transitorio adicional. | `details/summary` y botón/enlace nativos; contador accesible; menú limita altura y desplaza internamente. | `notifications-bell.php`, `notifications-bell.js`, `.notification-bell*`; implementado. |
+| Diálogo/confirmación | Confirmar acción sensible, presentar formulario contextual. | Abierto, cerrado, invalidación, cancelar, confirmar. | Revisar foco inicial, escape, trampa/retorno de foco por cada diálogo antes de declarar AA; no usar pseudo-dialog no modal sin explicación. | `manager-action-dialogs.js`, `<dialog>`/disclosures de vistas; comprobación básica, audit pendiente. |
+| Dropdown y navegación | Acceder a secciones y acciones de cuenta. | Sidebar por perfil, topbar, menú perfil; activo explícito, colapsado/expandido. | `nav`, `aria-current=page`, botón disclosure con `aria-expanded`; teclado. Tablet/móvil no pierde navegación. | Parciales `manager-sidebar*`, `manager-topbar`, `technician-nav`; implementado, layout por rol. |
+| Breadcrumbs y encabezado | Ubicar página dentro del módulo y resumir propósito. | Ruta legible y título H1 único; acción principal al extremo disponible. | `nav aria-label=Breadcrumb`, último nodo actual; wrap/recorte que conserva nombre en estrecho. | `manager-topbar.php`, shell Locador; implementado. |
+| Pestañas | Alternar contexto dentro de una ruta/sección. | Seleccionada/no seleccionada; conservar URL/estado si es navegación. | Navegación por enlace cuando cambia ruta; `tablist` solo con teclado y patrón de tabs implementado. | Tabs de reportes/administración; su comportamiento debe verificarse por vista. |
+| Historial y timeline | Mostrar eventos cronológicos y autoría. | Actor, evento, fecha, observación; vacío o historial paginado. | Lista semántica ordenada, texto completo, iconos decorativos. | `request-history.php`, `manager-follow-up.php`, actividad Locador; implementado. |
+| Gráfico y leyenda | Resumir distribución o evolución con datos. | Series, leyenda, puntos y tabla/listado equivalente. | No depender solo del color; alternativa textual/cifras y resize del contenedor. | Reportes Responsable usa SVG/barras y tabla/lista de soporte; validado en Fase 5. |
+| Estados vacío/carga/error/éxito | Explicar resultado y continuación. | Vacío con acción; carga con indicador y texto; fallo con reintento y valores conservados; éxito anunciado. | Estado comunicado mediante texto/roles live; evitar skeleton permanente. | Vistas existentes; éxito/error y vacío implementados, skeleton no uniforme. |
+| Adjuntos | Elegir y consultar archivos según acceso al recurso. | Selector, lista, error de validación, descarga autorizada; archivo no accesible por URL pública directa. | Label, límite/formato junto al campo, mensaje vinculado, teclado. | Formularios worker y descarga privada; implementado en backend y UI. |
+| Ayuda contextual | Explicar tarea y resolver preguntas frecuentes. | Guía, vínculo de escalamiento; texto breve. | Encabezados y enlaces explícitos, no depender de tooltip hover. | `manager-help.php`; implementado. |
+| Perfil y opciones de cuenta | Presentar identidad autenticada, perfil, contraseña, logout. | Menú cerrado/abierto, avatar decorativo, sesión. | El control posee nombre, logout POST con CSRF, links claros, foco y Escape según nativo. | `profile.php`, `manager-topbar.php`, `technician-shell-open.php`; implementado. |
 
-## Movimiento con GSAP
+## Layouts por perfil
 
-La portada usa GSAP para una entrada breve del título, texto y acciones, y ScrollTrigger para mostrar las tarjetas al entrar en pantalla. Las animaciones solo se configuran con `prefers-reduced-motion: no-preference`; el contenido permanece visible por defecto. Los archivos minificados se sirven localmente desde `public/assets/` y se regeneran con `npm run build:motion` o con el servicio `tailwind` de Docker. `@gsap/react` está instalado para vistas React futuras; las páginas PHP actuales usan GSAP directamente.
+Los tokens de color/tipografía/forma y patrones de datos son compartidos. Responsable CSI conserva su sidebar de dirección y administración; Locador CSI conserva su navegación operacional y tema perfil. El trabajador y practicante aún no reciben rediseño en Fase 2; este documento solo describe patrones reutilizables para fases posteriores. Sus requisitos y pantallas existentes no se alteran.
 
-## Sprint 3: supervisión
+## Accesibilidad: evaluación y límites
 
-La lista global usa una tabla con encabezados y código enlazado; el detalle presenta primero la solicitud y sus evidencias, seguido de formularios separados para clasificación y asignación. Los campos mantienen etiquetas visibles, altura táctil de 48 px, foco de teclado y mensajes de error junto a la acción. El estado y la ausencia de clasificación o responsable se expresan con texto. La tabla puede desplazarse dentro de su contenedor en pantallas pequeñas para preservar todos los datos sin desplazar la página.
+Objetivo WCAG 2.2 AA. Pares de texto normal revisados con WCAG relative luminance por `node bin/check-design-tokens.cjs`: tinta `#17263C` sobre blanco 15.23:1; secundario `#52637A` sobre blanco 6.13:1; acción `#1D5BBF` sobre blanco 6.36:1; petróleo `#0F766E` sobre blanco 5.47:1; blanco sobre marca `#123B70` 11.14:1; advertencia `#92400E` sobre `#FFF3DE` 6.46:1. Todos superan 4.5:1 en esta comprobación. Los textos de estado deben emplear estos tonos de tinta, no el verde/amarillo claro como texto pequeño.
 
-## Sprint 4: atención técnica
+Evidencia base previa: `docs/evidence/phase-5/accessibility-checks.md` probó foco inicial, nombres de controles, idioma, landmarks, encabezados, movimiento reducido y alternativas de gráficos en pantallas seleccionadas. La Fase 2 repitió esas verificaciones en Edge autenticado para Responsable y Locador; detalles y límites constan en `docs/evidence/v2-phase-2-design-system/README.md`. Contraste de seis pares de tokens, todos los estados y componentes, todos los diálogos, lector de pantalla, foco retornante y pruebas con usuarios permanecen fuera de una declaración integral: **no se afirma conformidad WCAG completa**.
 
-La bandeja del técnico reutiliza la tabla y la navegación del responsable, con una página vacía que explica cuándo aparecerán casos. El detalle muestra el problema y sus evidencias antes de la acción disponible. La transición se expresa con un botón de texto claro y un formulario con etiquetas visibles, indicaciones y mensajes de error. La solución del trabajador aparece en una tarjeta separada con autor y fecha; no depende del color para comunicar que el caso fue resuelto.
+Verificaciones obligatorias para nuevas vistas: foco `:focus-visible` perceptible; navegación por teclado en orden visual; labels persistentes; objetivo táctil >=44 px; estado expresado con texto/icono más color; zoom/reflow sin corte; tabla con scroll interior; `prefers-reduced-motion`; mantener foco visible al abrir overlays. Evaluar cada breakpoint 320, 375, 768, 1024, 1280, 1440 px en vistas afectadas.
 
-## Sprint 5: historial y reportes
+## Incorporar componentes futuros
 
-El historial usa una lista semántica ordenada con nombre de la acción, actor, fecha y observación; los puntos de la línea temporal son decorativos y el texto comunica toda la información. La búsqueda usa filtros con etiquetas visibles y conserva los valores al paginar. El reporte combina tarjetas de métricas, barras con cifras escritas y una tabla equivalente para no depender del color ni del gráfico. Las exportaciones tienen botones de texto explícito y estados vacíos claros.
+1. Revisar Especificación Maestra, permisos del perfil y tokens de este documento; resolver contradicciones antes de diseñar.
+2. Preferir patrón/markup nativo y composición de clases existentes; no añadir librería sin una brecha demostrada.
+3. Definir variantes, hover/focus/active/disabled/error, texto accesible, comportamiento en anchos requeridos y vista sin datos.
+4. Añadir estilos en la hoja fuente correspondiente y referenciar tokens semánticos/componentes. Evitar hex/espaciados independientes; incluir los archivos generados cuando así lo requiera build.
+5. Documentar componente y captura sintética; comprobar teclado, contraste de estados y regresión de ambos perfiles antes de integrar.
 
-## Sprint 6: administración de acceso
+### Implementado, consolidado y futuro
 
-La lista de cuentas usa tarjetas legibles en móvil con nombre, correo y estado escrito. Cada cuenta tiene controles etiquetados para rol y estado, y una acción explícita para guardar. La cuenta propia informa por qué no presenta controles. Errores y confirmaciones se comunican con texto y roles accesibles, sin depender solo del color.
+- **Implementado:** layouts de Responsable/Locador, tablas, formularios, notificaciones, perfil, listas, historial y reportes en PHP/CSS/JS actuales.
+- **Consolidado en Fase 2:** tokens, integración Tailwind, tipografía local común, aliases cromáticos, documentación maestra y catálogo visual. Los layouts aprobados no se reconstruyen.
+- **Patrón documentado, no funcionalidad creada:** WCAG completa, navegación tabs con patrón ARIA completo por cada módulo, tabla universal reusable, estados de carga homogéneos, y experiencias de Practicante/Trabajador.

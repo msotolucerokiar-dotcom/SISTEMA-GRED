@@ -1,0 +1,3107 @@
+{
+  "role": "manager",
+  "origin": "http://127.0.0.1:18082",
+  "method": "Real Edge headless browser, form login, authenticated session; screenshots captured from rendered application.",
+  "keyboardFocus": {
+    "tag": "A",
+    "text": "Saltar al contenido",
+    "focusVisible": true,
+    "outlineStyle": "solid",
+    "outlineWidth": "3px",
+    "outlineColor": "rgb(29, 91, 191)"
+  },
+  "reducedMotion": {
+    "emulationApplied": true
+  },
+  "exports": {
+    "method": "Same-origin fetch in the authenticated Edge session",
+    "csvStatus": 200,
+    "csvType": "text/csv; charset=UTF-8",
+    "csvRows": 5,
+    "pdfStatus": 200,
+    "pdfType": "application/pdf",
+    "pdfBytes": 4753,
+    "pdfHeader": "%PDF-1.4"
+  },
+  "diagnostics": {
+    "consoleErrors": [
+      {
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "url": "http://127.0.0.1:18082/favicon.ico"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-EAG/gnF59+RLwyJELfTj38DnSj+V11pSIGOHsuMzjH8='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests/new"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/dashboard?section=team&tab=workload"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/dashboard?section=team&tab=workload&transfer_from=2"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-vQnWKQZEuumM60IedXgiVFwY/Dzi7bTapsrFKiR+Hko='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/users?tab=users"
+      },
+      {
+        "text": "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-vQnWKQZEuumM60IedXgiVFwY/Dzi7bTapsrFKiR+Hko='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/users?tab=roles"
+      },
+      {
+        "text": "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-vQnWKQZEuumM60IedXgiVFwY/Dzi7bTapsrFKiR+Hko='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/users?tab=catalog#areas"
+      },
+      {
+        "text": "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-vQnWKQZEuumM60IedXgiVFwY/Dzi7bTapsrFKiR+Hko='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/users?tab=audit"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests"
+      },
+      {
+        "text": "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-EAG/gnF59+RLwyJELfTj38DnSj+V11pSIGOHsuMzjH8='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests/new"
+      },
+      {
+        "text": "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-EAG/gnF59+RLwyJELfTj38DnSj+V11pSIGOHsuMzjH8='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests/new"
+      },
+      {
+        "text": "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-EAG/gnF59+RLwyJELfTj38DnSj+V11pSIGOHsuMzjH8='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests/new"
+      },
+      {
+        "text": "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-EAG/gnF59+RLwyJELfTj38DnSj+V11pSIGOHsuMzjH8='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests/new"
+      },
+      {
+        "text": "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-EAG/gnF59+RLwyJELfTj38DnSj+V11pSIGOHsuMzjH8='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/requests/new"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      },
+      {
+        "text": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.",
+        "url": "http://127.0.0.1:18082/csi/reports"
+      }
+    ],
+    "javascriptExceptions": [],
+    "failedRequests": []
+  },
+  "observations": [
+    {
+      "route": "/",
+      "title": "Tu trabajo sigue.\nNosotros resolvemos lo técnico.",
+      "viewport": 320,
+      "documentWidth": 320,
+      "bodyWidth": 320,
+      "horizontalOverflow": false,
+      "activeNavigation": null,
+      "managerShell": false,
+      "technicianShell": false,
+      "layoutMode": "standalone",
+      "identityText": "CSI · GRED\nSoporte tecnológico",
+      "responseStatus": 200,
+      "forms": 1,
+      "inputs": 3,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 0,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H2",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 0,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/",
+      "title": "Tu trabajo sigue.\nNosotros resolvemos lo técnico.",
+      "viewport": 375,
+      "documentWidth": 375,
+      "bodyWidth": 375,
+      "horizontalOverflow": false,
+      "activeNavigation": null,
+      "managerShell": false,
+      "technicianShell": false,
+      "layoutMode": "standalone",
+      "identityText": "CSI · GRED\nSoporte tecnológico",
+      "responseStatus": 200,
+      "forms": 1,
+      "inputs": 3,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 0,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H2",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 0,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/",
+      "title": "Tu trabajo sigue.\nNosotros resolvemos lo técnico.",
+      "viewport": 768,
+      "documentWidth": 753,
+      "bodyWidth": 753,
+      "horizontalOverflow": false,
+      "activeNavigation": null,
+      "managerShell": false,
+      "technicianShell": false,
+      "layoutMode": "standalone",
+      "identityText": "CSI · GRED\nSoporte tecnológico\nCentro de Sistemas de Información",
+      "responseStatus": 200,
+      "forms": 1,
+      "inputs": 3,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 0,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H2",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 0,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/",
+      "title": "Tu trabajo sigue.\nNosotros resolvemos lo técnico.",
+      "viewport": 1024,
+      "documentWidth": 1009,
+      "bodyWidth": 1009,
+      "horizontalOverflow": false,
+      "activeNavigation": null,
+      "managerShell": false,
+      "technicianShell": false,
+      "layoutMode": "standalone",
+      "identityText": "CSI · GRED\nSoporte tecnológico\nCentro de Sistemas de Información",
+      "responseStatus": 200,
+      "forms": 1,
+      "inputs": 3,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 0,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H2",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 0,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/",
+      "title": "Tu trabajo sigue.\nNosotros resolvemos lo técnico.",
+      "viewport": 1280,
+      "documentWidth": 1265,
+      "bodyWidth": 1265,
+      "horizontalOverflow": false,
+      "activeNavigation": null,
+      "managerShell": false,
+      "technicianShell": false,
+      "layoutMode": "standalone",
+      "identityText": "CSI · GRED\nSoporte tecnológico\nCentro de Sistemas de Información",
+      "responseStatus": 200,
+      "forms": 1,
+      "inputs": 3,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 0,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H2",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 0,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/",
+      "title": "Tu trabajo sigue.\nNosotros resolvemos lo técnico.",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": null,
+      "managerShell": false,
+      "technicianShell": false,
+      "layoutMode": "standalone",
+      "identityText": "CSI · GRED\nSoporte tecnológico\nCentro de Sistemas de Información",
+      "responseStatus": 200,
+      "forms": 1,
+      "inputs": 3,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 0,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H2",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 0,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/dashboard",
+      "title": "Vista general",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": "Vista general",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nVista general\nBuscar solicitudes\nBuscar\n1\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 5,
+      "inputs": 10,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 2,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H2",
+        "H2",
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 6,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [
+        {
+          "tag": "TH",
+          "id": "",
+          "className": "",
+          "scrollWidth": 62,
+          "clientWidth": 53
+        }
+      ],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/requests",
+      "title": "Solicitudes",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": "Solicitudes",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nSolicitudes\nBuscar solicitudes\nBuscar\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 4,
+      "inputs": 11,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 3,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 10,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "csi-list-actions",
+          "scrollWidth": 45,
+          "clientWidth": 34
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "csi-list-actions",
+          "scrollWidth": 45,
+          "clientWidth": 34
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "csi-list-actions",
+          "scrollWidth": 45,
+          "clientWidth": 34
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "csi-list-actions",
+          "scrollWidth": 45,
+          "clientWidth": 34
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "csi-list-actions",
+          "scrollWidth": 45,
+          "clientWidth": 34
+        }
+      ],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/requests/CSI-2026-000001",
+      "title": "Conexión sintética intermitente",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": "Expediente",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nExpediente\nBuscar solicitudes\nBuscar\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 10,
+      "inputs": 38,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 2,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H3",
+        "H2",
+        "H2",
+        "H3",
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 11,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/requests/new",
+      "title": "Registrar solicitud en nombre de un trabajador",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": "Nueva solicitud",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nNueva solicitud\nBuscar solicitudes\nBuscar\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 3,
+      "inputs": 15,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 4,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/requests/retrospective",
+      "title": "Registrar atención ya realizada",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": "Registro retrospectivo",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nRegistro retrospectivo\nBuscar solicitudes\nBuscar\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 3,
+      "inputs": 15,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 4,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/technician/requests",
+      "title": "Mis atenciones",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": "Mis atenciones",
+      "managerShell": true,
+      "technicianShell": true,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nMis atenciones\nBuscar solicitudes\nBuscar\n1\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 4,
+      "inputs": 7,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 3,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 4,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/technician/requests/CSI-2026-000002",
+      "title": "Impresora sintética sin respuesta",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": "Expediente técnico",
+      "managerShell": true,
+      "technicianShell": true,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nExpediente técnico\nBuscar solicitudes\nBuscar\n1\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 7,
+      "inputs": 18,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H3",
+        "H2",
+        "H2",
+        "H2",
+        "H2",
+        "H2",
+        "H2",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 8,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/dashboard?section=team&tab=workload",
+      "title": "Equipo CSI",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": "Equipo CSI",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nEquipo CSI\nBuscar solicitudes\nBuscar\n1\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 6,
+      "inputs": 14,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 3,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 4,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/requests/CSI-2026-000001",
+      "title": "Conexión sintética intermitente",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": "Expediente",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nExpediente\nBuscar solicitudes\nBuscar\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 10,
+      "inputs": 38,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 2,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H3",
+        "H2",
+        "H2",
+        "H3",
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 11,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/dashboard?section=team&tab=workload&transfer_from=2",
+      "title": "Equipo CSI",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": "Equipo CSI",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nEquipo CSI\nBuscar solicitudes\nBuscar\n1\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 7,
+      "inputs": 19,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 4,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H2"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 4,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/dashboard?section=team&tab=tasks",
+      "title": "Tareas y validaciones",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": "Tareas y validaciones",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nTareas y validaciones\nBuscar solicitudes\nBuscar\n1\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 4,
+      "inputs": 8,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 3,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 4,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/reports",
+      "title": "Informes",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": "Informes",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nInformes\nBuscar solicitudes\nBuscar\n1\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 4,
+      "inputs": 22,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 2,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H2",
+        "H2",
+        "H2",
+        "H2"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 7,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/users?tab=users",
+      "title": "Administración",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": "Administración",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nAdministración\nBuscar solicitudes\nBuscar\n1\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 20,
+      "inputs": 56,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 3,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 4,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/users?tab=roles",
+      "title": "Administración",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": "Administración",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nAdministración\nBuscar solicitudes\nBuscar\n1\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 3,
+      "inputs": 4,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 4,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/users?tab=catalog",
+      "title": "Administración",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": "Administración",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nAdministración\nBuscar solicitudes\nBuscar\n1\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 43,
+      "inputs": 160,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 4,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/users?tab=catalog",
+      "title": "Administración",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": "Administración",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nAdministración\nBuscar solicitudes\nBuscar\n1\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 43,
+      "inputs": 160,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 4,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/users?tab=audit",
+      "title": "Administración",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": "Administración",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nAdministración\nBuscar solicitudes\nBuscar\n1\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 3,
+      "inputs": 4,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 4,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/activity",
+      "title": "Actividad del CSI | CSI GRED",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": "Actividad del CSI",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nActividad del CSI\nBuscar solicitudes\nBuscar\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 2,
+      "inputs": 2,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 1,
+        "h1": 0
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 4,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/dashboard?section=help",
+      "title": "Ayuda del Responsable CSI",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": "Ayuda",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nAyuda\nBuscar solicitudes\nBuscar\n1\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 3,
+      "inputs": 4,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H2",
+        "H2",
+        "H2",
+        "H2"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 4,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/notifications",
+      "title": "Notificaciones",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": "Notificaciones",
+      "managerShell": true,
+      "technicianShell": true,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nNotificaciones\nBuscar solicitudes\nBuscar\n1\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 4,
+      "inputs": 6,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 4,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/profile",
+      "title": "Mi perfil",
+      "viewport": 1440,
+      "documentWidth": 1425,
+      "bodyWidth": 1425,
+      "horizontalOverflow": false,
+      "activeNavigation": "Perfil",
+      "managerShell": true,
+      "technicianShell": true,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nPerfil\nBuscar solicitudes\nBuscar\n2\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 4,
+      "inputs": 6,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 4,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/dashboard",
+      "title": "Vista general",
+      "viewport": 320,
+      "documentWidth": 320,
+      "bodyWidth": 320,
+      "horizontalOverflow": false,
+      "activeNavigation": "Vista general",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\nVista general\nBuscar solicitudes\nBuscar\n2\nRS\n⌄",
+      "responseStatus": 200,
+      "forms": 9,
+      "inputs": 21,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 2,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H2",
+        "H2",
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 9,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [
+        {
+          "tag": "SPAN",
+          "id": "",
+          "className": "manager-kpi__body",
+          "scrollWidth": 59,
+          "clientWidth": 50
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "className": "manager-kpi__body",
+          "scrollWidth": 63,
+          "clientWidth": 50
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "className": "manager-kpi__body",
+          "scrollWidth": 80,
+          "clientWidth": 50
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "manager-intervention__head",
+          "scrollWidth": 782,
+          "clientWidth": 768
+        },
+        {
+          "tag": "OL",
+          "id": "manager-attention-actions",
+          "className": "manager-intervention__list",
+          "scrollWidth": 810,
+          "clientWidth": 268
+        },
+        {
+          "tag": "LI",
+          "id": "",
+          "className": "manager-intervention__item",
+          "scrollWidth": 782,
+          "clientWidth": 268
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "manager-intervention__row",
+          "scrollWidth": 782,
+          "clientWidth": 768
+        },
+        {
+          "tag": "LI",
+          "id": "",
+          "className": "manager-intervention__item",
+          "scrollWidth": 782,
+          "clientWidth": 268
+        }
+      ],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/dashboard",
+      "title": "Vista general",
+      "viewport": 375,
+      "documentWidth": 375,
+      "bodyWidth": 375,
+      "horizontalOverflow": false,
+      "activeNavigation": "Vista general",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\nVista general\nBuscar solicitudes\nBuscar\n2\nRS\n⌄",
+      "responseStatus": 200,
+      "forms": 9,
+      "inputs": 21,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 2,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H2",
+        "H2",
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 9,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "manager-intervention__head",
+          "scrollWidth": 782,
+          "clientWidth": 768
+        },
+        {
+          "tag": "OL",
+          "id": "manager-attention-actions",
+          "className": "manager-intervention__list",
+          "scrollWidth": 810,
+          "clientWidth": 323
+        },
+        {
+          "tag": "LI",
+          "id": "",
+          "className": "manager-intervention__item",
+          "scrollWidth": 782,
+          "clientWidth": 323
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "manager-intervention__row",
+          "scrollWidth": 782,
+          "clientWidth": 768
+        },
+        {
+          "tag": "LI",
+          "id": "",
+          "className": "manager-intervention__item",
+          "scrollWidth": 782,
+          "clientWidth": 323
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "manager-intervention__row",
+          "scrollWidth": 782,
+          "clientWidth": 768
+        },
+        {
+          "tag": "LI",
+          "id": "",
+          "className": "manager-intervention__item",
+          "scrollWidth": 810,
+          "clientWidth": 323
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "manager-intervention__row",
+          "scrollWidth": 810,
+          "clientWidth": 768
+        }
+      ],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/dashboard",
+      "title": "Vista general",
+      "viewport": 768,
+      "documentWidth": 753,
+      "bodyWidth": 753,
+      "horizontalOverflow": false,
+      "activeNavigation": "Vista general",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nVista general\nBuscar solicitudes\nBuscar\n2\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 9,
+      "inputs": 21,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 2,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H2",
+        "H2",
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 9,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "manager-intervention__head",
+          "scrollWidth": 782,
+          "clientWidth": 768
+        },
+        {
+          "tag": "OL",
+          "id": "manager-attention-actions",
+          "className": "manager-intervention__list",
+          "scrollWidth": 810,
+          "clientWidth": 674
+        },
+        {
+          "tag": "LI",
+          "id": "",
+          "className": "manager-intervention__item",
+          "scrollWidth": 782,
+          "clientWidth": 674
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "manager-intervention__row",
+          "scrollWidth": 782,
+          "clientWidth": 768
+        },
+        {
+          "tag": "LI",
+          "id": "",
+          "className": "manager-intervention__item",
+          "scrollWidth": 782,
+          "clientWidth": 674
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "manager-intervention__row",
+          "scrollWidth": 782,
+          "clientWidth": 768
+        },
+        {
+          "tag": "LI",
+          "id": "",
+          "className": "manager-intervention__item",
+          "scrollWidth": 810,
+          "clientWidth": 674
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "manager-intervention__row",
+          "scrollWidth": 810,
+          "clientWidth": 768
+        }
+      ],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/dashboard",
+      "title": "Vista general",
+      "viewport": 1024,
+      "documentWidth": 1009,
+      "bodyWidth": 1009,
+      "horizontalOverflow": false,
+      "activeNavigation": "Vista general",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nVista general\nBuscar solicitudes\nBuscar\n2\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 9,
+      "inputs": 21,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 2,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H2",
+        "H2",
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 9,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [
+        {
+          "tag": "OL",
+          "id": "manager-attention-actions",
+          "className": "manager-intervention__list",
+          "scrollWidth": 948,
+          "clientWidth": 930
+        },
+        {
+          "tag": "LI",
+          "id": "",
+          "className": "manager-intervention__item",
+          "scrollWidth": 948,
+          "clientWidth": 930
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "manager-intervention__row",
+          "scrollWidth": 948,
+          "clientWidth": 930
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "manager-row-actions",
+          "scrollWidth": 124,
+          "clientWidth": 96
+        }
+      ],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/dashboard",
+      "title": "Vista general",
+      "viewport": 1280,
+      "documentWidth": 1265,
+      "bodyWidth": 1265,
+      "horizontalOverflow": false,
+      "activeNavigation": "Vista general",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nVista general\nBuscar solicitudes\nBuscar\n2\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 9,
+      "inputs": 21,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 2,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H3",
+        "H2",
+        "H2",
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 9,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "manager-row-actions",
+          "scrollWidth": 114,
+          "clientWidth": 96
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "manager-workload__table-wrap",
+          "scrollWidth": 466,
+          "clientWidth": 453
+        },
+        {
+          "tag": "TABLE",
+          "id": "",
+          "className": "manager-workload__table",
+          "scrollWidth": 466,
+          "clientWidth": 453
+        },
+        {
+          "tag": "THEAD",
+          "id": "",
+          "className": "",
+          "scrollWidth": 466,
+          "clientWidth": 453
+        },
+        {
+          "tag": "TR",
+          "id": "",
+          "className": "",
+          "scrollWidth": 466,
+          "clientWidth": 453
+        },
+        {
+          "tag": "TH",
+          "id": "",
+          "className": "",
+          "scrollWidth": 62,
+          "clientWidth": 45
+        },
+        {
+          "tag": "TH",
+          "id": "",
+          "className": "",
+          "scrollWidth": 77,
+          "clientWidth": 59
+        },
+        {
+          "tag": "TH",
+          "id": "",
+          "className": "",
+          "scrollWidth": 53,
+          "clientWidth": 41
+        }
+      ],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/requests",
+      "title": "Solicitudes",
+      "viewport": 320,
+      "documentWidth": 320,
+      "bodyWidth": 320,
+      "horizontalOverflow": false,
+      "activeNavigation": "Solicitudes",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\nSolicitudes\nBuscar solicitudes\nBuscar\nRS\n⌄",
+      "responseStatus": 200,
+      "forms": 4,
+      "inputs": 11,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 3,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 11,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/requests",
+      "title": "Solicitudes",
+      "viewport": 375,
+      "documentWidth": 375,
+      "bodyWidth": 375,
+      "horizontalOverflow": false,
+      "activeNavigation": "Solicitudes",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\nSolicitudes\nBuscar solicitudes\nBuscar\nRS\n⌄",
+      "responseStatus": 200,
+      "forms": 4,
+      "inputs": 11,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 3,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 11,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/requests",
+      "title": "Solicitudes",
+      "viewport": 768,
+      "documentWidth": 753,
+      "bodyWidth": 753,
+      "horizontalOverflow": false,
+      "activeNavigation": "Solicitudes",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nSolicitudes\nBuscar solicitudes\nBuscar\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 4,
+      "inputs": 11,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 3,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 11,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [
+        {
+          "tag": "TABLE",
+          "id": "",
+          "className": "csi-list-table csi-list-table--compact",
+          "scrollWidth": 944,
+          "clientWidth": 928
+        },
+        {
+          "tag": "THEAD",
+          "id": "",
+          "className": "",
+          "scrollWidth": 944,
+          "clientWidth": 928
+        },
+        {
+          "tag": "TR",
+          "id": "",
+          "className": "",
+          "scrollWidth": 944,
+          "clientWidth": 928
+        },
+        {
+          "tag": "TH",
+          "id": "",
+          "className": "",
+          "scrollWidth": 62,
+          "clientWidth": 46
+        },
+        {
+          "tag": "TBODY",
+          "id": "",
+          "className": "",
+          "scrollWidth": 938,
+          "clientWidth": 928
+        },
+        {
+          "tag": "TR",
+          "id": "",
+          "className": "csi-list-row csi-list-row--normal",
+          "scrollWidth": 938,
+          "clientWidth": 928
+        },
+        {
+          "tag": "TD",
+          "id": "",
+          "className": "",
+          "scrollWidth": 97,
+          "clientWidth": 83
+        },
+        {
+          "tag": "TD",
+          "id": "",
+          "className": "",
+          "scrollWidth": 56,
+          "clientWidth": 46
+        }
+      ],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/requests",
+      "title": "Solicitudes",
+      "viewport": 1024,
+      "documentWidth": 1009,
+      "bodyWidth": 1009,
+      "horizontalOverflow": false,
+      "activeNavigation": "Solicitudes",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nSolicitudes\nBuscar solicitudes\nBuscar\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 4,
+      "inputs": 11,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 3,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 11,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [
+        {
+          "tag": "TABLE",
+          "id": "",
+          "className": "csi-list-table csi-list-table--compact",
+          "scrollWidth": 985,
+          "clientWidth": 970
+        },
+        {
+          "tag": "THEAD",
+          "id": "",
+          "className": "",
+          "scrollWidth": 985,
+          "clientWidth": 970
+        },
+        {
+          "tag": "TR",
+          "id": "",
+          "className": "",
+          "scrollWidth": 985,
+          "clientWidth": 970
+        },
+        {
+          "tag": "TH",
+          "id": "",
+          "className": "",
+          "scrollWidth": 62,
+          "clientWidth": 48
+        },
+        {
+          "tag": "TBODY",
+          "id": "",
+          "className": "",
+          "scrollWidth": 979,
+          "clientWidth": 970
+        },
+        {
+          "tag": "TR",
+          "id": "",
+          "className": "csi-list-row csi-list-row--normal",
+          "scrollWidth": 979,
+          "clientWidth": 970
+        },
+        {
+          "tag": "TD",
+          "id": "",
+          "className": "",
+          "scrollWidth": 97,
+          "clientWidth": 86
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "csi-list-actions",
+          "scrollWidth": 45,
+          "clientWidth": 26
+        }
+      ],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/requests",
+      "title": "Solicitudes",
+      "viewport": 1280,
+      "documentWidth": 1265,
+      "bodyWidth": 1265,
+      "horizontalOverflow": false,
+      "activeNavigation": "Solicitudes",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nSolicitudes\nBuscar solicitudes\nBuscar\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 4,
+      "inputs": 11,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 3,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 11,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [
+        {
+          "tag": "TABLE",
+          "id": "",
+          "className": "csi-list-table csi-list-table--compact",
+          "scrollWidth": 985,
+          "clientWidth": 970
+        },
+        {
+          "tag": "THEAD",
+          "id": "",
+          "className": "",
+          "scrollWidth": 985,
+          "clientWidth": 970
+        },
+        {
+          "tag": "TR",
+          "id": "",
+          "className": "",
+          "scrollWidth": 985,
+          "clientWidth": 970
+        },
+        {
+          "tag": "TH",
+          "id": "",
+          "className": "",
+          "scrollWidth": 62,
+          "clientWidth": 48
+        },
+        {
+          "tag": "TBODY",
+          "id": "",
+          "className": "",
+          "scrollWidth": 979,
+          "clientWidth": 970
+        },
+        {
+          "tag": "TR",
+          "id": "",
+          "className": "csi-list-row csi-list-row--normal",
+          "scrollWidth": 979,
+          "clientWidth": 970
+        },
+        {
+          "tag": "TD",
+          "id": "",
+          "className": "",
+          "scrollWidth": 97,
+          "clientWidth": 86
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "csi-list-actions",
+          "scrollWidth": 45,
+          "clientWidth": 26
+        }
+      ],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/requests/CSI-2026-000001",
+      "title": "Conexión sintética intermitente",
+      "viewport": 320,
+      "documentWidth": 320,
+      "bodyWidth": 320,
+      "horizontalOverflow": false,
+      "activeNavigation": "Expediente",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\nExpediente\nBuscar solicitudes\nBuscar\nRS\n⌄",
+      "responseStatus": 200,
+      "forms": 10,
+      "inputs": 38,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 2,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H3",
+        "H2",
+        "H2",
+        "H3",
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 11,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/requests/CSI-2026-000001",
+      "title": "Conexión sintética intermitente",
+      "viewport": 375,
+      "documentWidth": 375,
+      "bodyWidth": 375,
+      "horizontalOverflow": false,
+      "activeNavigation": "Expediente",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\nExpediente\nBuscar solicitudes\nBuscar\nRS\n⌄",
+      "responseStatus": 200,
+      "forms": 10,
+      "inputs": 38,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 2,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H3",
+        "H2",
+        "H2",
+        "H3",
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 11,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/requests/CSI-2026-000001",
+      "title": "Conexión sintética intermitente",
+      "viewport": 768,
+      "documentWidth": 753,
+      "bodyWidth": 753,
+      "horizontalOverflow": false,
+      "activeNavigation": "Expediente",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nExpediente\nBuscar solicitudes\nBuscar\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 10,
+      "inputs": 38,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 2,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H3",
+        "H2",
+        "H2",
+        "H3",
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 11,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/requests/CSI-2026-000001",
+      "title": "Conexión sintética intermitente",
+      "viewport": 1024,
+      "documentWidth": 1009,
+      "bodyWidth": 1009,
+      "horizontalOverflow": false,
+      "activeNavigation": "Expediente",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nExpediente\nBuscar solicitudes\nBuscar\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 10,
+      "inputs": 38,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 2,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H3",
+        "H2",
+        "H2",
+        "H3",
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 11,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/requests/CSI-2026-000001",
+      "title": "Conexión sintética intermitente",
+      "viewport": 1280,
+      "documentWidth": 1265,
+      "bodyWidth": 1265,
+      "horizontalOverflow": false,
+      "activeNavigation": "Expediente",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nExpediente\nBuscar solicitudes\nBuscar\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 10,
+      "inputs": 38,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 2,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H3",
+        "H2",
+        "H2",
+        "H3",
+        "H2",
+        "H3",
+        "H3",
+        "H3",
+        "H3"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 11,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/requests/new",
+      "title": "Registrar solicitud en nombre de un trabajador",
+      "viewport": 320,
+      "documentWidth": 320,
+      "bodyWidth": 320,
+      "horizontalOverflow": false,
+      "activeNavigation": "Nueva solicitud",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\nNueva solicitud\nBuscar solicitudes\nBuscar\nRS\n⌄",
+      "responseStatus": 200,
+      "forms": 3,
+      "inputs": 15,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 4,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/requests/new",
+      "title": "Registrar solicitud en nombre de un trabajador",
+      "viewport": 375,
+      "documentWidth": 375,
+      "bodyWidth": 375,
+      "horizontalOverflow": false,
+      "activeNavigation": "Nueva solicitud",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\nNueva solicitud\nBuscar solicitudes\nBuscar\nRS\n⌄",
+      "responseStatus": 200,
+      "forms": 3,
+      "inputs": 15,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 4,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/requests/new",
+      "title": "Registrar solicitud en nombre de un trabajador",
+      "viewport": 768,
+      "documentWidth": 753,
+      "bodyWidth": 753,
+      "horizontalOverflow": false,
+      "activeNavigation": "Nueva solicitud",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nNueva solicitud\nBuscar solicitudes\nBuscar\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 3,
+      "inputs": 15,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 4,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/requests/new",
+      "title": "Registrar solicitud en nombre de un trabajador",
+      "viewport": 1024,
+      "documentWidth": 1009,
+      "bodyWidth": 1009,
+      "horizontalOverflow": false,
+      "activeNavigation": "Nueva solicitud",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nNueva solicitud\nBuscar solicitudes\nBuscar\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 3,
+      "inputs": 15,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 4,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/requests/new",
+      "title": "Registrar solicitud en nombre de un trabajador",
+      "viewport": 1280,
+      "documentWidth": 1265,
+      "bodyWidth": 1265,
+      "horizontalOverflow": false,
+      "activeNavigation": "Nueva solicitud",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nNueva solicitud\nBuscar solicitudes\nBuscar\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 3,
+      "inputs": 15,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 1,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 4,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/reports",
+      "title": "Informes",
+      "viewport": 320,
+      "documentWidth": 320,
+      "bodyWidth": 320,
+      "horizontalOverflow": false,
+      "activeNavigation": "Informes",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\nInformes\nBuscar solicitudes\nBuscar\n5\nRS\n⌄",
+      "responseStatus": 200,
+      "forms": 8,
+      "inputs": 30,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 2,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H2",
+        "H2",
+        "H2",
+        "H2"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 7,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/reports",
+      "title": "Informes",
+      "viewport": 375,
+      "documentWidth": 375,
+      "bodyWidth": 375,
+      "horizontalOverflow": false,
+      "activeNavigation": "Informes",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\nInformes\nBuscar solicitudes\nBuscar\n7\nRS\n⌄",
+      "responseStatus": 200,
+      "forms": 8,
+      "inputs": 30,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 2,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H2",
+        "H2",
+        "H2",
+        "H2"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 7,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/reports",
+      "title": "Informes",
+      "viewport": 768,
+      "documentWidth": 762,
+      "bodyWidth": 762,
+      "horizontalOverflow": false,
+      "activeNavigation": "Informes",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nInformes\nBuscar solicitudes\nBuscar\n8\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 8,
+      "inputs": 30,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 2,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H2",
+        "H2",
+        "H2",
+        "H2"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 7,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "manager-shell csi-list-shell",
+          "scrollWidth": 762,
+          "clientWidth": 753
+        },
+        {
+          "tag": "MAIN",
+          "id": "contenido",
+          "className": "manager-content report-column mx-auto max-w-[90rem] px-5 py-7 sm:py-9",
+          "scrollWidth": 762,
+          "clientWidth": 753
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "className": "report-content",
+          "scrollWidth": 742,
+          "clientWidth": 713
+        },
+        {
+          "tag": "SECTION",
+          "id": "",
+          "className": "report-kpis report-kpis--reference",
+          "scrollWidth": 718,
+          "clientWidth": 665
+        },
+        {
+          "tag": "ARTICLE",
+          "id": "",
+          "className": "",
+          "scrollWidth": 177,
+          "clientWidth": 152
+        },
+        {
+          "tag": "ARTICLE",
+          "id": "",
+          "className": "",
+          "scrollWidth": 175,
+          "clientWidth": 152
+        },
+        {
+          "tag": "ARTICLE",
+          "id": "",
+          "className": "",
+          "scrollWidth": 206,
+          "clientWidth": 152
+        }
+      ],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/reports",
+      "title": "Informes",
+      "viewport": 1024,
+      "documentWidth": 1009,
+      "bodyWidth": 1009,
+      "horizontalOverflow": false,
+      "activeNavigation": "Informes",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nInformes\nBuscar solicitudes\nBuscar\n8\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 8,
+      "inputs": 30,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 2,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H2",
+        "H2",
+        "H2",
+        "H2"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 7,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    },
+    {
+      "route": "/csi/reports",
+      "title": "Informes",
+      "viewport": 1280,
+      "documentWidth": 1265,
+      "bodyWidth": 1265,
+      "horizontalOverflow": false,
+      "activeNavigation": "Informes",
+      "managerShell": true,
+      "technicianShell": false,
+      "layoutMode": "manager-shell",
+      "identityText": "GRED LAMBAYEQUE\n/\nCentro de Sistemas de Información\n/\nInformes\nBuscar solicitudes\nBuscar\n8\nRS\nResponsable Sintético Fase 2\nResponsable CSI\n⌄",
+      "responseStatus": 200,
+      "forms": 8,
+      "inputs": 30,
+      "buttonsWithoutName": [],
+      "controlsWithoutName": [],
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 2,
+        "h1": 1
+      },
+      "reducedMotionMedia": false,
+      "htmlLanguage": "es-PE",
+      "headingLevels": [
+        "H1",
+        "H2",
+        "H2",
+        "H2",
+        "H2",
+        "H2"
+      ],
+      "tablesWithoutHeaders": 0,
+      "imagesWithoutAlt": 0,
+      "meaningfulGraphicsWithoutName": 0,
+      "detailsCount": 7,
+      "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "interFontLoaded": true,
+      "overflowCandidates": [],
+      "expectedStatus": 200
+    }
+  ]
+}

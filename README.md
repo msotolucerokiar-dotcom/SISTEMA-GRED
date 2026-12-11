@@ -102,10 +102,12 @@ Desde `/csi/requests`, el responsable puede buscar por código o asunto y filtra
 
 El corte funcional de referencia es `main` `bea0fe81f3af1485dbc53929e563a35fe818cac2`: contiene autenticación, administración de acceso, flujos de solicitudes, atención CSI, colaboración con practicantes, historial, búsqueda, informes y exportaciones. La verificación de la Fase 5 del Responsable CSI quedó documentada en `docs/evidence/phase-5/`.
 
-La **Especificación Maestra V2 es una referencia estratégica de trabajo, no una aprobación institucional**. Las mejoras de experiencia para practicantes y trabajadores, la consolidación visual global, la validación integral y la entrega institucional permanecen sujetas a sus fases, decisiones y aprobaciones documentadas. La guía de operación local en `docs/entrega.md` no acredita un despliegue en producción.
+La **Especificación Maestra V2 es una referencia estratégica de trabajo, no una aprobación institucional**. La base del Design System para Responsable CSI y Locador CSI se consolidó técnicamente en la Fase 2; sus evidencias, verificaciones y límites están en `docs/evidence/v2-phase-2-design-system/`. Las mejoras de experiencia para practicantes y trabajadores, la validación integral, la aceptación institucional y la entrega permanecen sujetas a sus fases y aprobaciones documentadas. La guía de operación local en `docs/entrega.md` no acredita un despliegue en producción.
 
 ## Documentación del producto
 
 Empieza por [`docs/indice-documental.md`](docs/indice-documental.md) para consultar fuentes activas e históricas, requisitos por perfil y evidencias. La [Especificación Maestra V2](docs/especificacion-maestra-v2.md), la [matriz de trazabilidad funcional](docs/matriz-trazabilidad-funcional-v2.md), el [Product Backlog reconstruido](docs/product-backlog-reconstruido.md), el [registro de decisiones y contradicciones](docs/registro-decisiones-v2.md) y la [hoja de ruta V2](docs/hoja-de-ruta-v2.md) forman el paquete documental estratégico.
+
+El [Design System vigente](docs/design-system.md) documenta la fuente de tokens, los componentes reutilizables, accesibilidad y el [catálogo visual local](docs/design-system-catalog.html). Los tokens se editan en `src/Presentation/Assets/css/app.css` y se distribuyen con `npm run build:css`.
 
 Los documentos de requisitos de Locador CSI y Responsable CSI conservan sus propuestas, decisiones y fechas de origen; los resultados técnicos están en `docs/evidence/`. Lee [`AGENTS.md`](AGENTS.md) antes de realizar cambios de ingeniería. No interpretes prototipos, ejemplos ni historias reconstruidas como políticas aprobadas.

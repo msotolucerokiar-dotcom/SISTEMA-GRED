@@ -1,6 +1,6 @@
 # Índice documental de SISTEMA-GRED
 
-**Corte del repositorio:** `main`, commit `bea0fe81f3af1485dbc53929e563a35fe818cac2`.<br>
+**Corte funcional documental:** `main`, commit de Fase 1 `e1a544e15d8c492e8dde0b371b7c017afbe2fd24`; evidencia técnica previa mantiene sus bases históricas declaradas.<br>
 **Regla de uso:** leer este índice con [`AGENTS.md`](../AGENTS.md). La especificación V2 guía la consolidación estratégica; los requisitos especializados y decisiones técnicas explican criterios y comportamiento de perfil. Propuestas y evidencias históricas no significan aprobación institucional.
 
 ## Fuentes estratégicas y vigentes para el trabajo V2
@@ -22,7 +22,10 @@
 
 - [`../README.md`](../README.md): instalación local, perfiles y accesos conocidos al corte.
 - [`entrega.md`](entrega.md): procedimientos operativos locales, Docker y respaldos; no acredita despliegue institucional.
-- [`design-system.md`](design-system.md), [`../design-system/csi-soporte-gred-lambayeque/MASTER.md`](../design-system/csi-soporte-gred-lambayeque/MASTER.md), [`design/responsable/especificacion-interfaces.md`](design/responsable/especificacion-interfaces.md): direcciones visuales históricas y especificaciones de interfaz. Hay divergencias de paleta/tipografía registradas en `registro-decisiones-v2.md`; no escoger una como oficial en esta fase.
+- [`design-system.md`](design-system.md): fuente visual normativa y única; resuelve técnicamente DV2-04 sin atribuir los colores a identidad oficial.
+- [`design-system-catalog.html`](design-system-catalog.html): galería estática, local y sintética que referencia CSS del producto.
+- [`../design-system/csi-soporte-gred-lambayeque/MASTER.md`](../design-system/csi-soporte-gred-lambayeque/MASTER.md) y [`design/locador/`](design/locador/): referencias históricas/secundarias subordinadas a la fuente vigente. [`design/responsable/especificacion-interfaces.md`](design/responsable/especificacion-interfaces.md) conserva los requisitos de presentación específicos del rol.
+- [`evidence/v2-phase-2-design-system/`](evidence/v2-phase-2-design-system/README.md): validación de Design System y comparación visual de la Fase 2.
 - [`notificaciones.md`](notificaciones.md): documentación especializada de avisos internos.
 - [`csi-workflow-plan.md`](csi-workflow-plan.md): contexto del modelo de colaboración CSI y tareas.
 

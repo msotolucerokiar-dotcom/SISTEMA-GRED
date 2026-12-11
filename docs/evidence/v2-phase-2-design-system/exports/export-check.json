@@ -1,0 +1,10 @@
+{
+  "method": "Same-origin fetch in the authenticated Edge session",
+  "csvStatus": 200,
+  "csvType": "text/csv; charset=UTF-8",
+  "csvRows": 5,
+  "pdfStatus": 200,
+  "pdfType": "application/pdf",
+  "pdfBytes": 4753,
+  "pdfHeader": "%PDF-1.4"
+}

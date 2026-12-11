@@ -5,14 +5,28 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        ink: '#123B70',
-        institutional: { 50: '#EAF1FC', 100: '#D7E4F8', 600: '#1D5BBF', 700: '#123B70', 800: '#0D2D56' },
-        service: { 50: '#E6F4F1', 600: '#0F766E', 700: '#115E59' },
-        accent: { 50: '#E6F4F1', 600: '#0F766E', 700: '#115E59' },
-        paper: '#F5F7FB'
+        ink: 'rgb(var(--ds-slate-900-rgb) / <alpha-value>)',
+        institutional: {
+          50: 'rgb(var(--ds-blue-50-rgb) / <alpha-value>)',
+          100: 'rgb(var(--ds-blue-100-rgb) / <alpha-value>)',
+          600: 'rgb(var(--ds-blue-700-rgb) / <alpha-value>)',
+          700: 'rgb(var(--ds-blue-800-rgb) / <alpha-value>)',
+          800: 'rgb(var(--ds-blue-900-rgb) / <alpha-value>)'
+        },
+        service: {
+          50: 'rgb(var(--ds-teal-soft-rgb) / <alpha-value>)',
+          600: 'rgb(var(--ds-teal-700-rgb) / <alpha-value>)',
+          700: 'rgb(var(--ds-teal-800-rgb) / <alpha-value>)'
+        },
+        accent: {
+          50: 'rgb(var(--ds-teal-soft-rgb) / <alpha-value>)',
+          600: 'rgb(var(--ds-teal-700-rgb) / <alpha-value>)',
+          700: 'rgb(var(--ds-teal-800-rgb) / <alpha-value>)'
+        },
+        paper: 'rgb(var(--ds-slate-100-rgb) / <alpha-value>)'
       },
-      fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
-      boxShadow: { card: '0 12px 34px rgba(29, 55, 92, 0.07)' }
+      fontFamily: { sans: ['var(--ds-font-body)', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+      boxShadow: { card: 'var(--ds-shadow-card)' }
     }
   },
   plugins: []

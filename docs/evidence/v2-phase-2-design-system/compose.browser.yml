@@ -1,0 +1,16 @@
+# Browser/test stack isolated in memory. It does not attach or create named data volumes.
+services:
+  app:
+    command: ["sh", "-lc", "mkdir -p storage/private && chown -R www-data:www-data storage/private && php-fpm -F"]
+    volumes: !override
+      - ./:/var/www/app
+      - type: tmpfs
+        target: /var/www/app/storage/private
+  db:
+    ports: !override []
+    volumes: !override []
+    tmpfs:
+      - /var/lib/postgresql/data
+  web:
+    ports: !override
+      - "127.0.0.1:18082:80"

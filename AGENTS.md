@@ -19,7 +19,7 @@ Estas instrucciones aplican a cambios futuros en este repositorio. La solicitud 
 
 ## Diseño y accesibilidad
 
-- Usa el Design System vigente y la interfaz visual validada por rol. Antes de elegir tokens, consulta las contradicciones abiertas en `docs/registro-decisiones-v2.md`; no supongas que los colores son identidad corporativa oficial.
+- Usa [`docs/design-system.md`](docs/design-system.md) como única fuente visual normativa y la interfaz validada por rol. Consulta `docs/registro-decisiones-v2.md`; tokens/contextos de perfil no declaran identidad gráfica oficial. `src/Presentation/Assets/css/app.css` es fuente de tokens y `public/assets/app.css` es generado; Tailwind debe consumir las variables, sin duplicar hex.
 - Mantén jerarquía clara, tipografía local licenciada, iconografía consistente, espaciado coherente, estados expresados con texto, controles etiquetados y foco visible. No degradar los flujos responsive autenticados del Responsable CSI o Locador CSI.
 - Verifica tamaños aplicables al requisito (incluidos 320, 375, 768, 1024, 1280 y 1440 px cuando sea responsive) en navegador real o automatizado; usa scroll horizontal localizado en tablas cuando sea apropiado.
 - Tratar WCAG 2.2 AA como objetivo solo cuando lo exija el alcance. No afirmar conformidad sin evaluación completa y evidencia.

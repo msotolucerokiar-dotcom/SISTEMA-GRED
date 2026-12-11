@@ -1,0 +1,95 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 4048>>
+stream
+0.071 0.231 0.439 rg 0 785 595 57 re f
+BT /F2 17 Tf 40 813 Td (Informe operativo CSI) Tj ET
+0.08 0.20 0.29 rg
+BT /F2 10 Tf 40 758 Td (Periodo: 2025-12-11 al 2026-12-11) Tj ET
+BT /F1 9 Tf 40 742 Td (Total de solicitudes: 5) Tj ET
+BT /F1 8 Tf 40 724 Td (Situación actual por estado:) Tj ET
+BT /F1 8 Tf 40 713.5 Td (Pendiente: 4 | En atención: 1) Tj ET
+BT /F1 8 Tf 40 703 Td (Filtros aplicados: from=2025-12-11; to=2026-12-11; sort=recent) Tj ET
+BT /F1 8 Tf 40 692.5 Td (Solicitudes del período: 5 por fecha efectiva; 5 capturadas en el intervalo; 5 fechas efectivas sustituidas.) Tj ET
+BT /F1 8 Tf 40 682 Td (Estado actual del período: Pendiente: 4, En atención: 1) Tj ET
+BT /F1 8 Tf 40 671.5 Td (Resoluciones en el periodo: 0 solicitudes unicas en 0 acontecimientos.) Tj ET
+BT /F1 8 Tf 40 661 Td (Asignaciones: 3; reaperturas: 0; esperas: 0; reanudaciones: 0.) Tj ET
+BT /F1 8 Tf 40 650.5 Td (Oficinas con mÃ¡s solicitudes: Sede central \(5\)) Tj ET
+BT /F1 8 Tf 40 640 Td (CategorÃ­as principales: Hardware y periféricos \(5\); autores por acontecimientos: Responsable Sintético Fase) Tj ET
+BT /F1 8 Tf 40 629.5 Td (2 \(13\), Locador Sintético Fase 2 \(1\)) Tj ET
+BT /F1 8 Tf 40 619 Td (Responsables actuales: Locador Sintético Fase 2 \(2\), Sin asignar \(2\), Responsable Sintético Fase 2 \(1\);) Tj ET
+BT /F1 8 Tf 40 608.5 Td (solicitudes en espera: ninguna.) Tj ET
+BT /F1 8 Tf 40 598 Td (Tareas por estado: ; reincidencia por cÃ³digo patrimonial: sin coincidencias.) Tj ET
+BT /F1 8 Tf 40 587.5 Td (Los estados y dimensiones actuales no reconstruyen por sÃ­ solos el historial; los snapshots incompletos) Tj ET
+BT /F1 8 Tf 40 577 Td (afectan las dimensiones histÃ³ricas.) Tj ET
+BT /F1 8 Tf 40 566.5 Td (Generado: 2026-12-11 09:01 -05) Tj ET
+0.91 0.95 0.97 rg 32 549 531 21 re f
+0.12 0.23 0.32 rg
+BT /F2 8 Tf 40 555 Td (Código) Tj ET
+BT /F2 8 Tf 142 555 Td (Registro) Tj ET
+BT /F2 8 Tf 211 555 Td (Estado actual) Tj ET
+BT /F2 8 Tf 315 555 Td (Solicitante / Asunto) Tj ET
+0.84 0.89 0.92 RG 32 524 m 563 524 l S
+0.12 0.23 0.32 rg BT /F2 8 Tf 40 529 Td (CSI-2026-000005) Tj ET
+0.12 0.23 0.32 rg BT /F1 8 Tf 142 529 Td (2026-12-11) Tj ET
+0.12 0.23 0.32 rg BT /F1 8 Tf 211 529 Td (Pendiente) Tj ET
+0.12 0.23 0.32 rg BT /F1 8 Tf 315 529 Td (Trabajador Sintético Fase 2 / Cuenta) Tj ET
+0.12 0.23 0.32 rg BT /F1 8 Tf 315 518.5 Td (sintética bloqueada) Tj ET
+0.84 0.89 0.92 RG 32 496 m 563 496 l S
+0.12 0.23 0.32 rg BT /F2 8 Tf 40 501 Td (CSI-2026-000004) Tj ET
+0.12 0.23 0.32 rg BT /F1 8 Tf 142 501 Td (2026-12-11) Tj ET
+0.12 0.23 0.32 rg BT /F1 8 Tf 211 501 Td (Pendiente) Tj ET
+0.12 0.23 0.32 rg BT /F1 8 Tf 315 501 Td (Trabajador Sintético Fase 2 / Equipo) Tj ET
+0.12 0.23 0.32 rg BT /F1 8 Tf 315 490.5 Td (sintético para revisión) Tj ET
+0.84 0.89 0.92 RG 32 468 m 563 468 l S
+0.12 0.23 0.32 rg BT /F2 8 Tf 40 473 Td (CSI-2026-000003) Tj ET
+0.12 0.23 0.32 rg BT /F1 8 Tf 142 473 Td (2026-12-11) Tj ET
+0.12 0.23 0.32 rg BT /F1 8 Tf 211 473 Td (Pendiente) Tj ET
+0.12 0.23 0.32 rg BT /F1 8 Tf 315 473 Td (Trabajador Sintético Fase 2 / Consulta) Tj ET
+0.12 0.23 0.32 rg BT /F1 8 Tf 315 462.5 Td (sintética de acceso) Tj ET
+0.84 0.89 0.92 RG 32 440 m 563 440 l S
+0.12 0.23 0.32 rg BT /F2 8 Tf 40 445 Td (CSI-2026-000002) Tj ET
+0.12 0.23 0.32 rg BT /F1 8 Tf 142 445 Td (2026-12-11) Tj ET
+0.12 0.23 0.32 rg BT /F1 8 Tf 211 445 Td (Pendiente) Tj ET
+0.12 0.23 0.32 rg BT /F1 8 Tf 315 445 Td (Trabajador Sintético Fase 2 / Impresora) Tj ET
+0.12 0.23 0.32 rg BT /F1 8 Tf 315 434.5 Td (sintética sin respuesta) Tj ET
+0.84 0.89 0.92 RG 32 412 m 563 412 l S
+0.12 0.23 0.32 rg BT /F2 8 Tf 40 417 Td (CSI-2026-000001) Tj ET
+0.12 0.23 0.32 rg BT /F1 8 Tf 142 417 Td (2026-12-11) Tj ET
+0.12 0.23 0.32 rg BT /F1 8 Tf 211 417 Td (En atención) Tj ET
+0.12 0.23 0.32 rg BT /F1 8 Tf 315 417 Td (Trabajador Sintético Fase 2 / Conexión) Tj ET
+0.12 0.23 0.32 rg BT /F1 8 Tf 315 406.5 Td (sintética intermitente) Tj ET
+0.84 0.89 0.92 RG 32 43 m 563 43 l S
+0.36 0.45 0.52 rg BT /F1 8 Tf 40 28 Td (CSI GRED Lambayeque  |  Generado 2026-12-11) Tj ET
+BT /F2 8 Tf 515 28 Td (1 / 1) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000000450 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+4549
+%%EOF

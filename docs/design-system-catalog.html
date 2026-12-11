@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo visual · SISTEMA-GRED</title>
+  <link rel="stylesheet" href="../public/assets/app.css">
+  <link rel="stylesheet" href="../public/assets/manager-v1.css">
+  <link rel="stylesheet" href="../public/assets/technician-workspace.css">
+  <link rel="stylesheet" href="../public/assets/technician-forms.css">
+  <style>
+    body { padding: 24px; }
+    .catalog { max-width: 1280px; margin: auto; }
+    .catalog h1 { font-size: 2rem; font-weight: 800; }
+    .catalog h2 { margin: 28px 0 12px; font-size: 1.25rem; font-weight: 750; }
+    .catalog p { margin-top: 5px; color: var(--ds-color-text-muted); }
+    .catalog-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,340px),1fr)); gap: 16px; }
+    .sample { min-width: 0; padding: 18px; border: 1px solid var(--ds-card-border); border-radius: var(--ds-radius-panel); background: var(--ds-card-bg); box-shadow: var(--ds-shadow-card); }
+    .row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+    .sample table { width:100%; margin-top:12px; text-align:left; }
+    .sample th { padding:10px; background:var(--ds-table-heading-bg); color:var(--ds-table-heading-fg); }
+    .sample td { padding:10px; border-bottom:1px solid var(--ds-color-border); }
+    .badge { display:inline-flex; min-height:28px; align-items:center; padding:4px 9px; border-radius:6px; font-size:.8rem; font-weight:700; }
+    .badge--ok { background:#E8F5E9; color:#166534; }
+    .badge--warning { background:#FFF3DE; color:#92400E; }
+    .badge--error { background:#FCE8E5; color:#B91C1C; }
+    .badge--info { background:#EAF1FC; color:#123B70; }
+    .field { display:grid; gap:6px; min-width:0; }
+    .field input,.field select,.field textarea { width:100%; min-height:44px; padding:9px 12px; border:1px solid var(--ds-field-border); border-radius:var(--ds-radius-control); background:var(--ds-field-bg); color:var(--ds-field-fg); }
+    .field input:focus,.field select:focus,.field textarea:focus { outline:3px solid color-mix(in srgb,var(--ds-field-focus) 26%,transparent); border-color:var(--ds-field-focus); }
+    .notice { padding:12px; border:1px solid var(--ds-color-border); border-radius:8px; background:#EAF1FC; }
+    .notice--success { border-color:#B9DFC9; background:#E8F5E9; color:#166534; }
+    .notice--warning { border-color:#EFD4AA; background:#FFF3DE; color:#854D0E; }
+    .notice--error { border-color:#E8BDBD; background:#FCE8E5; color:#991B1B; }
+    .empty { padding:24px 12px; border:1px dashed var(--ds-color-border); border-radius:8px; text-align:center; }
+    .timeline { display:grid; gap:12px; padding-left:18px; border-left:2px solid var(--ds-color-border); }
+    .timeline article { padding:12px; background:#F8FAFC; border-radius:8px; }
+    .fake-nav { display:flex; flex-wrap:wrap; gap:8px; }
+    .fake-nav a { padding:10px 12px; border-radius:7px; color:var(--ds-color-text-muted); }
+    .fake-nav a[aria-current="page"] { background:var(--ds-navigation-active-bg); color:var(--ds-navigation-active-fg); font-weight:700; }
+    .pagination { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .pagination button { min-width:44px; min-height:44px; border:1px solid var(--ds-color-border); border-radius:7px; background:#fff; color:var(--ds-color-brand); }
+    @media(max-width:600px) { body { padding:12px; } .sample { padding:14px; } }
+  </style>
+</head>
+<body class="min-h-screen bg-paper text-ink">
+<main class="catalog">
+  <header class="sample">
+    <p class="text-sm font-bold uppercase tracking-wide text-institutional-700">SISTEMA-GRED · catálogo sintético</p>
+    <h1>Componentes del Design System</h1>
+    <p>Ejemplos estáticos enlazados con los recursos CSS reales del proyecto. Los nombres, casos y cifras de esta página son inventados para demostración.</p>
+  </header>
+
+  <section aria-labelledby="actions">
+    <h2 id="actions">Acciones y controles</h2>
+    <div class="catalog-grid">
+      <article class="sample"><h3 class="font-bold">Botones</h3><p>Acciones principales y alternativas con tamaño táctil.</p><div class="row" style="margin-top:14px"><button class="manager-register inline-flex min-h-11 items-center rounded-lg border px-4 font-bold">Guardar cambios</button><button class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 font-bold text-ink">Cancelar</button><a href="#fields" class="inline-flex min-h-11 items-center px-3 font-bold text-institutional-700 underline">Ver detalle</a><button disabled class="inline-flex min-h-11 items-center rounded-lg border px-4 text-slate-500">Deshabilitado</button></div></article>
+      <article class="sample" id="fields"><h3 class="font-bold">Campos, selectores y fecha</h3><div class="catalog-grid" style="margin-top:12px"><label class="field">Código de solicitud<input value="CSI-2026-000123" aria-describedby="field-help"></label><label class="field">Categoría<select><option>Hardware y periféricos</option></select></label><label class="field">Fecha de registro<input type="date" value="2026-12-10"></label><label class="field">Descripción<textarea rows="2">El equipo sintético requiere revisión.</textarea></label></div><p id="field-help">Usar etiquetas persistentes y asociar instrucciones o errores al campo.</p></article>
+      <article class="sample"><h3 class="font-bold">Checkbox y radio</h3><fieldset style="margin-top:12px"><legend class="font-bold">Notificaciones</legend><label class="row"><input type="checkbox" checked> Avisarme de cambios de estado</label><label class="row"><input type="radio" name="scope" checked> Solo mis solicitudes</label><label class="row"><input type="radio" name="scope"> Todas las solicitudes autorizadas</label></fieldset></article>
+      <article class="sample"><h3 class="font-bold">Búsqueda y filtros</h3><form class="catalog-grid" role="search" style="margin-top:12px"><label class="field">Buscar solicitudes<input type="search" placeholder="Código, problema u oficina"></label><label class="field">Estado<select><option>Todos los estados</option></select></label><button class="manager-register inline-flex min-h-11 items-center justify-center rounded-lg border px-4 font-bold">Aplicar filtros</button></form><p>Los filtros aplicados deben quedar visibles y conservarse en paginación/retorno.</p></article>
+    </div>
+  </section>
+
+  <section aria-labelledby="data">
+    <h2 id="data">Datos y navegación</h2>
+    <div class="catalog-grid">
+      <article class="sample manager-panel"><h3 class="font-bold">Indicador</h3><a class="manager-kpi mt-3 rounded-lg border p-4" href="#table"><span class="manager-kpi__title">Solicitudes activas</span><span class="manager-kpi__value">12</span><span class="manager-kpi__caption">Casos de demostración abiertos</span></a></article>
+      <article class="sample"><h3 class="font-bold">Estados y prioridades</h3><div class="row" style="margin-top:14px"><span class="badge badge--ok">En atención</span><span class="badge badge--warning">En espera</span><span class="badge badge--error">Urgente</span><span class="badge badge--info">Registrada</span></div><p>La etiqueta textual acompaña siempre la codificación cromática.</p></article>
+      <article class="sample"><h3 class="font-bold">Tabla y acciones</h3><div id="table" style="overflow-x:auto"><table><thead><tr><th scope="col">Código</th><th scope="col">Problema</th><th scope="col">Estado</th></tr></thead><tbody><tr><td>CSI-2026-000123</td><td>Conexión de prueba</td><td><span class="badge badge--ok">En atención</span></td></tr></tbody></table></div><div class="row" style="margin-top:12px"><button aria-label="Ver solicitud CSI-2026-000123" class="grid min-h-11 min-w-11 place-items-center rounded border px-3"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path></svg></button><details><summary class="min-h-11 cursor-pointer px-3">Más acciones</summary><a href="#table">Abrir expediente</a></details></div></article>
+      <article class="sample"><h3 class="font-bold">Paginación</h3><p>Incluye posición actual, tamaño de página y contexto de resultados.</p><nav class="pagination" aria-label="Paginación" style="margin-top:14px"><button aria-label="Página anterior" disabled>‹</button><button aria-current="page">1</button><button>2</button><button>3</button><button aria-label="Página siguiente">›</button></nav></article>
+      <article class="sample"><h3 class="font-bold">Sidebar y pestañas</h3><nav class="fake-nav" aria-label="Módulos"><a href="#actions">Vista general</a><a href="#data" aria-current="page">Solicitudes</a><a href="#feedback">Informes</a></nav><nav class="fake-nav" aria-label="Secciones de ejemplo"><a href="#data" aria-current="page">Resumen</a><a href="#table">Historial</a></nav><p>En aplicación, navegación de rutas usa enlaces; tabs ARIA se reservan para tabs con teclado completo.</p></article>
+      <article class="sample"><h3 class="font-bold">Breadcrumb y encabezado</h3><nav aria-label="Breadcrumb"><ol class="row"><li><a href="#actions" class="text-institutional-700 underline">Panel CSI</a></li><li aria-hidden="true">/</li><li aria-current="page">Solicitudes</li></ol></nav><h3 class="mt-4 text-xl font-bold">Solicitudes</h3><p>Consulta y gestiona los casos autorizados.</p></article>
+    </div>
+  </section>
+
+  <section aria-labelledby="feedback" id="feedback">
+    <h2>Feedback y seguimiento</h2>
+    <div class="catalog-grid">
+      <article class="sample"><h3 class="font-bold">Alertas y notificaciones</h3><div class="notice" role="status" style="margin-top:12px">Información: los filtros usan datos sintéticos.</div><div class="notice notice--success" role="status" style="margin-top:8px">Éxito: el ejemplo se guardó.</div><div class="notice notice--warning" style="margin-top:8px">Advertencia: existe una tarea pendiente de revisión.</div><div class="notice notice--error" role="alert" style="margin-top:8px">Error: revisa el formato del código.</div></article>
+      <article class="sample"><h3 class="font-bold">Vacío, carga y error</h3><div class="empty" style="margin-top:12px"><p class="font-bold text-ink">No hay resultados para esta consulta</p><p>Prueba otro período o limpia los filtros.</p><button class="manager-register mt-3 min-h-11 rounded-lg px-4 font-bold">Limpiar filtros</button></div><p role="status">Cargando solicitudes…</p></article>
+      <article class="sample"><h3 class="font-bold">Diálogo / confirmación</h3><dialog open aria-labelledby="dialog-title" style="position:static;display:block;max-width:100%;margin-top:12px;padding:16px;border:1px solid var(--ds-color-border);border-radius:8px"><h4 id="dialog-title" class="font-bold">Confirmar reasignación</h4><p>El caso de ejemplo cambiará de responsable.</p><div class="row" style="margin-top:12px"><button class="manager-register min-h-11 rounded px-3 font-bold">Confirmar</button><button class="min-h-11 rounded border px-3">Volver</button></div></dialog><p>En producción verificar gestión y retorno de foco.</p></article>
+      <article class="sample"><h3 class="font-bold">Historial / timeline</h3><div class="timeline" style="margin-top:14px"><article><strong>Atención iniciada</strong><p>Equipo de prueba · 10 dic 2026, 09:15</p></article><article><strong>Observación registrada</strong><p>Se verificó la conexión local.</p></article></div></article>
+      <article class="sample"><h3 class="font-bold">Gráfico y leyenda</h3><div aria-label="Solicitudes por estado: en atención 5, en espera 2" role="img" style="margin-top:14px"><div style="display:flex;height:18px"><span style="width:70%;background:var(--ds-color-service)"></span><span style="width:30%;background:#EAAA3A"></span></div></div><ul><li>En atención: 5</li><li>En espera: 2</li></ul><p>La lista ofrece la misma información sin depender de la gráfica.</p></article>
+      <article class="sample"><h3 class="font-bold">Adjunto y ayuda</h3><label class="field" style="margin-top:12px">Evidencia de prueba<input type="file" accept="image/png,application/pdf"></label><p>PDF o PNG de demostración. Límites y autorización deben venir del flujo real.</p><details><summary class="min-h-11 cursor-pointer font-bold">¿Qué información incluir?</summary><p>Describe el síntoma y el momento en que ocurre. No adjuntes contraseñas.</p></details></article>
+      <article class="sample"><h3 class="font-bold">Perfil y opciones de cuenta</h3><details><summary class="row min-h-11 cursor-pointer"><span class="grid h-10 w-10 place-items-center rounded-full bg-service-50 font-bold text-service-700">SC</span><span>Soporte de muestra · Responsable CSI</span></summary><nav class="grid gap-2"><a href="#feedback">Perfil</a><a href="#feedback">Cambiar contraseña</a><button>Cerrar sesión (solo ejemplo visual)</button></nav></details><p>La salida real de sesión es POST protegido; el catálogo no envía formularios.</p></article>
+    </div>
+  </section>
+</main>
+</body>
+</html>
