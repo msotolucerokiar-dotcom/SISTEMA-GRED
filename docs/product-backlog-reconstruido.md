@@ -1,8 +1,6 @@
-# Product Backlog reconstruido — borrador para validación
+# Product Backlog reconstruido y alineado a V2 — borrador para validación
 
-> Actualización local del 29/11/2026: se incorpora el alcance RF-L01–RF-L18 del Locador CSI V2 como incremento posterior a los sprints originales. La nueva especificación `docs/requirements/locador-v1.md` prevalece en este alcance. La distribución y prioridad formal por sprint requieren validación del Product Owner; esta implementación local no equivale a aprobación. Ver `docs/locador-v2-implementacion.md`.
-
-**Corte:** 22 de noviembre de 2026. **Estado:** propuesta reconstruida, pendiente de confirmación del Product Owner o responsable de planificación. La prioridad y el sprint de HU01–HU16 proceden del encargo inicial del proyecto aportado por el usuario; los planes de `docs/sprint-*-plan.md`, el código y las pruebas confirman entregas técnicas, no una aprobación formal del backlog vigente. No se han reasignado prioridades sin evidencia.
+**Corte de contraste:** 10 de diciembre de 2026, `main` `bea0fe81f3af1485dbc53929e563a35fe818cac2`. **Estado:** reconstrucción documental, no aprobación del Product Owner ni de la GRED. Las historias HU01–HU16 conservan su prioridad y sprint de origen; no se reasignaron. El código y las evidencias comprueban entregas técnicas, no planificación o aceptación institucional. La matriz de [`trazabilidad V2`](matriz-trazabilidad-funcional-v2.md) contiene cada ID funcional y su estado.
 
 ## Historias originales y distribución
 
@@ -18,12 +16,33 @@
 | HU08 | Clasificar por categoría y priorizar solicitudes | Alta | 3 | Implementada y probada. |
 | HU09 | Asignar y reasignar solicitudes al personal técnico | Alta | 3 | Implementada y probada; conserva historial. |
 | HU10 | Consultar solicitudes asignadas y evidencias como técnico | Alta | 4 | Implementada y probada. |
-| HU11 | Actualizar estado: Pendiente, En atención, Solucionada, Cerrada, etc. | Alta | 4 | **Parcial frente al texto original:** funciona Pendiente → En atención → Solucionada. Cerrada y Cancelada no tienen operación implementada; requieren criterio de aceptación y decisión de reapertura/cierre. |
+| HU11 | Actualizar estado: Pendiente, En atención, Solucionada, Cerrada, etc. | Alta | 4 | **Implementada con alcance y política aún por validar:** existen transiciones operativas, espera y acciones autorizadas específicas. La decisión histórica 28 quedó desactualizada respecto a las pruebas posteriores; cierre/cancelación/reapertura no constituyen política institucional aprobada. |
 | HU12 | Registrar observaciones y solución como técnico | Alta | 4 | Implementada y probada. |
 | HU13 | Consultar la solución registrada como trabajador | Media | 4 | Implementada y probada. |
 | HU14 | Consultar historial de acciones por solicitud: quién, qué y cuándo | Media | 5 | Implementada y probada con acceso según rol. |
 | HU15 | Buscar y filtrar por estado, fecha, área, categoría y responsable | Media | 5 | Implementada y probada; se añadieron filtros operativos posteriores. |
 | HU16 | Reportar solicitudes registradas y atendidas con tablas, gráficos simples y CSV/PDF | Media | 5 | Implementada y probada; indicadores ampliados posteriormente. |
+
+## Backlog V2 posterior al alcance ya implementado
+
+La base `bea0fe81` incluye las ampliaciones históricas de Responsable CSI y Locador CSI. No se vuelven a registrar como tareas de desarrollo. Las fases V2 siguientes son **épicas propuestas**, sin prioridad, esfuerzo ni asignación a sprint hasta validación del Product Owner. Los requisitos funcionales fuente siguen en sus documentos y la matriz traza los 60 IDs HU/RF individualmente.
+
+| Épica V2 | Alcance candidato | Fase propuesta | Estado observable al corte | Prioridad/sprint |
+|---|---|---:|---|---|
+| V2-E01 · Sistema visual común | Resolver tokens, tipografía, iconografía y componentes por rol; conservar pantallas autenticadas ya validadas y corregir solo inconsistencias comprobadas. | 2 | Pendiente; hay varios sistemas visuales históricos en conflicto. | Por priorizar/aprobar. |
+| V2-E02 · Experiencia del practicante | Levantar necesidades y criterios; evaluar jornada, tareas, entregas/correcciones, historial y ayuda sin duplicar el módulo existente. | 3 | Base de tareas/supervisión implementada; experiencia especializada por validar. No iniciar antes de esta fase. | Por priorizar/aprobar. |
+| V2-E03 · Autoservicio del trabajador | Validar necesidades de registro y seguimiento móvil; decidir mejoras candidatas sin asumir nuevos campos/reglas. | 4 | Registro, adjuntos, consulta y solución implementados; refinamientos V2 pendientes. No iniciar antes de esta fase. | Por priorizar/aprobar. |
+| V2-E04 · Integración de perfiles | Validar flujos cruzados, navegación, permisos, comunicaciones y regresión de los cuatro roles. | 5 | Evidencias específicas de Responsable/Locador existen; falta cierre integral de perfiles y escenarios cruzados V2. | Por priorizar/aprobar. |
+| V2-E05 · Auditoría de calidad transversal | Seguridad, privacidad, accesibilidad, responsive, rendimiento, concurrencia, errores y operación con evidencia por criterio. | 6 | Fase 5 histórica de Responsable publicada; auditoría V2 integral pendiente. Las fases comparten nombre/número y no deben confundirse. | Por priorizar/aprobar. |
+| V2-E06 · Validación institucional | Sesiones de evaluación, observaciones, decisiones y aprobación fechadas. | 7 | Pendiente; no hay actas de aceptación institucional en el repositorio. | Por priorizar/aprobar. |
+| V2-E07 · Entrega y operación | Confirmar infraestructura, HTTPS, responsables, capacitación, respaldo, restauración y manuales. | 8 | Guía local existente; no acredita producción ni aceptación de entrega. | Por priorizar/aprobar. |
+
+## Distribución histórica y distribución V2
+
+- La asignación de sprint original de HU01–HU16 se conserva exactamente en la tabla anterior como reconstrucción histórica; se basa en el encargo inicial y los planes de sprint.
+- HU02 y HU09–HU12 recibieron ampliaciones (alta web, grants individuales, practicantes, tareas, disponibilidad y transferencias). La correspondencia propuesta se registra en `matriz-trazabilidad-funcional-v2.md`; no se contabiliza como plan real retrospectivo.
+- Las épicas V2-E01–E07 se distribuyen por dependencia, no por sprint calendario. El Product Owner debe confirmar prioridades, equipo, fechas y relación de cada requisito con una historia.
+- No se crea prioridad numérica ni se interpreta “implementado” como valor aprobado o trabajo futuro automáticamente descartado.
 
 **Sprint 0:** base técnica, Docker, PostgreSQL, migraciones, arquitectura, UI inicial y PHPUnit; sin HU numerada en el backlog inicial. **Sprint 6:** pruebas transversales, correcciones, seguridad, documentación y preparación de entrega; tampoco tenía HU nueva numerada. La secuencia anterior figura en el encargo inicial y coincide con los [planes técnicos](sprint-2-plan.md) y la [cronología de commits](cronologia-y-alcance.md).
 
@@ -37,7 +56,7 @@
 | Paneles operativos, alertas de demora, carga de equipo y análisis de reportes | Ampliaciones de HU07, HU15–HU16 | [Cronología](cronologia-y-alcance.md), [decisiones](decisiones.md) | Confirmar alcance y criterios de aceptación. |
 | Registro y consulta desde celular | RNF01 y mejora de HU03–HU04 | [Prueba HTTP móvil](evidencias-pruebas/flujo-integral-movil-2026-11-22.md) | Confirmar si requiere HU específica y prueba visual en dispositivo real. |
 
-## Puntos que impiden llamarlo «versión vigente aprobada»
+## Decisiones que impiden llamarlo «versión vigente aprobada»
 
 1. Confirmar que las prioridades **Alta/Media** del encargo inicial siguen vigentes; no hay reordenación posterior fechada en el repositorio.
 2. Confirmar si los sprints de las ampliaciones reflejan la planificación real o solo la fecha en que se implementaron. La implementación posterior no cambia por sí misma el sprint original de HU01–HU16.

@@ -1,0 +1,52 @@
+# Índice documental de SISTEMA-GRED
+
+**Corte del repositorio:** `main`, commit `bea0fe81f3af1485dbc53929e563a35fe818cac2`.<br>
+**Regla de uso:** leer este índice con [`AGENTS.md`](../AGENTS.md). La especificación V2 guía la consolidación estratégica; los requisitos especializados y decisiones técnicas explican criterios y comportamiento de perfil. Propuestas y evidencias históricas no significan aprobación institucional.
+
+## Fuentes estratégicas y vigentes para el trabajo V2
+
+| Documento | Autoridad / alcance |
+|---|---|
+| [`especificacion-maestra-v2.md`](especificacion-maestra-v2.md) | Referencia estratégica recibida para V2, integrada desde el archivo compartido por la usuaria. Se normalizaron los espacios de salto Markdown a `<br>` para que el diff documental no tenga espacios finales; el contenido y las decisiones se conservaron. Declara expresamente que es propuesta de trabajo, no aprobación institucional. |
+| [`matriz-trazabilidad-funcional-v2.md`](matriz-trazabilidad-funcional-v2.md) | Trazabilidad individual de HU01–HU16, RF-L01–RF-L18 y RF-R01–RF-R26 con código, pruebas, estado técnico y pendientes al corte. |
+| [`product-backlog-reconstruido.md`](product-backlog-reconstruido.md) | Backlog de HU originales y ampliaciones conocidas; las prioridades/sprints históricos se preservan. La distribución futura V2 queda por aprobar. |
+| [`registro-decisiones-v2.md`](registro-decisiones-v2.md) | Contradicciones, documentos desactualizados, decisiones técnicas y resoluciones institucionales pendientes. `decisiones.md` conserva la cronología técnica existente. |
+| [`hoja-de-ruta-v2.md`](hoja-de-ruta-v2.md) | Fases futuras y puertas de salida; propuesta sin calendario ni priorización aprobada. |
+| [`requirements/locador-v1.md`](requirements/locador-v1.md) | Requisitos especializados Locador V1, con criterios explícitamente confirmados/propuestos. Consultar con la matriz de permisos y decisiones abiertas. |
+| [`requirements/responsable-csi-v1.md`](requirements/responsable-csi-v1.md) | Requisitos Responsable CSI V1; propuesta especializada con referencias de base anteriores. |
+| [`requirements/matriz-permisos.md`](requirements/matriz-permisos.md) | Modelo semántico de permisos, expresamente propuesto. Para permisos reales, verificar catálogo, middleware/rutas y pruebas. |
+| [`requirements/matriz-transicion-responsable.md`](requirements/matriz-transicion-responsable.md) | Propuesta de transición y orden de implementación del panel; no representa la planificación realmente aprobada. |
+| [`requirements/csi-reporting-metrics.md`](requirements/csi-reporting-metrics.md) | Definiciones técnicas especializadas de fechas, unidades, filtros, exportaciones y límites de datos para reportes CSI. |
+
+## Operación y diseño actual
+
+- [`../README.md`](../README.md): instalación local, perfiles y accesos conocidos al corte.
+- [`entrega.md`](entrega.md): procedimientos operativos locales, Docker y respaldos; no acredita despliegue institucional.
+- [`design-system.md`](design-system.md), [`../design-system/csi-soporte-gred-lambayeque/MASTER.md`](../design-system/csi-soporte-gred-lambayeque/MASTER.md), [`design/responsable/especificacion-interfaces.md`](design/responsable/especificacion-interfaces.md): direcciones visuales históricas y especificaciones de interfaz. Hay divergencias de paleta/tipografía registradas en `registro-decisiones-v2.md`; no escoger una como oficial en esta fase.
+- [`notificaciones.md`](notificaciones.md): documentación especializada de avisos internos.
+- [`csi-workflow-plan.md`](csi-workflow-plan.md): contexto del modelo de colaboración CSI y tareas.
+
+## Evidencias técnicas conservadas
+
+| Ruta | Contenido | Alcance / cautela |
+|---|---|---|
+| [`evidence/phase-5/`](evidence/phase-5/README.md) | Resultados finales del Responsable/Locador, escenarios analíticos, capturas autenticadas, exportaciones y actualización histórica | Corte publicado en `bea0fe81`; accesibilidad básica, no certificación WCAG. No repetir la Fase 5 como parte de esta consolidación. |
+| [`evidence/phase-4/`](evidence/phase-4/README.md) | Evidencias sintéticas de informes/exportaciones y regresión visual | Conservar como evidencia histórica de esa fase. |
+| [`evidence/phase-3/`](evidence/phase-3/README.md) | Evidencia visual del Responsable CSI | Conservar; criterios pueden haber evolucionado. |
+| [`evidencias-pruebas/`](evidencias-pruebas/README.md) | Evidencias de HU14–HU16, flujos, acceso y móvil | Corte 22/11; no reemplaza evidencia Fase 5 posterior. |
+| [`evidencias-responsable-csi-v1/`](evidencias-responsable-csi-v1/responsive-check-2026-12-04.md) | Auditoría y capturas de hitos previos | Histórica; Fase 5 aporta evidencia autenticada más reciente. |
+| [`evidencias-sprint-01/`](evidencias-sprint-01/README.md) | Pruebas/capturas de autenticación y primera historia | Referencia histórica; conservar. |
+
+## Documentación histórica, no usar como estado actual sin comparar
+
+- [`cronologia-y-alcance.md`](cronologia-y-alcance.md): cronología documentada hasta 22/11. Los intervalos son commits, no tiempo de trabajo ni aprobación.
+- [`sprint-2-plan.md`](sprint-2-plan.md), [`sprint-3-plan.md`](sprint-3-plan.md), [`sprint-4-plan.md`](sprint-4-plan.md), [`sprint-5-plan.md`](sprint-5-plan.md), [`sprint-6-plan.md`](sprint-6-plan.md): planes de entrega histórica, no backlog vigente por sí solos.
+- [`locador-v1-implementation.md`](locador-v1-implementation.md), [`locador-v2-implementacion.md`](locador-v2-implementacion.md), [`locador-v2-revision-correctiva.md`](locador-v2-revision-correctiva.md), [`responsable-csi-v1-implementacion.md`](responsable-csi-v1-implementacion.md), [`responsable-csi-v1-auditoria-correctiva.md`](responsable-csi-v1-auditoria-correctiva.md): informes de implementación/cierre con bases y fechas distintas; usar la fecha/base indicadas en cada uno.
+- [`product-backlog-reconstruido.md`](product-backlog-reconstruido.md) conserva asignaciones HU y ampliaciones anteriores; no afirmar que sea priorización V2 aprobada.
+
+## Base de código y pruebas
+
+- Código por capas: `src/Domain/`, `src/Application/`, `src/Infrastructure/`, `src/Presentation/`.
+- Migraciones versionadas: `database/migrations/`; semillas: `database/seeds/`.
+- Suite PHPUnit: `tests/Unit/` y `tests/Integration/`.
+- Evidencia Fase 5 identifica el último resultado final conocido del corte: 70 pruebas, 1.730 aserciones, 0 fallos. No se repitió durante esta fase documental.

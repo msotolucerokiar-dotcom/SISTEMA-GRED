@@ -100,4 +100,12 @@ Desde `/csi/requests`, el responsable puede buscar por código o asunto y filtra
 
 ## Estado del proyecto
 
-Etapa 0 y Sprints 1–6: base de Clean Architecture, infraestructura Docker, autenticación, administración de acceso, solicitudes del trabajador, supervisión CSI, atención técnica, historial, búsqueda, reportes y revisión de seguridad. El skill UI UX Pro Max está instalado para Codex en `.agents/skills/ui-ux-pro-max/`; su sistema visual persistido está en `design-system/csi-soporte-gred-lambayeque/MASTER.md`. Ver también `docs/design-system.md`, `docs/decisiones.md` y `docs/entrega.md`.
+El corte funcional de referencia es `main` `bea0fe81f3af1485dbc53929e563a35fe818cac2`: contiene autenticación, administración de acceso, flujos de solicitudes, atención CSI, colaboración con practicantes, historial, búsqueda, informes y exportaciones. La verificación de la Fase 5 del Responsable CSI quedó documentada en `docs/evidence/phase-5/`.
+
+La **Especificación Maestra V2 es una referencia estratégica de trabajo, no una aprobación institucional**. Las mejoras de experiencia para practicantes y trabajadores, la consolidación visual global, la validación integral y la entrega institucional permanecen sujetas a sus fases, decisiones y aprobaciones documentadas. La guía de operación local en `docs/entrega.md` no acredita un despliegue en producción.
+
+## Documentación del producto
+
+Empieza por [`docs/indice-documental.md`](docs/indice-documental.md) para consultar fuentes activas e históricas, requisitos por perfil y evidencias. La [Especificación Maestra V2](docs/especificacion-maestra-v2.md), la [matriz de trazabilidad funcional](docs/matriz-trazabilidad-funcional-v2.md), el [Product Backlog reconstruido](docs/product-backlog-reconstruido.md), el [registro de decisiones y contradicciones](docs/registro-decisiones-v2.md) y la [hoja de ruta V2](docs/hoja-de-ruta-v2.md) forman el paquete documental estratégico.
+
+Los documentos de requisitos de Locador CSI y Responsable CSI conservan sus propuestas, decisiones y fechas de origen; los resultados técnicos están en `docs/evidence/`. Lee [`AGENTS.md`](AGENTS.md) antes de realizar cambios de ingeniería. No interpretes prototipos, ejemplos ni historias reconstruidas como políticas aprobadas.
