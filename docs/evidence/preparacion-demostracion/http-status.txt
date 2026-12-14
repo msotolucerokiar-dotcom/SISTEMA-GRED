@@ -1,0 +1,3 @@
+http://localhost:8080 HTTP 200
+http://localhost:18089 HTTP 200
+Verified 2026-12-14 America/Bogota; main and isolated demo both responded successfully.

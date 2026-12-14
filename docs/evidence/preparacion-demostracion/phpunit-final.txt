@@ -1,0 +1,9 @@
+SISTEMA-GRED final isolated regression suites
+Date: 2026-12-14 (America/Bogota)
+PHP 8.3.37; PHPUnit 11.5.57
+Project: gred-demo-regression (synthetic tmpfs database)
+
+Unit: 45 tests, 696 assertions, OK; 00:03.645
+Integration HTTP: 15 tests, 782 assertions, OK; 00:02:58.845
+Integration Persistence: 21 tests, 383 assertions, OK; 00:07.048
+Aggregate: 81 tests, 1,861 assertions, 0 failures/errors.

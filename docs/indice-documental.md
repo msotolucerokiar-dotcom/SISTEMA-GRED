@@ -1,6 +1,6 @@
 # Índice documental de SISTEMA-GRED
 
-**Corte funcional documental:** `main`, commit de Fase 1 `e1a544e15d8c492e8dde0b371b7c017afbe2fd24`; evidencia técnica previa mantiene sus bases históricas declaradas.<br>
+**Corte documental previo:** commit de Fase 1 `e1a544e15d8c492e8dde0b371b7c017afbe2fd24`. El estado actual de publicación y demostración se documenta en [`evidence/preparacion-demostracion/`](evidence/preparacion-demostracion/README.md); evidencias anteriores conservan sus bases históricas declaradas.<br>
 **Regla de uso:** leer este índice con [`AGENTS.md`](../AGENTS.md). La especificación V2 guía la consolidación estratégica; los requisitos especializados y decisiones técnicas explican criterios y comportamiento de perfil. Propuestas y evidencias históricas no significan aprobación institucional.
 
 ## Fuentes estratégicas y vigentes para el trabajo V2
@@ -33,6 +33,8 @@
 ## Evidencias técnicas conservadas
 
 La auditoría técnica integral más reciente está en [`evidence/v2-phase-6-auditoria/`](evidence/v2-phase-6-auditoria/README.md): seguridad, privacidad, accesibilidad, rendimiento, concurrencia, restauración y regresión; dictamen B con pendientes no bloqueantes y evidencia sintética.
+
+La consolidación final, inventario de ramas, preparación reproducible del entorno sintético y comprobaciones de demostración están en [`evidence/preparacion-demostracion/`](evidence/preparacion-demostracion/README.md). Sus resultados no cierran Fase 7 ni sustituyen aceptación institucional.
 
 | Ruta | Contenido | Alcance / cautela |
 |---|---|---|

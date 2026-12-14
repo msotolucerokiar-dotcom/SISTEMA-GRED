@@ -1,6 +1,6 @@
 # Evidencia de Fase 6 V2 — auditoría integral
 
-**Corte:** 14 de diciembre de 2026 (America/Bogota; mediciones iniciadas el 13). **Base auditada:** `b34378bbb11e49a6a3b01d76ae1f530ea37f3513`. **Rama:** `feature/v2-auditoria-integral`. **Entorno:** Docker temporal, PostgreSQL 16.15, PHP 8.3.37, PHPUnit 11.5.57, Edge headless y datos sintéticos.
+**Corte:** 14 de diciembre de 2026 (America/Bogota; mediciones iniciadas el 13). **Base auditada:** `b34378bbb11e49a6a3b01d76ae1f530ea37f3513`. **Rama de ejecución histórica:** `feature/v2-auditoria-integral`, integrada posteriormente en `main` (commit `fbbf05eac10dec18840185ad713313493d125e41`). **Entorno:** Docker temporal, PostgreSQL 16.15, PHP 8.3.37, PHPUnit 11.5.57, Edge headless y datos sintéticos.
 
 ## Resultado resumido
 

@@ -1,0 +1,3 @@
+Regression Compose config: PASS
+Demo Compose config: PASS
+Both projects passed docker compose config --quiet.

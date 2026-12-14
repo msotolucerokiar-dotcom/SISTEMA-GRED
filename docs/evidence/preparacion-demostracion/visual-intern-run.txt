@@ -1,0 +1,8 @@
+{
+  "role": "intern",
+  "screens": 48,
+  "screenshotCount": 16,
+  "overflows": 0,
+  "expectedForbiddenReports": false,
+  "cspViolations": 0
+}

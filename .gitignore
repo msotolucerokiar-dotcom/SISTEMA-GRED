@@ -8,3 +8,4 @@ Documentacion.txt
 __pycache__/
 *.py[cod]
 /docs/evidencias-pruebas/*.txt
+docs/informes/

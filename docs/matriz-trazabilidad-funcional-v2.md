@@ -147,7 +147,7 @@ La Fase 5 histórica del Responsable/Locador publicada en `bea0fe81` informa 70 
 
 ## RF-P01–RF-P10 — Practicante CSI V1
 
-Fuente: [`requirements/practicante-csi-v1.md`](requirements/practicante-csi-v1.md). Estado de código evaluado en `feature/v2-practicante-csi`; diferenciar pruebas técnicas de aceptación institucional.
+Fuente: [`requirements/practicante-csi-v1.md`](requirements/practicante-csi-v1.md). Implementación integrada en `main` mediante el commit `7deab5532c45b2878cb8ee71485ab3d6e4a153ba`, desarrollada originalmente en `feature/v2-practicante-csi`; diferenciar pruebas técnicas de aceptación institucional.
 
 | ID | Requisito | Código de referencia | Pruebas/evidencias | Estado técnico | Pendiente / salvedad |
 |---|---|---|---|---|---|

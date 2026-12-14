@@ -1,0 +1,10 @@
+{
+  "role": "technician",
+  "screens": 66,
+  "screenshotCount": 22,
+  "overflows": 0,
+  "expectedForbiddenReports": true,
+  "expectedForbiddenHttpErrors": 6,
+  "expectedForbiddenConsoleErrors": 6,
+  "cspViolations": 0
+}

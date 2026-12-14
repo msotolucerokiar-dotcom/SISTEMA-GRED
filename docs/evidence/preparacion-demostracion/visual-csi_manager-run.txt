@@ -1,0 +1,10 @@
+{
+  "role": "csi_manager",
+  "screens": 126,
+  "screenshotCount": 42,
+  "overflows": 0,
+  "expectedForbiddenReports": false,
+  "expectedForbiddenHttpErrors": 0,
+  "expectedForbiddenConsoleErrors": 0,
+  "cspViolations": 0
+}

@@ -1,0 +1,25 @@
+
+> build:assets
+> npm run build:css && npm run build:motion && npm run build:font
+
+
+> build:css
+> tailwindcss -i ./src/Presentation/Assets/css/app.css -o ./public/assets/app.css --minify
+
+Browserslist: caniuse-lite is outdated. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+Rebuilding...
+
+Done in 2471ms.
+
+> build:motion
+> node ./bin/build-motion.cjs
+
+GSAP browser assets copied to public/assets.
+
+> build:font
+> node ./bin/build-font.cjs
+
+BUILD_EXIT=0

@@ -1,0 +1,1 @@
+Non-final attempt only: full-suite Docker exec exited 137 before a PHPUnit summary (partial progress reached 65/81); not counted as a passing run. The isolated database was re-migrated and all three test suites passed independently. See phpunit-initial-unmigrated-db.txt for the earlier setup attempt.
