@@ -1,0 +1,12 @@
+{
+  "scenario": "same worker idempotency token submitted simultaneously in two independent sessions",
+  "statuses": [
+    303,
+    303
+  ],
+  "locations_match": true,
+  "same_request": "CSI-2026-000001",
+  "elapsed_ms": 1529.6,
+  "one_request_created": true,
+  "no_credentials_saved": true
+}

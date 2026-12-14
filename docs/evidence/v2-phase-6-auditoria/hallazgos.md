@@ -1,0 +1,14 @@
+# Hallazgos de Fase 6
+
+| ID | Severidad | Estado | Evidencia y conclusión |
+|---|---|---|---|
+| A6-01 | Baja · fixture | Corregido | El seeder generaba `40hex.pdf`, pero el almacenamiento real exige `48hex` sin extensión. La descarga restaurada falló con HTTP 500 y el mensaje “Clave de archivo inválida”. Se corrigió `seed-audit-data.php`, se normalizaron 100 pares clave/archivo en la DB temporal, y descarga/manifest volvieron a pasar. No era una clave producida por el flujo real del producto. |
+| A6-02 | Informativa · infraestructura | Cerrado | Un reinicio del Docker Engine reinicializó el PostgreSQL y el almacenamiento `tmpfs` de pruebas. El efecto está demostrado por el arranque fresco del motor/servicios y el diseño efímero; no fue posible atribuir la causa del reinicio a un usuario o evento específico. Se reconstruyeron fixtures sintéticos después de comprobar que el proyecto era independiente. |
+| A6-03 | Media · pendiente operativo | Abierto | La cookie `Secure` depende de `SESSION_SECURE=1` o HTTPS detectado; Compose local usa `SESSION_SECURE=0`. La guía de entrega exige TLS confiable y `SESSION_SECURE=1`, pero no se evaluó un proxy/TLS institucional. Requerido antes de exponer fuera de localhost. |
+| A6-04 | Media · pendiente de política | Abierto | No se observó expiración de inactividad de sesión propia de la aplicación; la expiración práctica depende de la configuración PHP/sesión del despliegue. Debe acordarse el tiempo según la clasificación de datos y comprobar revocación/expiración en infraestructura real. |
+| A6-05 | Media · accesibilidad | Abierto | Revisión automatizada y teclado inicial aprobados; faltan lector de pantalla, zoom/reflow real a 200/400%, contraste de todos los estados y diálogos, objetivos táctiles completos y evaluación con trabajadores. No es una declaración de incumplimiento, sino cobertura pendiente. |
+| A6-06 | Media · rendimiento | Abierto | En 10.000 registros, p95 de dashboard/búsqueda fue 3.24/3.32 s y PDF 4.63 s; superan algunas referencias orientativas de la especificación. No hay SLA institucional ni perfil de hardware productivo; analizar con carga y objetivos acordados antes de fijar optimizaciones. |
+| A6-07 | Baja · build | Abierto | `npm run build:assets` finalizó; Browserslist avisó que `caniuse-lite` está desactualizado. `npm audit` no informó vulnerabilidades. No se actualizaron dependencias en esta auditoría. |
+| A6-08 | Informativa · prueba | Cerrado | PHPUnit pasó completo con advertencia al intentar escribir `.phpunit.cache` en el montaje de solo lectura del contenedor. No afectó pruebas ni salida de producto. La corrida fue 0 errores y 0 fallos. |
+
+No se confirmó hallazgo crítico o alto. La severidad de pendientes refleja impacto/condición y necesidad de decisión, no una vulnerabilidad demostrada.

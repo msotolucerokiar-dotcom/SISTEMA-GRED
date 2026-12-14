@@ -1,0 +1,173 @@
+{
+  "node": "v24.14.1",
+  "base": "http://127.0.0.1:18086",
+  "fixture": "synthetic only; manager identity and credentials are not included",
+  "started_at": "2026-12-14T02:23:19.521Z",
+  "endpoints": [
+    {
+      "name": "manager_dashboard",
+      "path": "/dashboard",
+      "iterations": 15,
+      "status": [
+        200
+      ],
+      "response_bytes": [
+        50528
+      ],
+      "median_ms": 1558.32,
+      "p95_ms": 3235.62
+    },
+    {
+      "name": "request_list",
+      "path": "/csi/requests?view=all&per_page=10",
+      "iterations": 15,
+      "status": [
+        200
+      ],
+      "response_bytes": [
+        36049
+      ],
+      "median_ms": 1154.93,
+      "p95_ms": 2537.89
+    },
+    {
+      "name": "request_search",
+      "path": "/csi/requests?view=all&search=synthetic%20audit%20request%20009999&per_page=10",
+      "iterations": 15,
+      "status": [
+        200
+      ],
+      "response_bytes": [
+        18847
+      ],
+      "median_ms": 1545.9,
+      "p95_ms": 3316.93
+    },
+    {
+      "name": "request_detail",
+      "path": "/csi/requests/CSI-2026-800051",
+      "iterations": 15,
+      "status": [
+        200
+      ],
+      "response_bytes": [
+        29886
+      ],
+      "median_ms": 1187.68,
+      "p95_ms": 1637.32
+    },
+    {
+      "name": "report_summary",
+      "path": "/csi/reports?from=2026-11-14&to=2026-12-13",
+      "iterations": 10,
+      "status": [
+        200
+      ],
+      "response_bytes": [
+        26375
+      ],
+      "median_ms": 2837.75,
+      "p95_ms": 4120.53
+    },
+    {
+      "name": "report_csv",
+      "path": "/csi/reports.csv?from=2026-11-14&to=2026-12-13",
+      "iterations": 5,
+      "status": [
+        200
+      ],
+      "response_bytes": [
+        2247245
+      ],
+      "median_ms": 2917.66,
+      "p95_ms": 3213.77
+    },
+    {
+      "name": "report_pdf",
+      "path": "/csi/reports.pdf?from=2026-11-14&to=2026-12-13",
+      "iterations": 5,
+      "status": [
+        200
+      ],
+      "response_bytes": [
+        4202328
+      ],
+      "median_ms": 4032.09,
+      "p95_ms": 4634.45
+    }
+  ],
+  "concurrency": [
+    {
+      "concurrent_sessions": 5,
+      "rounds": 5,
+      "median_wall_ms": 1992.51,
+      "p95_wall_ms": 2605.52,
+      "failed_responses": 0,
+      "status_sets": [
+        [
+          200
+        ],
+        [
+          200
+        ],
+        [
+          200
+        ],
+        [
+          200
+        ],
+        [
+          200
+        ]
+      ]
+    },
+    {
+      "concurrent_sessions": 10,
+      "rounds": 5,
+      "median_wall_ms": 2799.24,
+      "p95_wall_ms": 3799.86,
+      "failed_responses": 0,
+      "status_sets": [
+        [
+          200
+        ],
+        [
+          200
+        ],
+        [
+          200
+        ],
+        [
+          200
+        ],
+        [
+          200
+        ]
+      ]
+    },
+    {
+      "concurrent_sessions": 20,
+      "rounds": 5,
+      "median_wall_ms": 4926.45,
+      "p95_wall_ms": 5833.11,
+      "failed_responses": 0,
+      "status_sets": [
+        [
+          200
+        ],
+        [
+          200
+        ],
+        [
+          200
+        ],
+        [
+          200
+        ],
+        [
+          200
+        ]
+      ]
+    }
+  ]
+}

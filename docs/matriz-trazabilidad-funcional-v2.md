@@ -1,5 +1,7 @@
 # Matriz de trazabilidad funcional — corte V2
 
+**Auditoría transversal:** la regresión de Fase 6 ejecutó la suite completa en base limpia y contrastó HU01–HU16 / escenarios E01–E26 con evidencia previa de integración. Este corte técnico no modifica el estado de aceptación institucional de los requisitos. Véase [`auditoría Fase 6`](evidence/v2-phase-6-auditoria/README.md) y su [`dictamen condicionado`](evidence/v2-phase-6-auditoria/dictamen.md).
+
 **Base:** `main` en `bea0fe81f3af1485dbc53929e563a35fe818cac2` (10/12/2026).<br>
 **Naturaleza:** auditoría documental estática del código, pruebas y evidencias del corte. No se ejecutaron pruebas en la Fase 1.<br>
 **Autoridad:** describe evidencia técnica; no equivale a aceptación de usuarios ni aprobación institucional.

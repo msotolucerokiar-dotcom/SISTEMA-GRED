@@ -1,0 +1,11 @@
+{
+  "scenario": "two independent technicians simultaneously take one synthetic request",
+  "code": "CSI-2026-800119",
+  "statuses": [
+    303,
+    409
+  ],
+  "elapsed_ms": 984.21,
+  "only_one_winner": true,
+  "no_credentials_saved": true
+}

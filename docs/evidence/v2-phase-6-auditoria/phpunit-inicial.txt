@@ -1,0 +1,560 @@
+PHPUnit 11.5.57 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.37
+Configuration: /var/www/app/phpunit.xml
+
+docker : PHP Warning:  file_put_contents(/var/www/app/.phpunit.cache/test-results): Failed to open stream: Read-only
+file system in /var/www/app/vendor/phpunit/phpunit/src/Runner/ResultCache/DefaultResultCache.php on line 160
+En línea: 2 Carácter: 187
++ ... ec.restore; docker compose -p gred-v2-phase6-audit -f docker-compose. ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (PHP Warning:  f...php on line 160:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+Time: 04:14.091, Memory: 14.00 MB
+
+There were 4 failures:
+
+1) App\Tests\Integration\Http\CsiManagementFlowTest::testManagerCanClassifyAndAssignWhileWorkerCannotAccessCsiRoutes
+Failed asserting that '<!doctype html><html lang="es-PE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vista general | CSI GRED</title><link rel="stylesheet" href="/assets/app.css?v=1797025373"><link rel="stylesheet" href="/assets/manager-v1.css?v=1797000328"><script src="/assets/csp-interactions.js?v=1797025373" defer></script><script src="/assets/manager-header-menu.js?v=1796484178" defer></script></head>\r\n
+<body class="manager-panel manager-overview-page  min-h-screen bg-paper text-ink"><a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:p-3">Saltar al contenido</a>\r\n
+<header class="manager-topbar"><div class="manager-topbar__inner"><div class="manager-breadcrumb"><a href="/dashboard">GRED LAMBAYEQUE</a><span aria-hidden="true">/</span><span>Centro de Sistemas de Informaci&oacute;n</span><span aria-hidden="true">/</span><strong aria-current="page">Vista general</strong></div><form class="manager-top-search" action="/csi/requests" method="get" role="search"><label class="sr-only" for="manager-global-search">Buscar solicitudes</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="manager-global-search" type="search" name="search" maxlength="100" placeholder="Buscar solicitudes, oficinas, trabajadores o c&oacute;digos..."><button class="sr-only focus:not-sr-only" type="submit">Buscar</button></form><div class="manager-header-actions"><details class="notification-bell">\n
+  <summary aria-label="Notificaciones, 2 sin leer" title="Notificaciones">\n
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>\n
+    <span class="notification-bell__count" aria-hidden="true">2</span>  </summary>\n
+  <div class="notification-bell__menu">\n
+    <div class="notification-bell__heading"><strong>Notificaciones</strong><span>2 sin leer</span></div>\n
+              <form action="/notifications/open" method="post" class="notification-bell__item notification-bell__item--unread">\n
+        <input type="hidden" name="_csrf" value="5af819b2d68f99faacc76dd8327a2e88ef3747873b3e8a52e6a548d83b18b320"><input type="hidden" name="id" value="20706">\n
+        <button type="submit"><strong>Mensaje de trabajador</strong><span>El trabajador pide atención urgente en la solicitud CSI-2026-000002.</span><small>12/12/2026 12:15</small></button>\n
+      </form>\n
+          <form action="/notifications/open" method="post" class="notification-bell__item notification-bell__item--unread">\n
+        <input type="hidden" name="_csrf" value="5af819b2d68f99faacc76dd8327a2e88ef3747873b3e8a52e6a548d83b18b320"><input type="hidden" name="id" value="20704">\n
+        <button type="submit"><strong>Nueva solicitud</strong><span>Revisa la solicitud CSI-2026-000002.</span><small>12/12/2026 12:15</small></button>\n
+      </form>\n
+        <a class="notification-bell__all" href="/notifications">Ver todas las notificaciones</a>\n
+  </div>\n
+</details>\n
+<script src="/assets/notifications-bell.js?v=1793720454" defer></script>\n
+<details class="manager-account"><summary aria-label="Opciones de cuenta"><span class="manager-account__avatar" aria-hidden="true">HC</span><span class="manager-account__identity"><strong>Http csi_manager</strong><small>Responsable CSI</small></span><span aria-hidden="true">&#8964;</span></summary><div class="manager-account__menu"><a href="/profile">Perfil</a><a href="/change-password">Cambiar contrase&ntilde;a</a><form action="/logout" method="post"><input type="hidden" name="_csrf" value="5af819b2d68f99faacc76dd8327a2e88ef3747873b3e8a52e6a548d83b18b320"><button type="submit">Cerrar sesi&oacute;n</button></form></div></details></div></div></header>\n
+<div class="manager-shell "><aside class="manager-sidebar" aria-label="Men&uacute; lateral del Responsable CSI"><div class="manager-institution"><div><span aria-hidden="true">GRL</span><strong>GOBIERNO REGIONAL<br>DE LAMBAYEQUE</strong></div><div><span aria-hidden="true">G</span><p><strong>GRED</strong><small>Gerencia Regional de Educaci&oacute;n</small></p></div><div><span aria-hidden="true">CSI</span><p><strong>CSI</strong><small>Centro de Sistemas de Informaci&oacute;n</small></p></div></div><details class="manager-sidebar__nav-disclosure"><summary class="manager-sidebar__nav-summary">Men&uacute; CSI <span aria-hidden="true">&#9662;</span></summary>\n
+<nav aria-label="Navegaci&oacute;n principal" class="manager-sidebar__nav">\n
+  <div class="manager-sidebar__group">\n
+    <p>Gesti&oacute;n operativa</p>\n
+    <a href="/dashboard" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="manager-sidebar__item-text"><strong>Vista general</strong></span></a>\n
+    <a href="/csi/requests" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h6"/></svg><span class="manager-sidebar__item-text"><strong>Solicitudes</strong></span></a>\n
+    <a href="/technician/requests" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 6a5 5 0 0 0-6 6L3 17l4 4 5-5a5 5 0 0 0 6-6l-3 3-4-4z"/></svg><span class="manager-sidebar__item-text"><strong>Mis atenciones</strong></span></a>  </div>\n
+    <div class="manager-sidebar__group">\n
+    <p>Supervisi&oacute;n</p>\n
+    <a href="/dashboard?section=team&amp;tab=workload" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M2 20c0-4 2-6 6-6s6 2 6 6M15 15c4 0 6 2 6 5"/></svg><span class="manager-sidebar__item-text"><strong>Equipo CSI</strong></span></a>\n
+    <a href="/dashboard?section=team&amp;tab=tasks" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h5M8 16h6"/></svg><span class="manager-sidebar__item-text"><strong>Tareas y validaciones</strong></span></a>\n
+    <a href="/csi/reports" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20v-7m5 7V8m5 12v-9m5 9V4"/></svg><span class="manager-sidebar__item-text"><strong>Informes</strong></span></a>  </div>\n
+  <div class="manager-sidebar__group">\n
+    <p>Administraci&oacute;n</p>\n
+    <details class="manager-sidebar__submenu" ><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.82 1.82-.06-.06A1.7 1.7 0 0 0 16 18.4a1.7 1.7 0 0 0-1 1.57V20h-2.58v-.08a1.7 1.7 0 0 0-1-1.57 1.7 1.7 0 0 0-1.88.34l-.06.06-1.82-1.82.06-.06A1.7 1.7 0 0 0 8.06 15a1.7 1.7 0 0 0-1.57-1H6.4v-2.58h.09a1.7 1.7 0 0 0 1.57-1 1.7 1.7 0 0 0-.34-1.88l-.06-.06 1.82-1.82.06.06A1.7 1.7 0 0 0 11.42 8a1.7 1.7 0 0 0 1-1.57V6.4H15v.09A1.7 1.7 0 0 0 16 8a1.7 1.7 0 0 0 1.88-.34l.06-.06 1.82 1.82-.06.06A1.7 1.7 0 0 0 19.4 11a1.7 1.7 0 0 0 1.57 1h.03v2.58h-.03A1.7 1.7 0 0 0 19.4 15z"/></svg><span class="manager-sidebar__item-text"><strong>Administraci&oacute;n</strong></span></summary>\n
+      <div class="manager-sidebar__submenu-items"><a href="/csi/users?tab=users#users-list-title">Usuarios</a><a href="/csi/users?tab=roles#roles-overview" >Roles y permisos</a><a href="/csi/users?tab=catalog#areas">Oficinas y &aacute;reas</a><a href="/csi/users?tab=catalog#categories">Cat&aacute;logos</a><a href="/csi/users?tab=audit#admin-audit">Auditor&iacute;a</a></div>\n
+    </details>\n
+  </div>\n
+  <div class="manager-sidebar__group"><p>Soporte</p><a href="/dashboard?section=help" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4M12 17h.01"/></svg><span class="manager-sidebar__item-text"><strong>Ayuda</strong></span></a></div>\n
+  </nav></details>\n
+<div class="manager-institution-footer"><strong>Sistema de soporte tecnol&oacute;gico</strong><small>Uso institucional &middot; CSI<br>GRED Lambayeque</small></div></aside>\n
+<main id="contenido" class="manager-content mx-auto max-w-[90rem] px-5 py-7 sm:py-9">\r\n
+    <div class="manager-page-heading">\r\n
+    <div class="manager-page-heading__main"><span class="manager-page-heading__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><div><h1>Vista general</h1><p class="manager-page-heading__description">Supervisa las atenciones y gestiona las decisiones pendientes del CSI.</p></div></div>\r\n
+    <div class="manager-page-heading__actions" style="display:flex;gap:8px;flex-wrap:wrap"><a class="manager-register" href="/csi/requests/new"><span aria-hidden="true">+</span> Registrar solicitud</a><a class="csi-retro-link" href="/csi/requests/retrospective">Registrar atención realizada</a></div>  </div>\r\n
+  <p class="sr-only">Solicitudes registradas: Todas las solicitudes · hora de Lambayeque · Total: 10001</p>\r\n
+  \r\n
+  <section id="manager-overview" aria-label="Resumen operativo" class="manager-overview"><div class="manager-overview__cards">\r\n
+          <a href="/csi/requests?assignment=unassigned&amp;open=1" class="manager-kpi manager-kpi--0"><span aria-hidden="true" class="manager-kpi__orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4zM4 12h16M8 15h8"/></svg></span><span class="manager-kpi__body"><strong class="manager-kpi__value">5001</strong><span class="manager-kpi__title">Sin asignar</span><span class="manager-kpi__caption">Solicitudes abiertas sin responsable</span></span><span class="manager-kpi__arrow" aria-hidden="true">&#8250;</span></a>\r\n
+          <a href="/csi/requests?status=3" class="manager-kpi manager-kpi--1"><span aria-hidden="true" class="manager-kpi__orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 3h6v3H9zM9 10h6M9 14h4"/></svg></span><span class="manager-kpi__body"><strong class="manager-kpi__value">2500</strong><span class="manager-kpi__title">En atención</span><span class="manager-kpi__caption">Atenciones técnicas en curso</span></span><span class="manager-kpi__arrow" aria-hidden="true">&#8250;</span></a>\r\n
+          <a href="/csi/requests?status=1" class="manager-kpi manager-kpi--2"><span aria-hidden="true" class="manager-kpi__orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14v-3a6 6 0 0 1 12 0v3M4 14h4v5H4zM16 14h4v5h-4zM18 19c0 2-2 3-5 3"/></svg></span><span class="manager-kpi__body"><strong class="manager-kpi__value">1000</strong><span class="manager-kpi__title">En espera</span><span class="manager-kpi__caption">Solicitudes con impedimento registrado</span></span><span class="manager-kpi__arrow" aria-hidden="true">&#8250;</span></a>\r\n
+          <a href="/csi/activity?event=resolved%2Cretrospective_resolved&amp;from=2026-12-12&amp;to=2026-12-12" class="manager-kpi manager-kpi--3"><span aria-hidden="true" class="manager-kpi__orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 3h6v3H9zM9 12l2 2 4-4"/></svg></span><span class="manager-kpi__body"><strong class="manager-kpi__value">34</strong><span class="manager-kpi__title">Resoluciones hoy</span><span class="manager-kpi__caption">34 solicitudes únicas · acontecimientos de resolución</span></span><span class="manager-kpi__arrow" aria-hidden="true">&#8250;</span></a>\r\n
+      </div></section>\r\n
+  <section class="manager-alerts" aria-label="Alertas prioritarias"><h2><span aria-hidden="true">&#9888;</span> Alertas prioritarias</h2><a href="/csi/requests?priority=4&amp;assignment=unassigned&amp;open=1" class="manager-alerts__item manager-alerts__item--urgent "><strong>1200 solicitudes urgentes</strong> sin asignar <span>Ver solicitudes &#8250;</span></a><a href="/csi/requests?status=2&amp;assignment=assigned" class="manager-alerts__item manager-alerts__item--pending"><strong>0 solicitudes asignadas</strong> a&uacute;n no inician atenci&oacute;n <span>Revisar &#8250;</span></a></section>\r\n
+  <section class="mt-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-card sm:p-6" aria-labelledby="worker-communications-title">\r\n
+  <header class="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 pb-3">\r\n
+    <div><h2 id="worker-communications-title" class="text-lg font-bold">Mensajes de trabajadores pendientes</h2><p class="mt-1 text-sm text-slate-600">Comunicaciones por revisar, sin necesidad de buscar cada expediente.</p></div>\r\n
+        <span class="text-sm text-slate-500">201 pendientes</span>\r\n
+  </header>\r\n
+      <ul class="divide-y divide-slate-100">\r\n
+              <li class="flex flex-wrap items-center justify-between gap-3 py-4">\r\n
+          <div class="min-w-0"><a class="font-semibold text-institutional-800 underline" href="/csi/requests/CSI-2026-800080#comunicaciones-trabajador">CSI-2026-800080 · Synthetic audit request 00080</a>\r\n
+            <p class="mt-1 text-sm text-slate-600">Atención urgente · Synthetic Worker 08 · Sede central</p>\r\n
+            <p class="mt-1 text-sm text-slate-700">Synthetic follow-up, no real personal data.</p>          </div>\r\n
+          <a class="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-institutional-800" href="/csi/requests/CSI-2026-800080#comunicaciones-trabajador">Revisar</a>\r\n
+        </li>\r\n
+              <li class="flex flex-wrap items-center justify-between gap-3 py-4">\r\n
+          <div class="min-w-0"><a class="font-semibold text-institutional-800 underline" href="/csi/requests/CSI-2026-800260#comunicaciones-trabajador">CSI-2026-800260 · Synthetic audit request 00260</a>\r\n
+            <p class="mt-1 text-sm text-slate-600">Atención urgente · Synthetic Worker 04 · Sede central</p>\r\n
+            <p class="mt-1 text-sm text-slate-700">Synthetic follow-up, no real personal data.</p>          </div>\r\n
+          <a class="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-institutional-800" href="/csi/requests/CSI-2026-800260#comunicaciones-trabajador">Revisar</a>\r\n
+        </li>\r\n
+              <li class="flex flex-wrap items-center justify-between gap-3 py-4">\r\n
+          <div class="min-w-0"><a class="font-semibold text-institutional-800 underline" href="/csi/requests/CSI-2026-800380#comunicaciones-trabajador">CSI-2026-800380 · Synthetic audit request 00380</a>\r\n
+            <p class="mt-1 text-sm text-slate-600">Atención urgente · Synthetic Worker 04 · Sede central</p>\r\n
+            <p class="mt-1 text-sm text-slate-700">Synthetic follow-up, no real personal data.</p>          </div>\r\n
+          <a class="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-institutional-800" href="/csi/requests/CSI-2026-800380#comunicaciones-trabajador">Revisar</a>\r\n
+        </li>\r\n
+              <li class="flex flex-wrap items-center justify-between gap-3 py-4">\r\n
+          <div class="min-w-0"><a class="font-semibold text-institutional-800 underline" href="/csi/requests/CSI-2026-800560#comunicaciones-trabajador">CSI-2026-800560 · Synthetic audit request 00560</a>\r\n
+            <p class="mt-1 text-sm text-slate-600">Atención urgente · Synthetic Worker 08 · Sede central</p>\r\n
+            <p class="mt-1 text-sm text-slate-700">Synthetic follow-up, no real personal data.</p>          </div>\r\n
+          <a class="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-institutional-800" href="/csi/requests/CSI-2026-800560#comunicaciones-trabajador">Revisar</a>\r\n
+        </li>\r\n
+              <li class="flex flex-wrap items-center justify-between gap-3 py-4">\r\n
+          <div class="min-w-0"><a class="font-semibold text-institutional-800 underline" href="/csi/requests/CSI-2026-800680#comunicaciones-trabajador">CSI-2026-800680 · Synthetic audit request 00680</a>\r\n
+            <p class="mt-1 text-sm text-slate-600">Atención urgente · Synthetic Worker 08 · Sede central</p>\r\n
+            <p class="mt-1 text-sm text-slate-700">Synthetic follow-up, no real personal data.</p>          </div>\r\n
+          <a class="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-institutional-800" href="/csi/requests/CSI-2026-800680#comunicaciones-trabajador">Revisar</a>\r\n
+        </li>\r\n
+          </ul>\r\n
+    <p class="border-t border-slate-200 pt-3 text-sm text-slate-600">Se muestran los 5 m&aacute;s antiguos. Abre la bandeja de notificaciones para continuar con los restantes.</p>  </section>\r\n
+  <div class="mt-5 space-y-5">\r\n
+      <section id="intervencion" class="manager-intervention rounded-2xl border border-slate-200 bg-white p-4 shadow-card sm:p-6" aria-labelledby="intervencion-titulo">\r\n
+        <div class="manager-attention-toolbar"><div class="manager-attention-heading"><h2 id="intervencion-titulo">Solicitudes que requieren mi intervenci&oacute;n</h2><p>Incidencias que necesitan una decisi&oacute;n para continuar su atenci&oacute;n.</p></div><span class="manager-attention-count">Mostrando 5 de 5001 decisiones pendientes</span></div><p class="sr-only">Solicitudes que necesitan atenci&oacute;n: casos abiertos sin responsable, categor&iacute;a o prioridad. Se muestran primero los m&aacute;s antiguos.</p>\r\n
+                <div class="manager-intervention__scroll"><div class="manager-intervention__head"><span>Solicitud / oficina</span><span>Problema</span><span>Prioridad</span><span>Pendiente de</span><span>Espera de gesti&oacute;n</span><span>Acci&oacute;n</span></div><ol id="manager-attention-actions" class="manager-intervention__list">\r\n
+                              <li class="manager-intervention__item"><div class="manager-intervention__row">\r\n
+            <div><span class="manager-cell-label">Solicitud / oficina</span><a href="/csi/requests/CSI-2026-800119" class="manager-request-code">CSI-2026-800119</a><small class="manager-intervention__area">Sede central</small></div>\r\n
+            <div><span class="manager-cell-label">Problema</span><h3 class="manager-request-title">Synthetic audit request 00119</h3></div>\r\n
+            <div><span class="manager-cell-label">Prioridad</span><span data-priority="Urgente" class="manager-priority ">Urgente</span></div>\r\n
+            <div><span class="manager-cell-label">Pendiente de</span>Asignación</div>\r\n
+            <div><span class="manager-cell-label">Espera de gesti&oacute;n</span><time datetime="2026-11-13T17:12:46+00:00" title="Registrada el 13/11/2026, 12:12">29 d 0 h</time></div>\r\n
+            <div class="manager-row-actions"><span class="manager-cell-label">Acci&oacute;n</span><button type="button" class="manager-mini-action" data-modal-open="asignar-CSI-2026-800119">Asignar</button></div>\r\n
+          </div>\r\n
+          <dialog id="asignar-CSI-2026-800119" class="manager-action-dialog" aria-labelledby="asignar-titulo-CSI-2026-800119">\n
+  <div class="manager-action-dialog__heading"><h3 id="asignar-titulo-CSI-2026-800119">Asignar responsable</h3><button type="button" data-modal-close aria-label="Cerrar ventana">×</button></div>\n
+  <p class="manager-action-dialog__context">CSI-2026-800119 · Synthetic audit request 00119</p>\n
+  <form action="/csi/requests/CSI-2026-800119/assign" method="post"><input type="hidden" name="_csrf" value="5af819b2d68f99faacc76dd8327a2e88ef3747873b3e8a52e6a548d83b18b320"><input type="hidden" name="return_to" value="dashboard"><label for="assign-CSI-2026-800119">Personal técnico</label><select id="assign-CSI-2026-800119" name="technician" required><option value="">Selecciona un técnico</option><option value="100">Http csi_manager</option><option value="101">Http technician</option><option value="1">Synthetic Audit Manager</option><option value="10">Synthetic Technician 01</option><option value="12">Synthetic Technician 02</option><option value="14">Synthetic Technician 03</option><option value="16">Synthetic Technician 04</option><option value="18">Synthetic Technician 05</option></select><div class="manager-action-dialog__footer"><button type="button" data-modal-close>Cancelar</button><button type="submit">Guardar asignación</button></div></form>\n
+</dialog>\n
+</li>\r\n
+                              <li class="manager-intervention__item"><div class="manager-intervention__row">\r\n
+            <div><span class="manager-cell-label">Solicitud / oficina</span><a href="/csi/requests/CSI-2026-800239" class="manager-request-code">CSI-2026-800239</a><small class="manager-intervention__area">Sede central</small></div>\r\n
+            <div><span class="manager-cell-label">Problema</span><h3 class="manager-request-title">Synthetic audit request 00239</h3></div>\r\n
+            <div><span class="manager-cell-label">Prioridad</span><span data-priority="Urgente" class="manager-priority ">Urgente</span></div>\r\n
+            <div><span class="manager-cell-label">Pendiente de</span>Asignación</div>\r\n
+            <div><span class="manager-cell-label">Espera de gesti&oacute;n</span><time datetime="2026-11-13T17:12:46+00:00" title="Registrada el 13/11/2026, 12:12">29 d 0 h</time></div>\r\n
+            <div class="manager-row-actions"><span class="manager-cell-label">Acci&oacute;n</span><button type="button" class="manager-mini-action" data-modal-open="asignar-CSI-2026-800239">Asignar</button></div>\r\n
+          </div>\r\n
+          <dialog id="asignar-CSI-2026-800239" class="manager-action-dialog" aria-labelledby="asignar-titulo-CSI-2026-800239">\n
+  <div class="manager-action-dialog__heading"><h3 id="asignar-titulo-CSI-2026-800239">Asignar responsable</h3><button type="button" data-modal-close aria-label="Cerrar ventana">×</button></div>\n
+  <p class="manager-action-dialog__context">CSI-2026-800239 · Synthetic audit request 00239</p>\n
+  <form action="/csi/requests/CSI-2026-800239/assign" method="post"><input type="hidden" name="_csrf" value="5af819b2d68f99faacc76dd8327a2e88ef3747873b3e8a52e6a548d83b18b320"><input type="hidden" name="return_to" value="dashboard"><label for="assign-CSI-2026-800239">Personal técnico</label><select id="assign-CSI-2026-800239" name="technician" required><option value="">Selecciona un técnico</option><option value="100">Http csi_manager</option><option value="101">Http technician</option><option value="1">Synthetic Audit Manager</option><option value="10">Synthetic Technician 01</option><option value="12">Synthetic Technician 02</option><option value="14">Synthetic Technician 03</option><option value="16">Synthetic Technician 04</option><option value="18">Synthetic Technician 05</option></select><div class="manager-action-dialog__footer"><button type="button" data-modal-close>Cancelar</button><button type="submit">Guardar asignación</button></div></form>\n
+</dialog>\n
+</li>\r\n
+                              <li class="manager-intervention__item"><div class="manager-intervention__row">\r\n
+            <div><span class="manager-cell-label">Solicitud / oficina</span><a href="/csi/requests/CSI-2026-800419" class="manager-request-code">CSI-2026-800419</a><small class="manager-intervention__area">Sede central</small></div>\r\n
+            <div><span class="manager-cell-label">Problema</span><h3 class="manager-request-title">Synthetic audit request 00419</h3></div>\r\n
+            <div><span class="manager-cell-label">Prioridad</span><span data-priority="Urgente" class="manager-priority ">Urgente</span></div>\r\n
+            <div><span class="manager-cell-label">Pendiente de</span>Asignación</div>\r\n
+            <div><span class="manager-cell-label">Espera de gesti&oacute;n</span><time datetime="2026-11-13T17:12:46+00:00" title="Registrada el 13/11/2026, 12:12">29 d 0 h</time></div>\r\n
+            <div class="manager-row-actions"><span class="manager-cell-label">Acci&oacute;n</span><button type="button" class="manager-mini-action" data-modal-open="asignar-CSI-2026-800419">Asignar</button></div>\r\n
+          </div>\r\n
+          <dialog id="asignar-CSI-2026-800419" class="manager-action-dialog" aria-labelledby="asignar-titulo-CSI-2026-800419">\n
+  <div class="manager-action-dialog__heading"><h3 id="asignar-titulo-CSI-2026-800419">Asignar responsable</h3><button type="button" data-modal-close aria-label="Cerrar ventana">×</button></div>\n
+  <p class="manager-action-dialog__context">CSI-2026-800419 · Synthetic audit request 00419</p>\n
+  <form action="/csi/requests/CSI-2026-800419/assign" method="post"><input type="hidden" name="_csrf" value="5af819b2d68f99faacc76dd8327a2e88ef3747873b3e8a52e6a548d83b18b320"><input type="hidden" name="return_to" value="dashboard"><label for="assign-CSI-2026-800419">Personal técnico</label><select id="assign-CSI-2026-800419" name="technician" required><option value="">Selecciona un técnico</option><option value="100">Http csi_manager</option><option value="101">Http technician</option><option value="1">Synthetic Audit Manager</option><option value="10">Synthetic Technician 01</option><option value="12">Synthetic Technician 02</option><option value="14">Synthetic Technician 03</option><option value="16">Synthetic Technician 04</option><option value="18">Synthetic Technician 05</option></select><div class="manager-action-dialog__footer"><button type="button" data-modal-close>Cancelar</button><button type="submit">Guardar asignación</button></div></form>\n
+</dialog>\n
+</li>\r\n
+                              <li class="manager-intervention__item"><div class="manager-intervention__row">\r\n
+            <div><span class="manager-cell-label">Solicitud / oficina</span><a href="/csi/requests/CSI-2026-800539" class="manager-request-code">CSI-2026-800539</a><small class="manager-intervention__area">Sede central</small></div>\r\n
+            <div><span class="manager-cell-label">Problema</span><h3 class="manager-request-title">Synthetic audit request 00539</h3></div>\r\n
+            <div><span class="manager-cell-label">Prioridad</span><span data-priority="Urgente" class="manager-priority ">Urgente</span></div>\r\n
+            <div><span class="manager-cell-label">Pendiente de</span>Asignación</div>\r\n
+            <div><span class="manager-cell-label">Espera de gesti&oacute;n</span><time datetime="2026-11-13T17:12:46+00:00" title="Registrada el 13/11/2026, 12:12">29 d 0 h</time></div>\r\n
+            <div class="manager-row-actions"><span class="manager-cell-label">Acci&oacute;n</span><button type="button" class="manager-mini-action" data-modal-open="asignar-CSI-2026-800539">Asignar</button></div>\r\n
+          </div>\r\n
+          <dialog id="asignar-CSI-2026-800539" class="manager-action-dialog" aria-labelledby="asignar-titulo-CSI-2026-800539">\n
+  <div class="manager-action-dialog__heading"><h3 id="asignar-titulo-CSI-2026-800539">Asignar responsable</h3><button type="button" data-modal-close aria-label="Cerrar ventana">×</button></div>\n
+  <p class="manager-action-dialog__context">CSI-2026-800539 · Synthetic audit request 00539</p>\n
+  <form action="/csi/requests/CSI-2026-800539/assign" method="post"><input type="hidden" name="_csrf" value="5af819b2d68f99faacc76dd8327a2e88ef3747873b3e8a52e6a548d83b18b320"><input type="hidden" name="return_to" value="dashboard"><label for="assign-CSI-2026-800539">Personal técnico</label><select id="assign-CSI-2026-800539" name="technician" required><option value="">Selecciona un técnico</option><option value="100">Http csi_manager</option><option value="101">Http technician</option><option value="1">Synthetic Audit Manager</option><option value="10">Synthetic Technician 01</option><option value="12">Synthetic Technician 02</option><option value="14">Synthetic Technician 03</option><option value="16">Synthetic Technician 04</option><option value="18">Synthetic Technician 05</option></select><div class="manager-action-dialog__footer"><button type="button" data-modal-close>Cancelar</button><button type="submit">Guardar asignación</button></div></form>\n
+</dialog>\n
+</li>\r\n
+                              <li class="manager-intervention__item"><div class="manager-intervention__row">\r\n
+            <div><span class="manager-cell-label">Solicitud / oficina</span><a href="/csi/requests/CSI-2026-800719" class="manager-request-code">CSI-2026-800719</a><small class="manager-intervention__area">Sede central</small></div>\r\n
+            <div><span class="manager-cell-label">Problema</span><h3 class="manager-request-title">Synthetic audit request 00719</h3></div>\r\n
+            <div><span class="manager-cell-label">Prioridad</span><span data-priority="Urgente" class="manager-priority ">Urgente</span></div>\r\n
+            <div><span class="manager-cell-label">Pendiente de</span>Asignación</div>\r\n
+            <div><span class="manager-cell-label">Espera de gesti&oacute;n</span><time datetime="2026-11-13T17:12:46+00:00" title="Registrada el 13/11/2026, 12:12">29 d 0 h</time></div>\r\n
+            <div class="manager-row-actions"><span class="manager-cell-label">Acci&oacute;n</span><button type="button" class="manager-mini-action" data-modal-open="asignar-CSI-2026-800719">Asignar</button></div>\r\n
+          </div>\r\n
+          <dialog id="asignar-CSI-2026-800719" class="manager-action-dialog" aria-labelledby="asignar-titulo-CSI-2026-800719">\n
+  <div class="manager-action-dialog__heading"><h3 id="asignar-titulo-CSI-2026-800719">Asignar responsable</h3><button type="button" data-modal-close aria-label="Cerrar ventana">×</button></div>\n
+  <p class="manager-action-dialog__context">CSI-2026-800719 · Synthetic audit request 00719</p>\n
+  <form action="/csi/requests/CSI-2026-800719/assign" method="post"><input type="hidden" name="_csrf" value="5af819b2d68f99faacc76dd8327a2e88ef3747873b3e8a52e6a548d83b18b320"><input type="hidden" name="return_to" value="dashboard"><label for="assign-CSI-2026-800719">Personal técnico</label><select id="assign-CSI-2026-800719" name="technician" required><option value="">Selecciona un técnico</option><option value="100">Http csi_manager</option><option value="101">Http technician</option><option value="1">Synthetic Audit Manager</option><option value="10">Synthetic Technician 01</option><option value="12">Synthetic Technician 02</option><option value="14">Synthetic Technician 03</option><option value="16">Synthetic Technician 04</option><option value="18">Synthetic Technician 05</option></select><div class="manager-action-dialog__footer"><button type="button" data-modal-close>Cancelar</button><button type="submit">Guardar asignación</button></div></form>\n
+</dialog>\n
+</li>\r\n
+                  </ol></div>        <div class="manager-intervention__validation"><strong>Por validar: 0 tareas</strong><span>Revisa el trabajo de practicantes desde Tareas y validaciones.</span><a href="/dashboard?section=team&amp;tab=validation">Revisar validaciones &rsaquo;</a><a href="/csi/requests?validation=pending">Ver solicitudes relacionadas</a></div>\r\n
+        <div class="manager-intervention__footer"><span>Ordenadas por antig&uuml;edad y necesidad de intervenci&oacute;n</span><a href="/csi/requests?attention=needed">Ver todas las solicitudes que requieren intervenci&oacute;n &#8250;</a></div>\r\n
+      </section>\r\n
+\r\n
+      <div class="manager-secondary-grid">\r\n
+        <section id="equipo" class="manager-workload manager-workload--overview rounded-2xl border border-slate-200 bg-white p-4 shadow-card sm:p-6" aria-labelledby="equipo-titulo">\n
+  <div class="manager-workload__heading"><div class="manager-workload__title"><span class="manager-section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M2 20c0-4 2-6 6-6s6 2 6 6M15 15c4 0 6 2 6 5"/></svg></span><div><h2 id="equipo-titulo">Carga de trabajo del equipo</h2><p>Solicitudes activas distribuidas por responsable</p></div></div></div>\n
+  <div class="manager-workload__overview-legend"><span><i class="manager-workload__dot manager-workload__dot--pending" aria-hidden="true"></i>Por atender</span><span><i class="manager-workload__dot manager-workload__dot--progress" aria-hidden="true"></i>En atenci&oacute;n</span><small>Incluye en espera dentro del total activo</small></div>\n
+    <div class="manager-workload__table-wrap"><table class="manager-workload__table"><thead><tr><th scope="col">Personal</th><th scope="col">Distribuci&oacute;n de carga</th><th scope="col">Solicitudes</th><th scope="col">Disponibilidad / aviso</th><th scope="col">Acciones</th></tr></thead><tbody>\n
+                <tr><th scope="row"><div class="manager-workload__person"><span class="manager-workload__avatar" aria-hidden="true">ST</span><span class="manager-workload__person-text"><a class="manager-workload__person-link" href="/csi/requests?technician=10">Synthetic Technician 01</a><span class="manager-workload__role">Locador CSI · Disponible</span></span></div></th>\n
+      <td><div class="manager-workload__overview-load"><div class="manager-workload__bar" role="img" aria-label="Synthetic Technician 01: 0 por atender, 500 en atención y 200 en espera"><span class="manager-workload__bar-pending" style="width:0%"></span><span class="manager-workload__bar-progress" style="width:100%"></span></div><small>0 pend. · 500 en at. · 200 esp.</small></div></td>\n
+      <td><strong class="manager-workload__active-count">700 activas</strong></td><td><span class="manager-workload__delay">567 sin actualización (48 h)</span></td>\n
+      <td><div class="manager-workload__actions"><details class="manager-workload__more" data-workload-menu><summary aria-label="Acciones para Synthetic Technician 01" title="Acciones para Synthetic Technician 01"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></summary><div class="manager-workload__more-menu"><a href="/csi/requests?technician=10&amp;open=1">Ver casos abiertos</a><a href="/csi/requests/CSI-2026-800056#asignar-responsable">Reasignar una solicitud</a></div></details></div></td></tr>\n
+                <tr><th scope="row"><div class="manager-workload__person"><span class="manager-workload__avatar" aria-hidden="true">ST</span><span class="manager-workload__person-text"><a class="manager-workload__person-link" href="/csi/requests?technician=12">Synthetic Technician 02</a><span class="manager-workload__role">Locador CSI · Disponible</span></span></div></th>\n
+      <td><div class="manager-workload__overview-load"><div class="manager-workload__bar" role="img" aria-label="Synthetic Technician 02: 0 por atender, 500 en atención y 200 en espera"><span class="manager-workload__bar-pending" style="width:0%"></span><span class="manager-workload__bar-progress" style="width:100%"></span></div><small>0 pend. · 500 en at. · 200 esp.</small></div></td>\n
+      <td><strong class="manager-workload__active-count">700 activas</strong></td><td><span class="manager-workload__delay">700 sin actualización (48 h)</span></td>\n
+      <td><div class="manager-workload__actions"><details class="manager-workload__more" data-workload-menu><summary aria-label="Acciones para Synthetic Technician 02" title="Acciones para Synthetic Technician 02"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></summary><div class="manager-workload__more-menu"><a href="/csi/requests?technician=12&amp;open=1">Ver casos abiertos</a><a href="/csi/requests/CSI-2026-800057#asignar-responsable">Reasignar una solicitud</a></div></details></div></td></tr>\n
+                <tr><th scope="row"><div class="manager-workload__person"><span class="manager-workload__avatar" aria-hidden="true">ST</span><span class="manager-workload__person-text"><a class="manager-workload__person-link" href="/csi/requests?technician=14">Synthetic Technician 03</a><span class="manager-workload__role">Locador CSI · Disponible</span></span></div></th>\n
+      <td><div class="manager-workload__overview-load"><div class="manager-workload__bar" role="img" aria-label="Synthetic Technician 03: 0 por atender, 500 en atención y 200 en espera"><span class="manager-workload__bar-pending" style="width:0%"></span><span class="manager-workload__bar-progress" style="width:100%"></span></div><small>0 pend. · 500 en at. · 200 esp.</small></div></td>\n
+      <td><strong class="manager-workload__active-count">700 activas</strong></td><td><span class="manager-workload__delay">700 sin actualización (48 h)</span></td>\n
+      <td><div class="manager-workload__actions"><details class="manager-workload__more" data-workload-menu><summary aria-label="Acciones para Synthetic Technician 03" title="Acciones para Synthetic Technician 03"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></summary><div class="manager-workload__more-menu"><a href="/csi/requests?technician=14&amp;open=1">Ver casos abiertos</a><a href="/csi/requests/CSI-2026-800058#asignar-responsable">Reasignar una solicitud</a></div></details></div></td></tr>\n
+                <tr><th scope="row"><div class="manager-workload__person"><span class="manager-workload__avatar" aria-hidden="true">ST</span><span class="manager-workload__person-text"><a class="manager-workload__person-link" href="/csi/requests?technician=16">Synthetic Technician 04</a><span class="manager-workload__role">Locador CSI · Disponible</span></span></div></th>\n
+      <td><div class="manager-workload__overview-load"><div class="manager-workload__bar" role="img" aria-label="Synthetic Technician 04: 0 por atender, 500 en atención y 200 en espera"><span class="manager-workload__bar-pending" style="width:0%"></span><span class="manager-workload__bar-progress" style="width:100%"></span></div><small>0 pend. · 500 en at. · 200 esp.</small></div></td>\n
+      <td><strong class="manager-workload__active-count">700 activas</strong></td><td><span class="manager-workload__delay">700 sin actualización (48 h)</span></td>\n
+      <td><div class="manager-workload__actions"><details class="manager-workload__more" data-workload-menu><summary aria-label="Acciones para Synthetic Technician 04" title="Acciones para Synthetic Technician 04"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></summary><div class="manager-workload__more-menu"><a href="/csi/requests?technician=16&amp;open=1">Ver casos abiertos</a><a href="/csi/requests/CSI-2026-800059#asignar-responsable">Reasignar una solicitud</a></div></details></div></td></tr>\n
+                <tr><th scope="row"><div class="manager-workload__person"><span class="manager-workload__avatar" aria-hidden="true">ST</span><span class="manager-workload__person-text"><a class="manager-workload__person-link" href="/csi/requests?technician=18">Synthetic Technician 05</a><span class="manager-workload__role">Locador CSI · Disponible</span></span></div></th>\n
+      <td><div class="manager-workload__overview-load"><div class="manager-workload__bar" role="img" aria-label="Synthetic Technician 05: 0 por atender, 500 en atención y 200 en espera"><span class="manager-workload__bar-pending" style="width:0%"></span><span class="manager-workload__bar-progress" style="width:100%"></span></div><small>0 pend. · 500 en at. · 200 esp.</small></div></td>\n
+      <td><strong class="manager-workload__active-count">700 activas</strong></td><td><span class="manager-workload__delay">567 sin actualización (48 h)</span></td>\n
+      <td><div class="manager-workload__actions"><details class="manager-workload__more" data-workload-menu><summary aria-label="Acciones para Synthetic Technician 05" title="Acciones para Synthetic Technician 05"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></summary><div class="manager-workload__more-menu"><a href="/csi/requests?technician=18&amp;open=1">Ver casos abiertos</a><a href="/csi/requests/CSI-2026-800055#asignar-responsable">Reasignar una solicitud</a></div></details></div></td></tr>\n
+                <tr><th scope="row"><div class="manager-workload__person"><span class="manager-workload__avatar" aria-hidden="true">HC</span><span class="manager-workload__person-text"><a class="manager-workload__person-link" href="/csi/requests?technician=100">Http csi_manager</a><span class="manager-workload__role">Responsable CSI · Disponible</span></span></div></th>\n
+      <td><div class="manager-workload__overview-load"><div class="manager-workload__bar" role="img" aria-label="Http csi_manager: 0 por atender, 0 en atención y 0 en espera"><span class="manager-workload__bar-pending" style="width:0%"></span><span class="manager-workload__bar-progress" style="width:0%"></span><span class="manager-workload__bar-empty"></span></div><small>0 pend. · 0 en at. · 0 esp.</small></div></td>\n
+      <td><strong class="manager-workload__active-count">0 activas</strong></td><td><span class="manager-workload__delay">Con movimiento reciente</span></td>\n
+      <td><div class="manager-workload__actions"><details class="manager-workload__more" data-workload-menu><summary aria-label="Acciones para Http csi_manager" title="Acciones para Http csi_manager"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></summary><div class="manager-workload__more-menu"><a href="/csi/requests?technician=100&amp;open=1">Ver casos abiertos</a><span>No hay casos para reasignar</span></div></details></div></td></tr>\n
+                <tr><th scope="row"><div class="manager-workload__person"><span class="manager-workload__avatar" aria-hidden="true">HT</span><span class="manager-workload__person-text"><a class="manager-workload__person-link" href="/csi/requests?technician=101">Http technician</a><span class="manager-workload__role">Locador CSI · Disponible</span></span></div></th>\n
+      <td><div class="manager-workload__overview-load"><div class="manager-workload__bar" role="img" aria-label="Http technician: 0 por atender, 0 en atención y 0 en espera"><span class="manager-workload__bar-pending" style="width:0%"></span><span class="manager-workload__bar-progress" style="width:0%"></span><span class="manager-workload__bar-empty"></span></div><small>0 pend. · 0 en at. · 0 esp.</small></div></td>\n
+      <td><strong class="manager-workload__active-count">0 activas</strong></td><td><span class="manager-workload__delay">Con movimiento reciente</span></td>\n
+      <td><div class="manager-workload__actions"><details class="manager-workload__more" data-workload-menu><summary aria-label="Acciones para Http technician" title="Acciones para Http technician"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></summary><div class="manager-workload__more-menu"><a href="/csi/requests?technician=101&amp;open=1">Ver casos abiertos</a><span>No hay casos para reasignar</span></div></details></div></td></tr>\n
+                <tr><th scope="row"><div class="manager-workload__person"><span class="manager-workload__avatar" aria-hidden="true">SA</span><span class="manager-workload__person-text"><a class="manager-workload__person-link" href="/csi/requests?technician=1">Synthetic Audit Manager</a><span class="manager-workload__role">Responsable CSI · Disponible</span></span></div></th>\n
+      <td><div class="manager-workload__overview-load"><div class="manager-workload__bar" role="img" aria-label="Synthetic Audit Manager: 0 por atender, 0 en atención y 0 en espera"><span class="manager-workload__bar-pending" style="width:0%"></span><span class="manager-workload__bar-progress" style="width:0%"></span><span class="manager-workload__bar-empty"></span></div><small>0 pend. · 0 en at. · 0 esp.</small></div></td>\n
+      <td><strong class="manager-workload__active-count">0 activas</strong></td><td><span class="manager-workload__delay">Con movimiento reciente</span></td>\n
+      <td><div class="manager-workload__actions"><details class="manager-workload__more" data-workload-menu><summary aria-label="Acciones para Synthetic Audit Manager" title="Acciones para Synthetic Audit Manager"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></summary><div class="manager-workload__more-menu"><a href="/csi/requests?technician=1&amp;open=1">Ver casos abiertos</a><span>No hay casos para reasignar</span></div></details></div></td></tr>\n
+      </tbody></table></div>\n
+    <div class="manager-workload__footer"><a href="/csi/requests?assignment=assigned">Ver equipo &rsaquo;</a></div>\n
+</section>\n
+        <section class="manager-followup rounded-2xl border border-slate-200 bg-white p-4 shadow-card sm:p-6" aria-labelledby="manager-follow-up">\n
+  <div class="manager-activity__heading"><div class="manager-activity__title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><h2 id="manager-follow-up">Actividad reciente</h2><p>Últimos movimientos de las solicitudes y tareas</p></div></div><a class="manager-activity__all" href="/csi/activity">Historial completo <span aria-hidden="true">→</span></a></div>\n
+    <ol class="manager-activity__list">\n
+                <li class="manager-activity__item manager-activity__item--classified"><span class="manager-activity__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></span><div class="manager-activity__content"><p class="manager-activity__summary">Actividad registrada en <a href="/csi/requests/CSI-2026-000002">CSI-2026-000002</a></p></div><time class="manager-activity__compact-time" datetime="2026-12-12T12:15:55-05:00">12:15</time></li>\n
+                <li class="manager-activity__item manager-activity__item--new"><span class="manager-activity__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span><div class="manager-activity__content"><p class="manager-activity__summary">Se registró la solicitud <a href="/csi/requests/CSI-2026-000002">CSI-2026-000002</a> — Sede central</p></div><time class="manager-activity__compact-time" datetime="2026-12-12T12:15:55-05:00">12:15</time></li>\n
+                <li class="manager-activity__item manager-activity__item--resolved"><span class="manager-activity__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5 9-10"/></svg></span><div class="manager-activity__content"><p class="manager-activity__summary">Synthetic Technician 05 registró solución en <a href="/csi/requests/CSI-2026-809990">CSI-2026-809990</a></p></div><time class="manager-activity__compact-time" datetime="2026-12-12T12:14:17-05:00">12:14</time></li>\n
+      </ol>\n
+    <div class="manager-activity__footer"><a href="/csi/activity">Ver toda la actividad <span aria-hidden="true">→</span></a></div></section>\n
+      </div>\r\n
+            <section class="manager-trends" aria-labelledby="manager-trends-title"><header><h2 id="manager-trends-title">Tendencias del servicio</h2><p>Solicitudes registradas y solucionadas por semana · últimas cuatro semanas</p></header><div class="manager-trends__grid"><article><h3>16 Nov</h3><div class="manager-trends__bars"><span class="manager-trends__bar manager-trends__bar--received" style="--trend-width:100%"></span><span class="manager-trends__bar manager-trends__bar--resolved" style="--trend-width:13%"></span></div><p>2331 registradas · 299 solucionadas</p></article><article><h3>23 Nov</h3><div class="manager-trends__bars"><span class="manager-trends__bar manager-trends__bar--received" style="--trend-width:100%"></span><span class="manager-trends__bar manager-trends__bar--resolved" style="--trend-width:17%"></span></div><p>2331 registradas · 396 solucionadas</p></article><article><h3>30 Nov</h3><div class="manager-trends__bars"><span class="manager-trends__bar manager-trends__bar--received" style="--trend-width:100%"></span><span class="manager-trends__bar manager-trends__bar--resolved" style="--trend-width:16%"></span></div><p>2336 registradas · 367 solucionadas</p></article><article><h3>07 Dec</h3><div class="manager-trends__bars"><span class="manager-trends__bar manager-trends__bar--received" style="--trend-width:86%"></span><span class="manager-trends__bar manager-trends__bar--resolved" style="--trend-width:10%"></span></div><p>2004 registradas · 237 solucionadas</p></article></div><footer><span>Registradas</span><span>Solucionadas por fecha efectiva conocida</span><a href="/csi/activity">Ver actividad del CSI →</a></footer></section>      <section class="manager-impediments" aria-label="Impedimentos comunicados">\r\n
+        <div class="manager-attention-toolbar"><div class="manager-attention-heading"><h2>Impedimentos comunicados (En espera)</h2><p>Solicitudes en espera que requieren coordinación o seguimiento.</p></div><a href="/csi/requests?status=1" class="text-sm font-semibold text-institutional-700 underline">Ver en espera ›</a></div>\r\n
+                  <div class="manager-impediments__row">\r\n
+            <div><strong class="text-sm">CSI-2026-800179 · Sede central</strong><p class="text-sm font-semibold">Impedimento registrado</p><small class="text-slate-600">Synthetic Technician 04 · Synthetic audit request 00179</small></div>\r\n
+            <a href="/csi/requests/CSI-2026-800179#apoyo-csi" class="csi-retro-link">Coordinar</a>\r\n
+          </div>\r\n
+                  <div class="manager-impediments__row">\r\n
+            <div><strong class="text-sm">CSI-2026-800479 · Sede central</strong><p class="text-sm font-semibold">Impedimento registrado</p><small class="text-slate-600">Synthetic Technician 04 · Synthetic audit request 00479</small></div>\r\n
+            <a href="/csi/requests/CSI-2026-800479#apoyo-csi" class="csi-retro-link">Coordinar</a>\r\n
+          </div>\r\n
+                  <div class="manager-impediments__row">\r\n
+            <div><strong class="text-sm">CSI-2026-800779 · Sede central</strong><p class="text-sm font-semibold">Impedimento registrado</p><small class="text-slate-600">Synthetic Technician 04 · Synthetic audit request 00779</small></div>\r\n
+            <a href="/csi/requests/CSI-2026-800779#apoyo-csi" class="csi-retro-link">Coordinar</a>\r\n
+          </div>\r\n
+                  <div class="manager-impediments__row">\r\n
+            <div><strong class="text-sm">CSI-2026-801079 · Sede central</strong><p class="text-sm font-semibold">Impedimento registrado</p><small class="text-slate-600">Synthetic Technician 04 · Synthetic audit request 01079</small></div>\r\n
+            <a href="/csi/requests/CSI-2026-801079#apoyo-csi" class="csi-retro-link">Coordinar</a>\r\n
+          </div>\r\n
+                  <div class="manager-impediments__row">\r\n
+            <div><strong class="text-sm">CSI-2026-801379 · Sede central</strong><p class="text-sm font-semibold">Impedimento registrado</p><small class="text-slate-600">Synthetic Technician 04 · Synthetic audit request 01379</small></div>\r\n
+            <a href="/csi/requests/CSI-2026-801379#apoyo-csi" class="csi-retro-link">Coordinar</a>\r\n
+          </div>\r\n
+              </section>\r\n
+        </div>\r\n
+  <script src="/assets/manager-action-dialogs.js?v=1793893366" defer></script>\r\n
+</main></div></body></html>\n
+' [UTF-8](length: 52614) contains "/csi/requests/CSI-2026-000002#comunicaciones-trabajador" [ASCII](length: 55).
+
+/var/www/app/tests/Integration/Http/CsiManagementFlowTest.php:89
+
+2) App\Tests\Integration\Http\ResponsableCsiFlowTest::testIncrementARegisterForOtherCombinedManageAndFilters
+Failed asserting that an array contains 'CSI-2026-000008'.
+
+/var/www/app/tests/Integration/Http/ResponsableCsiFlowTest.php:106
+
+3) App\Tests\Integration\Http\ResponsableCsiFlowTest::testIncrementBOperationsWaitingRetrospectiveAvailabilityAndSelfAssign
+Failed asserting that '<!doctype html>\r\n
+<html lang="es-PE">\r\n
+<head>\r\n
+  <meta charset="utf-8">\r\n
+  <meta name="viewport" content="width=device-width, initial-scale=1">\r\n
+  <title>Solicitudes disponibles para tomar | CSI GRED</title>\r\n
+  <link rel="stylesheet" href="/assets/app.css?v=1797025373">\r\n
+</head>\r\n
+<body class="min-h-screen bg-paper text-ink">\r\n
+<a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:p-3">Saltar al contenido</a>\r\n
+<header class="bg-ink text-white"><div class="mx-auto flex max-w-5xl items-center justify-between px-5 py-4"><a href="/dashboard" class="text-sm font-bold">CSI · GRED Lambayeque</a><a href="/dashboard" class="text-sm text-slate-200 underline">Volver al panel</a></div></header>\r\n
+<main id="contenido" class="mx-auto max-w-5xl px-5 py-8">\r\n
+  <p class="text-xs font-bold uppercase tracking-wider text-institutional-700">CSI / Autoasignación provisional</p>\r\n
+  <h1 class="mt-2 text-3xl font-extrabold">Solicitudes disponibles sin asignar</h1>\r\n
+  <p class="mt-2 text-sm text-slate-600">Se muestran únicamente los datos mínimos de solicitudes elegibles. Al tomar un caso pasarás a ser su responsable asignado.</p>\r\n
+    <form method="post" action="/csi/team/availability" class="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">\r\n
+    <input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542">\r\n
+    <input type="hidden" name="user_id" value="119">\r\n
+    <input type="hidden" name="return_to" value="available">\r\n
+    <span class="text-sm font-semibold">Mi disponibilidad operativa:</span>\r\n
+    <select name="available" aria-label="Mi disponibilidad" class="min-h-10 rounded-lg border border-slate-300 px-3 text-sm"><option value="1">Disponible</option><option value="0">No disponible temporal</option></select>\r\n
+    <input type="text" name="note" maxlength="160" placeholder="Motivo opcional (ej. Comisión)" aria-label="Motivo opcional de disponibilidad" class="min-h-10 flex-1 rounded-lg border border-slate-300 px-3 text-sm">\r\n
+    <button type="submit" class="min-h-10 rounded-lg border border-institutional-700 px-3 text-sm font-bold text-institutional-700">Actualizar disponibilidad</button>\r\n
+  </form>\r\n
+        <div class="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-card">\r\n
+      <table class="w-full text-left">\r\n
+        <thead class="bg-slate-50 text-xs uppercase text-slate-600"><tr><th class="p-4">Código</th><th class="p-4">Asunto</th><th class="p-4">Oficina</th><th class="p-4">Prioridad</th><th class="p-4">Registro</th><th class="p-4">Acción</th></tr></thead>\r\n
+        <tbody>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-800119</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 00119</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:12</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-800119/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-800239</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 00239</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:12</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-800239/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-800419</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 00419</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:12</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-800419/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-800539</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 00539</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:12</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-800539/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-800719</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 00719</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:12</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-800719/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-800839</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 00839</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:12</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-800839/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-801019</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 01019</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-801019/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-801139</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 01139</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-801139/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-801319</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 01319</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-801319/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-801439</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 01439</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-801439/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-801619</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 01619</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-801619/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-801739</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 01739</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-801739/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-801919</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 01919</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-801919/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-802039</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 02039</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-802039/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-802219</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 02219</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-802219/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-802339</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 02339</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-802339/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-802519</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 02519</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-802519/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-802639</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 02639</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-802639/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-802819</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 02819</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-802819/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-802939</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 02939</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-802939/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-803119</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 03119</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-803119/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-803239</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 03239</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-803239/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-803419</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 03419</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-803419/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-803539</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 03539</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-803539/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-803719</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 03719</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-803719/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-803839</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 03839</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+Script phpunit handling the test event returned with error code 1
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-803839/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-804019</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 04019</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-804019/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-804139</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 04139</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-804139/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-804319</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 04319</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-804319/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                      <tr class="border-t border-slate-200 text-sm">\r\n
+              <td class="p-4 font-mono font-semibold text-institutional-700">CSI-2026-804439</td>\r\n
+              <td class="p-4 font-semibold">Synthetic audit request 04439</td>\r\n
+              <td class="p-4">Sede central</td>\r\n
+              <td class="p-4">Urgente</td>\r\n
+              <td class="p-4 text-slate-600">13/11/2026 12:13</td>\r\n
+              <td class="p-4"><form method="post" action="/technician/available/CSI-2026-804439/take"><input type="hidden" name="_csrf" value="83353a5ea7f416c7133257d1d4929b7b6a1fb1191bd2eb853aca3bfb1acc9542"><button type="submit" class="min-h-10 rounded-lg bg-institutional-700 px-3 text-xs font-bold text-white hover:bg-institutional-800">Tomar caso</button></form></td>\r\n
+            </tr>\r\n
+                  </tbody>\r\n
+      </table>\r\n
+    </div>\r\n
+  </main>\r\n
+</body>\r\n
+</html>\r\n
+' [UTF-8](length: 26862) contains "CSI-2026-000009" [ASCII](length: 15).
+
+/var/www/app/tests/Integration/Http/ResponsableCsiFlowTest.php:182
+
+4) App\Tests\Integration\Persistence\PdoWorkerCommunicationRepositoryTest::testMessagesArePrivateReviewableNotifiedAndDoNotChangeRequestState
+Failed asserting that actual size 0 matches expected size 2.
+
+/var/www/app/tests/Integration/Persistence/PdoWorkerCommunicationRepositoryTest.php:54
+
+FAILURES!
+Tests: 81, Assertions: 1567, Failures: 4.

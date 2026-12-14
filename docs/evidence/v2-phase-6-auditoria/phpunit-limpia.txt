@@ -1,0 +1,104 @@
+PHPUnit 11.5.57 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.37
+Configuration: /var/www/app/phpunit.xml
+
+Time: 01:02.610, Memory: 12.00 MB
+
+There were 15 failures:
+
+1) App\Tests\Integration\Http\CrossProfileFlowTest::testWorkerManagerAndTechnicianCompleteOneRequestAcrossAuthenticatedSessions
+Failed asserting that 401 is identical to 303.
+
+/var/www/app/tests/Integration/Http/CrossProfileFlowTest.php:98
+/var/www/app/tests/Integration/Http/CrossProfileFlowTest.php:33
+
+2) App\Tests\Integration\Http\CsiManagementFlowTest::testManagerCanClassifyAndAssignWhileWorkerCannotAccessCsiRoutes
+Failed asserting that 401 is identical to 303.
+
+/var/www/app/tests/Integration/Http/CsiManagementFlowTest.php:426
+/var/www/app/tests/Integration/Http/CsiManagementFlowTest.php:39
+
+3) App\Tests\Integration\Http\CsiOperationalFlowTest::testPractitionerPagesAndSupervisedRecordingRoutesRespectScope
+Failed asserting that 401 is identical to 303.
+
+/var/www/app/tests/Integration/Http/CsiOperationalFlowTest.php:292
+/var/www/app/tests/Integration/Http/CsiOperationalFlowTest.php:30
+
+4) App\Tests\Integration\Http\CsiOperationalFlowTest::testIndividualPermissionsAndInternWorkFlow
+Failed asserting that 401 is identical to 303.
+
+/var/www/app/tests/Integration/Http/CsiOperationalFlowTest.php:292
+/var/www/app/tests/Integration/Http/CsiOperationalFlowTest.php:87
+
+5) App\Tests\Integration\Http\CsiOperationalFlowTest::testAssistedRegistrationSelfAssignRequiresDelegatedPermission
+Failed asserting that 401 is identical to 303.
+
+/var/www/app/tests/Integration/Http/CsiOperationalFlowTest.php:292
+/var/www/app/tests/Integration/Http/CsiOperationalFlowTest.php:242
+
+6) App\Tests\Integration\Http\ResponsableCsiFlowTest::testIncrementARegisterForOtherCombinedManageAndFilters
+Failed asserting that 401 is identical to 303.
+
+/var/www/app/tests/Integration/Http/ResponsableCsiFlowTest.php:575
+/var/www/app/tests/Integration/Http/ResponsableCsiFlowTest.php:32
+
+7) App\Tests\Integration\Http\ResponsableCsiFlowTest::testIncrementBOperationsWaitingRetrospectiveAvailabilityAndSelfAssign
+Failed asserting that 401 is identical to 303.
+
+/var/www/app/tests/Integration/Http/ResponsableCsiFlowTest.php:575
+/var/www/app/tests/Integration/Http/ResponsableCsiFlowTest.php:154
+
+8) App\Tests\Integration\Http\ResponsableCsiFlowTest::testIncrementCContinuitySupervisionResetDelegatedWorkerAndCatalogs
+Failed asserting that 401 is identical to 303.
+
+/var/www/app/tests/Integration/Http/ResponsableCsiFlowTest.php:575
+/var/www/app/tests/Integration/Http/ResponsableCsiFlowTest.php:289
+
+9) App\Tests\Integration\Http\ResponsableCsiFlowTest::testIncrementDActivityAndOperationalReports
+Failed asserting that 401 is identical to 303.
+
+/var/www/app/tests/Integration/Http/ResponsableCsiFlowTest.php:575
+/var/www/app/tests/Integration/Http/ResponsableCsiFlowTest.php:397
+
+10) App\Tests\Integration\Http\ResponsableCsiFlowTest::testFinalAuditCorrectionsSafeReassignmentWorkloadAndUiWiring
+Failed asserting that 401 is identical to 303.
+
+/var/www/app/tests/Integration/Http/ResponsableCsiFlowTest.php:575
+/var/www/app/tests/Integration/Http/ResponsableCsiFlowTest.php:475
+
+11) App\Tests\Integration\Http\SessionRevocationTest::testLogoutInvalidatesSessionAndPrivateRoutesRedirect
+Failed asserting that 401 is identical to 303.
+
+/var/www/app/tests/Integration/Http/SessionRevocationTest.php:26
+
+12) App\Tests\Integration\Http\SessionRevocationTest::testExistingSessionFollowsRoleChangeAndIsRevokedAfterDeactivation
+Failed asserting that 401 is identical to 303.
+
+/var/www/app/tests/Integration/Http/SessionRevocationTest.php:59
+
+13) App\Tests\Integration\Http\TechnicianFlowTest::testTechnicianUpdatesAssignedCaseAndWorkerSeesSolution
+Failed asserting that 401 is identical to 303.
+
+/var/www/app/tests/Integration/Http/TechnicianFlowTest.php:102
+/var/www/app/tests/Integration/Http/TechnicianFlowTest.php:34
+
+14) App\Tests\Integration\Http\UserCreationFlowTest::testManagerCreatesAccountsAndNewUserChangesInitialPassword
+Failed asserting that 401 is identical to 303.
+
+/var/www/app/tests/Integration/Http/UserCreationFlowTest.php:184
+/var/www/app/tests/Integration/Http/UserCreationFlowTest.php:30
+
+15) App\Tests\Integration\Http\WorkerRequestFlowTest::testWorkerCanCreateViewAndDownloadOwnEvidence
+Failed asserting that 401 is identical to 303.
+
+/var/www/app/tests/Integration/Http/WorkerRequestFlowTest.php:33
+
+FAILURES!
+Tests: 81, Assertions: 1110, Failures: 15.
+docker : Script phpunit handling the test event returned with error code 1
+En línea: 2 Carácter: 187
++ ... ec.restore; docker compose -p gred-v2-phase6-audit -f docker-compose. ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Script phpunit ...th error code 1:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError

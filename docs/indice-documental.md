@@ -32,6 +32,8 @@
 
 ## Evidencias técnicas conservadas
 
+La auditoría técnica integral más reciente está en [`evidence/v2-phase-6-auditoria/`](evidence/v2-phase-6-auditoria/README.md): seguridad, privacidad, accesibilidad, rendimiento, concurrencia, restauración y regresión; dictamen B con pendientes no bloqueantes y evidencia sintética.
+
 | Ruta | Contenido | Alcance / cautela |
 |---|---|---|
 | [`evidence/phase-5/`](evidence/phase-5/README.md) | Resultados finales del Responsable/Locador, escenarios analíticos, capturas autenticadas, exportaciones y actualización histórica | Corte publicado en `bea0fe81`; accesibilidad básica, no certificación WCAG. No repetir la Fase 5 como parte de esta consolidación. |

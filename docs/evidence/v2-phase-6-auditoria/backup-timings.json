@@ -1,0 +1,10 @@
+﻿{
+    "database_backup_and_staging_seconds":  4.36,
+    "database_restore_seconds":  3.82,
+    "private_storage_copy_and_restore_seconds":  1.53,
+    "database_dump_bytes":  636028,
+    "database_dump_sha256":  "2FAC4948DD43EF93B95B2DFB26C920E8473FED1EAAB2DE3A3FF7CB1545A85F34",
+    "private_storage_archive_bytes":  112640,
+    "synthetic_only":  true,
+    "source_or_main_environment_modified":  false
+}

@@ -1,0 +1,68 @@
+﻿{
+    "runtime": "8.3.37",
+    "database": "16.15",
+    "method": "20 warmed PDO samples per query; synthetic public_code ranges; report query, title search, latest page.",
+    "started_at_utc": "2026-12-14T02:19:07+00:00",
+    "sizes": {
+        "100": {
+            "verified_rows": 100,
+            "queries": {
+                "state_aggregate": {
+                    "samples": 20,
+                    "median_ms": 2.225,
+                    "p95_ms": 7.595
+                },
+                "title_search": {
+                    "samples": 20,
+                    "median_ms": 2.918,
+                    "p95_ms": 10.862
+                },
+                "latest_page": {
+                    "samples": 20,
+                    "median_ms": 1.07,
+                    "p95_ms": 2.339
+                }
+            }
+        },
+        "1000": {
+            "verified_rows": 1000,
+            "queries": {
+                "state_aggregate": {
+                    "samples": 20,
+                    "median_ms": 2.618,
+                    "p95_ms": 8.88
+                },
+                "title_search": {
+                    "samples": 20,
+                    "median_ms": 3.271,
+                    "p95_ms": 4.479
+                },
+                "latest_page": {
+                    "samples": 20,
+                    "median_ms": 1.684,
+                    "p95_ms": 2.746
+                }
+            }
+        },
+        "10000": {
+            "verified_rows": 10000,
+            "queries": {
+                "state_aggregate": {
+                    "samples": 20,
+                    "median_ms": 22.714,
+                    "p95_ms": 44.052
+                },
+                "title_search": {
+                    "samples": 20,
+                    "median_ms": 28.045,
+                    "p95_ms": 53.058
+                },
+                "latest_page": {
+                    "samples": 20,
+                    "median_ms": 7.837,
+                    "p95_ms": 15.747
+                }
+            }
+        }
+    }
+}

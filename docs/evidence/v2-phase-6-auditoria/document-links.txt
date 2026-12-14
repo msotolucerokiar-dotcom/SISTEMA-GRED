@@ -1,0 +1,3 @@
+Markdown local-link check (README and phase 6 updated documents):
+local_markdown_links_checked=99
+broken_local_links=0

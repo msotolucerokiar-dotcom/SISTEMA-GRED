@@ -2,6 +2,8 @@
 
 **Corte de contraste:** 10 de diciembre de 2026, `main` `bea0fe81f3af1485dbc53929e563a35fe818cac2`. **Estado:** reconstrucción documental, no aprobación del Product Owner ni de la GRED. Las historias HU01–HU16 conservan su prioridad y sprint de origen; no se reasignaron. El código y las evidencias comprueban entregas técnicas, no planificación o aceptación institucional. La matriz de [`trazabilidad V2`](matriz-trazabilidad-funcional-v2.md) contiene cada ID funcional y su estado.
 
+**Nota de aseguramiento:** la auditoría de Fase 6 (base `b34378bbb11e49a6a3b01d76ae1f530ea37f3513`) ejecutó la regresión completa y documentó preparación técnica con dictamen B; no reordena historias ni convierte prioridades históricas en planificación aprobada. Evidencia: [`docs/evidence/v2-phase-6-auditoria/`](evidence/v2-phase-6-auditoria/README.md).
+
 ## Historias originales y distribución
 
 | ID | Historia del encargo inicial | Prioridad original | Sprint original | Situación observable al corte |

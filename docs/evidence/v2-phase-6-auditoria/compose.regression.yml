@@ -1,0 +1,12 @@
+services:
+  app:
+    environment:
+      DB_NAME: gred_v2_phase6_tests
+  web:
+    ports: !override
+      - "127.0.0.1:18088:80"
+  db:
+    environment:
+      POSTGRES_DB: gred_v2_phase6_tests
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gred_phase6 -d gred_v2_phase6_tests"]

@@ -1,0 +1,19 @@
+PHPUnit 11.5.57 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.37
+Configuration: /var/www/app/phpunit.xml
+
+................................................................. 65 / 81 ( 80%)
+docker : PHP Warning:  file_put_contents(/var/www/app/.phpunit.cache/test-results): Failed to open stream: Read-only
+file system in /var/www/app/vendor/phpunit/phpunit/src/Runner/ResultCache/DefaultResultCache.php on line 160
+En línea: 2 Carácter: 258
++ ... se6_tests'; docker compose -p gred-v2-phase6-regression -f docker-com ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (PHP Warning:  f...php on line 160:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+................                                                  81 / 81 (100%)
+
+Time: 06:59.084, Memory: 12.00 MB
+
+OK (81 tests, 1861 assertions)

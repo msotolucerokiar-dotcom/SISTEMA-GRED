@@ -35,3 +35,5 @@ Este `docker-compose.yml` está preparado para acceso local. Para publicar el po
 Conserva copias del volumen PostgreSQL y del volumen `private_uploads`; ambos son necesarios para recuperar solicitudes y evidencias. Comprueba periódicamente que puedas restaurar ambos en un entorno aislado. `docker compose down` conserva los volúmenes; `docker compose down -v` los elimina, por lo que no se usa para detener una instalación con datos.
 
 Antes de una actualización, haz una copia de la base y de los adjuntos. Después ejecuta `docker compose up -d --build`, comprueba `docker compose ps`, corre las pruebas y revisa `docker compose logs --tail=100 app web db`. La aplicación no envía correos ni integra un proveedor institucional de identidad; las cuentas se administran localmente.
+
+El simulacro sintético de copia y restauración de Fase 6 está documentado en [`evidence/v2-phase-6-auditoria/backup-restauracion.md`](evidence/v2-phase-6-auditoria/backup-restauracion.md). Demuestra el procedimiento técnico en contenedores temporales, pero no define RPO, RTO, retención ni responsable institucional, ni sustituye una restauración ensayada en el destino.

@@ -1,0 +1,25 @@
+{
+  "restored_login": "passed",
+  "restored_request": {
+    "status": 200,
+    "code": "CSI-2026-800100"
+  },
+  "restored_attachment": {
+    "status": 200,
+    "content_type": "application/pdf",
+    "bytes": 42,
+    "sha256": "fadaf24895666a57aa3925efd5f567b24669b14a7aa4099cb08e6ec6c2642807"
+  },
+  "attachment_access": {
+    "anonymous_status": 404,
+    "unrelated_worker_status": 404
+  },
+  "report_csv": {
+    "source_status": 200,
+    "restored_status": 200,
+    "bytes": 2247448,
+    "sha256": "26edf0ccd84e9a06fd5e50715dcf7635167da2c0057166a3ad6674068be56782",
+    "matches_source": true
+  },
+  "credentials_saved": false
+}

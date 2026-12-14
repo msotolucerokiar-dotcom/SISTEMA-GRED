@@ -1,0 +1,86 @@
+services:
+  app:
+    image: gred-soporte-app:latest
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "0"
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${PHASE6_APP_DB_NAME:-gred_v2_phase6_source}
+      DB_USER: gred_phase6
+      DB_PASSWORD: ${PHASE6_DB_PASSWORD:?Set PHASE6_DB_PASSWORD in the ephemeral shell environment}
+      SESSION_SECURE: "0"
+    command: ["sh", "-lc", "mkdir -p storage/private && chown -R www-data:www-data storage/private && php-fpm -F"]
+    volumes: !override
+      - ./:/var/www/app:ro
+      - type: tmpfs
+        target: /var/www/app/storage/private
+        tmpfs:
+          size: 536870912
+    tmpfs:
+      - /tmp
+      - /var/run/php
+  web:
+    ports: !override
+      - "127.0.0.1:18086:80"
+  db:
+    environment:
+      POSTGRES_DB: gred_v2_phase6_source
+      POSTGRES_USER: gred_phase6
+      POSTGRES_PASSWORD: ${PHASE6_DB_PASSWORD:?Set PHASE6_DB_PASSWORD in the ephemeral shell environment}
+    ports: !override []
+    volumes: !override []
+    tmpfs:
+      - /var/lib/postgresql/data:size=2g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gred_phase6 -d gred_v2_phase6_source"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  restore-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: gred_v2_phase6_restore
+      POSTGRES_USER: gred_restore
+      POSTGRES_PASSWORD: ${PHASE6_RESTORE_PASSWORD:?Set PHASE6_RESTORE_PASSWORD in the ephemeral shell environment}
+    tmpfs:
+      - /var/lib/postgresql/data:size=2g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gred_restore -d gred_v2_phase6_restore"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  restore-app:
+    image: gred-soporte-app:latest
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "0"
+      DB_HOST: restore-db
+      DB_PORT: 5432
+      DB_NAME: gred_v2_phase6_restore
+      DB_USER: gred_restore
+      DB_PASSWORD: ${PHASE6_RESTORE_PASSWORD:?Set PHASE6_RESTORE_PASSWORD in the ephemeral shell environment}
+      SESSION_SECURE: "0"
+    command: ["sh", "-lc", "mkdir -p storage/private && chown -R www-data:www-data storage/private && php-fpm -F"]
+    volumes: !override
+      - ./:/var/www/app:ro
+      - type: tmpfs
+        target: /var/www/app/storage/private
+        tmpfs:
+          size: 536870912
+    tmpfs:
+      - /tmp
+      - /var/run/php
+    depends_on:
+      restore-db:
+        condition: service_healthy
+  restore-web:
+    image: nginx:1.27-alpine
+    ports:
+      - "127.0.0.1:18087:80"
+    volumes:
+      - ./:/var/www/app:ro
+      - ./docs/evidence/v2-phase-6-auditoria/nginx-restore.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      restore-app:
+        condition: service_started
