@@ -7,6 +7,19 @@
   const progress = document.getElementById('login-progress');
   const email = form.querySelector('#email');
   const password = form.querySelector('#password');
+  const helpButton = document.getElementById('login-help-toggle');
+  const helpMessage = document.getElementById('login-help-message');
+
+  if (helpButton && helpMessage) {
+    helpButton.addEventListener('click', () => {
+      const expanded = helpButton.getAttribute('aria-expanded') === 'true';
+      helpButton.setAttribute('aria-expanded', String(!expanded));
+      helpMessage.hidden = expanded;
+      helpMessage.textContent = expanded
+        ? ''
+        : 'Si olvidaste tu contraseña, comunícate con el personal del CSI para solicitar ayuda.';
+    });
+  }
   for (const field of [email, password]) {
     if (!field) continue;
     field.addEventListener('invalid', () => {

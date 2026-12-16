@@ -10,92 +10,114 @@ $csrfToken = $session->csrfToken();
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#1D375C">
-    <meta name="description" content="Plataforma de soporte tecnológico del Centro de Sistemas de Información de la GRED Lambayeque.">
-    <title>Soporte CSI | GRED Lambayeque</title>
+    <meta name="theme-color" content="#123B70">
+    <meta name="description" content="Acceso al sistema de soporte tecnológico de la GRED Lambayeque.">
+    <title>CSI Soporte | Acceso</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/app.css">
-    <script src="/assets/gsap.min.js" defer></script>
-    <script src="/assets/ScrollTrigger.min.js" defer></script>
-    <script src="/assets/home-motion.js" defer></script>
     <script src="/assets/password-visibility.js" defer></script>
     <script src="/assets/login-form.js" defer></script>
-    <style>
-        :root { --navy:#1d375c; --blue:#3a699b; --gold:#d9af32; --mist:#eaf3fa; }
-        body,h1,h2,h3,.display { font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif; }
-        .grid-paper { background-image:linear-gradient(rgba(29,55,92,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(29,55,92,.045) 1px,transparent 1px);background-size:36px 36px; }
-        .focus-ring:focus-visible { outline:3px solid #3a699b;outline-offset:3px; }
-        .bg-ink .focus-ring:focus-visible { outline-color:#d9af32; }
-        @media (max-width:1023px) { .login-panel { order:1; } .login-intro { order:2; } }
-    </style>
 </head>
-<body class="min-h-screen">
-<a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-ink">Saltar al contenido</a>
-<header class="border-b border-white/10 bg-ink text-white">
-    <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
-        <a href="/" class="focus-ring flex items-center gap-3 rounded-lg" aria-label="Soporte CSI, inicio">
-            <span class="grid h-11 w-11 place-items-center rounded-xl bg-white text-institutional-800" aria-hidden="true">
-                <svg viewBox="0 0 32 32" class="h-7 w-7" fill="none"><path d="M5 25V7h4l7 10 7-10h4v18h-5V15l-6 8-6-8v10H5Z" fill="currentColor"/><circle cx="26" cy="25" r="3" fill="#D9AF32"/></svg>
-            </span>
-            <span><span class="block text-sm font-bold tracking-wide">CSI · GRED</span><span class="block text-xs text-white/65">Soporte tecnológico</span></span>
-        </a>
-        <?php if ($user !== null): ?>
-            <div class="flex items-center gap-3"><span class="hidden text-sm text-white/80 sm:inline"><?= $e(\App\Presentation\DisplayName::withoutDemoMarker($user->fullName)) ?></span><a href="/dashboard" class="focus-ring rounded-lg border border-white/30 px-3 py-2 text-sm font-semibold">Mi panel</a></div>
-        <?php else: ?>
-            <span class="hidden items-center gap-2 rounded-full border border-white/20 px-3 py-1.5 text-xs font-medium text-white/80 sm:flex"><span class="h-2 w-2 rounded-full bg-[#D9AF32]"></span> Centro de Sistemas de Información</span>
-        <?php endif; ?>
-    </div>
-</header>
-<main id="contenido">
-    <section class="relative isolate overflow-hidden bg-ink text-white">
-        <div class="grid-paper absolute inset-0 -z-10 opacity-40"></div>
-        <div class="absolute -right-32 -top-40 -z-10 h-[34rem] w-[34rem] rounded-full border border-white/10"></div>
-        <div class="absolute -right-12 -top-20 -z-10 h-[26rem] w-[26rem] rounded-full border border-white/10"></div>
-        <div class="mx-auto grid w-full min-w-0 max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-12 px-5 py-8 sm:px-8 sm:py-16 lg:grid-cols-[1.1fr_.9fr] lg:py-28">
-            <div class="login-intro min-w-0 max-w-2xl">
-                <div class="mb-6 flex items-center gap-3">
-                    <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/10 text-white" aria-hidden="true"><svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4m-5-11 2 2 2-3m4 2h3"/></svg></span>
-                    <div><p class="text-sm font-bold tracking-wide">GRED Lambayeque</p><p class="text-sm text-slate-300">Centro de Sistemas de Información · CSI</p></div>
-                </div>
-                <h1 data-motion="hero" class="display max-w-xl text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.65rem]">Tu trabajo sigue.<br><span class="text-white">Nosotros resolvemos</span> lo técnico.</h1>
-                <p data-motion="hero" class="mt-6 max-w-lg text-base leading-7 text-slate-300 sm:text-lg">Registra una solicitud, comparte lo que ocurre y sigue cada avance con el equipo de soporte de la GRED Lambayeque.</p>
-                <a data-motion="hero" href="#como-funciona" class="focus-ring mt-9 inline-flex min-h-12 items-center justify-center rounded-lg border border-white/25 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10">Conoce cómo funciona</a>
-                <div class="mt-10 flex items-center gap-3 border-t border-white/15 pt-5 text-sm text-slate-300"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/10 text-[#D9AF32]" aria-hidden="true"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span> Acceso exclusivo para personal autorizado de la GRED Lambayeque.</div>
+<body class="login-page">
+<a class="login-skip-link" href="#contenido">Saltar al contenido</a>
+<main id="contenido" class="login-frame" aria-label="Acceso a CSI Soporte">
+    <div class="login-stage">
+        <svg class="login-stage-shape" aria-hidden="true" viewBox="0 0 1260 680" preserveAspectRatio="none">
+            <defs>
+                <linearGradient id="login-stage-gradient" x1="0" y1="0" x2="1" y2="1">
+                    <stop stop-color="var(--login-blue-deep)"/>
+                    <stop offset="1" stop-color="var(--login-blue-deep)"/>
+                </linearGradient>
+            </defs>
+            <path fill="url(#login-stage-gradient)" d="M25 0H1235Q1260 0 1260 25V655Q1260 680 1235 680H640C565 680 551 568 448 568H25Q0 568 0 543V25Q0 0 25 0Z"/>
+        </svg>
+
+        <header class="login-topbar">
+            <div class="login-topbar-end">
+                <span class="login-access-label">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                    Acceso institucional
+                </span>
+                <img class="login-official-logo" src="/assets/images/gred-lambayeque-logo.png" alt="Escudo de la Gerencia Regional de Educación de Lambayeque" width="160" height="160">
             </div>
-            <div id="acceso" class="login-panel relative mx-auto w-full min-w-0 max-w-md scroll-mt-8">
-                <div class="relative min-w-0 rounded-2xl border border-slate-200 bg-white p-6 text-ink shadow-2xl shadow-black/25 sm:p-8">
-                    <div class="mb-7 flex min-w-0 items-start justify-between gap-3">
-                        <div><p class="text-xs font-bold uppercase tracking-[.15em] text-institutional-700">Portal de atención</p><h2 class="mt-2 text-2xl font-extrabold">Ingresa al soporte tecnológico</h2><p class="mt-1 text-sm text-slate-600">GRED Lambayeque · Centro de Sistemas de Información</p></div>
-                        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-institutional-50 text-institutional-700" aria-hidden="true"><svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4.5 6v5.3c0 4.7 3.2 8 7.5 9.7 4.3-1.7 7.5-5 7.5-9.7V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
-                    </div>
-                    <?php if ($user !== null): ?>
-                        <div class="rounded-lg bg-institutional-50 p-4"><p class="font-semibold">Sesión iniciada</p><p class="mt-1 text-sm text-slate-600">Accede a tu panel para continuar.</p><a href="/dashboard" class="mt-3 inline-flex min-h-11 items-center rounded-lg bg-institutional-700 px-4 text-sm font-bold text-white">Abrir mi panel</a></div>
-                    <?php else: ?>
-                    <form id="login-form" action="/login" method="post" class="min-w-0 space-y-5" aria-describedby="login-note">
+        </header>
+
+        <div class="login-content">
+            <div class="login-illustration">
+                <div class="login-art-mask">
+                    <img src="/assets/images/gred-office-login-illustration.png" alt="Fachada de la Gerencia Regional de Educación de Lambayeque">
+                </div>
+            </div>
+
+            <section class="login-card" aria-labelledby="login-heading">
+                <?php if ($user !== null): ?>
+                    <h1 id="login-heading">Bienvenido</h1>
+                    <p class="login-intro">Hola, <?= $e(\App\Presentation\DisplayName::withoutDemoMarker($user->fullName)) ?>. Ya iniciaste sesión.</p>
+                    <a href="/dashboard" class="login-submit login-dashboard-link">Ir a mi panel <span aria-hidden="true">→</span></a>
+                <?php else: ?>
+                    <p class="login-kicker">SISTEMA-GRED</p>
+                    <h1 id="login-heading">Bienvenido</h1>
+                    <p class="login-intro">Ingresa con tu cuenta institucional.</p>
+                    <form id="login-form" action="/login" method="post" class="login-form">
                         <input type="hidden" name="_csrf" value="<?= $e($csrfToken) ?>">
-                        <div class="min-w-0"><label for="email" class="mb-2 block text-sm font-semibold">Correo institucional</label><input id="email" name="email" type="email" autocomplete="username" placeholder="nombre@regionlambayeque.gob.pe" inputmode="email" maxlength="254" value="<?= $e(mb_substr($loginEmail ?? '', 0, 254)) ?>" class="focus-ring min-h-12 min-w-0 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-base text-ink placeholder:text-slate-400" required></div>
-                        <div class="min-w-0"><label for="password" class="mb-2 block text-sm font-semibold">Contraseña</label><div class="relative min-w-0"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" class="focus-ring min-h-12 min-w-0 w-full rounded-lg border border-slate-300 bg-white py-3 pl-3.5 pr-14 text-base text-ink placeholder:text-slate-400" required><button type="button" id="password-visibility" class="focus-ring absolute inset-y-0 right-0 flex min-w-12 items-center justify-center rounded-r-lg text-institutional-700 hover:bg-institutional-50" aria-label="Mostrar contraseña" aria-pressed="false" aria-controls="password"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="password-hidden-mark" d="m3 3 18 18"/></svg></button></div></div>
-                        <p id="login-note" class="rounded-lg <?= $error !== null ? 'bg-rose-50 text-rose-900' : 'bg-institutional-50 text-institutional-800' ?> px-3.5 py-3 text-xs leading-5" <?= $error !== null ? 'role="alert"' : '' ?>><?= $e($error ?? 'Ingresa el correo y la contraseña que te entregaron para esta cuenta.') ?></p>
-                        <p id="login-progress" class="sr-only" role="status" aria-live="polite"></p>
-                        <button type="submit" class="focus-ring min-h-12 w-full rounded-lg bg-institutional-700 px-4 py-3 text-base font-bold text-white transition hover:bg-institutional-800">Iniciar sesión</button>
+
+                        <div class="login-field">
+                            <label for="email">Correo electrónico</label>
+                            <div class="login-input-wrap">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                                <input id="email" name="email" type="email" autocomplete="username" inputmode="email" maxlength="254" value="<?= $e(mb_substr($loginEmail ?? '', 0, 254)) ?>" placeholder="nombre@institucion.edu.pe" required>
+                            </div>
+                        </div>
+
+                        <div class="login-field">
+                            <label for="password">Contraseña</label>
+                            <div class="login-input-wrap">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                                <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" required>
+                                <button type="button" id="password-visibility" class="login-password-toggle" aria-label="Mostrar contraseña" aria-pressed="false" aria-controls="password">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path class="login-password-mark" id="password-hidden-mark" d="m3 3 18 18"/></svg>
+                                    <span class="login-visually-hidden" data-visibility-label>Mostrar contraseña</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <?php if ($error !== null): ?>
+                            <p id="login-error" class="login-status login-error" role="alert"><?= $e($error) ?></p>
+                        <?php endif; ?>
+                        <p id="login-progress" class="login-visually-hidden" role="status" aria-live="polite"></p>
+                        <p id="login-help-message" class="login-status" role="status" aria-live="polite" hidden></p>
+
+                        <div class="login-actions">
+                            <button class="login-forgot" type="button" id="login-help-toggle" aria-controls="login-help-message" aria-expanded="false">¿Olvidaste tu contraseña?</button>
+                            <button class="login-submit" type="submit">Iniciar sesión</button>
+                        </div>
                     </form>
-                    <div class="mt-5 space-y-2 border-t border-slate-100 pt-5 text-sm leading-6 text-slate-700"><p><strong>¿Es tu primer ingreso?</strong> Usa la contraseña inicial que te entregó el Responsable CSI. Al entrar, el sistema te pedirá cambiarla.</p><p><strong>¿Olvidaste tu contraseña o no tienes tus credenciales?</strong> Solicita ayuda al Responsable CSI o al Centro de Sistemas de Información de tu sede.</p></div>
-                    <?php endif; ?>
-                    <div class="mt-6 flex items-center justify-center gap-2 border-t border-slate-100 pt-5 text-xs text-slate-500"><svg viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M7 8V6a3 3 0 0 1 6 0v2"/></svg> Conexión protegida para el personal autorizado</div>
-                </div>
+                <?php endif; ?>
+
+                <?php if ($user !== null): ?>
+                    <div class="login-institution">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 9 9-5 9 5H3zm2 10h14M7 10v9m5-9v9m5-9v9M3 21h18"/></svg>
+                        <span><strong>SISTEMA-GRED</strong><small>Gerencia Regional de Educación de Lambayeque</small></span>
+                    </div>
+                <?php endif; ?>
+            </section>
+        </div>
+
+        <footer class="login-footer">
+            <div class="login-support">
+                <span class="login-support-avatar" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" fill="none">
+                        <circle cx="24" cy="20" r="11" fill="var(--login-blue-pastel)"/>
+                        <path d="M12 22C8 8 18 4 24 5c10-1 15 7 12 17l-7-10-11 6-5 4Z" fill="var(--login-blue-deep)"/>
+                        <path d="M8 45c0-12 8-17 16-17s16 5 16 17" fill="var(--login-blue-secondary)"/>
+                        <path d="M11 22v-5a13 13 0 0 1 26 0v5m-26-2h4v8h-4zm22 0h4v8h-4zm4 8c0 6-5 7-10 7" stroke="var(--login-blue-deep)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <span><strong>¿Necesitas ayuda?</strong><small>Comunícate con el personal del CSI.</small></span>
             </div>
-        </div>
-    </section>
-    <section id="como-funciona" class="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
-        <div class="mx-auto max-w-2xl text-center"><p class="text-xs font-bold uppercase tracking-[.16em] text-institutional-700">Soporte que acompaña</p><h2 class="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">De la solicitud a la solución</h2><p class="mt-4 text-base leading-7 text-slate-600">Un canal para ordenar la atención y mantenerte al tanto de lo que sucede.</p></div>
-        <div class="mt-10 grid gap-4 sm:grid-cols-3 sm:gap-5">
-            <article data-motion="step" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-card"><span class="grid h-11 w-11 place-items-center rounded-xl bg-institutional-50 font-bold text-institutional-700">01</span><h3 class="mt-5 text-lg font-bold">Cuéntanos qué necesitas</h3><p class="mt-2 text-sm leading-6 text-slate-600">Describe el inconveniente y adjunta una evidencia para ayudarnos a entenderlo mejor.</p></article>
-            <article data-motion="step" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-card"><span class="grid h-11 w-11 place-items-center rounded-xl bg-accent-50 font-bold text-accent-700">02</span><h3 class="mt-5 text-lg font-bold">El equipo lo atiende</h3><p class="mt-2 text-sm leading-6 text-slate-600">El personal técnico recibe el caso y registra los avances de la atención.</p></article>
-            <article data-motion="step" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-card"><span class="grid h-11 w-11 place-items-center rounded-xl bg-institutional-50 font-bold text-institutional-700">03</span><h3 class="mt-5 text-lg font-bold">Sigue el resultado</h3><p class="mt-2 text-sm leading-6 text-slate-600">Consulta el estado, el historial y la solución desde un solo lugar.</p></article>
-        </div>
-    </section>
-    <section class="border-y border-slate-200 bg-white"><div class="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8"><div><p class="text-sm font-bold">¿Necesitas ayuda para acceder?</p><p class="mt-1 text-sm text-slate-600">Comunícate con el Centro de Sistemas de Información de tu sede.</p></div><span class="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700">Atención al personal GRED</span></div></section>
+            <p class="login-footnote"><span>GRED Lambayeque</span><span>Uso interno institucional</span></p>
+        </footer>
+    </div>
 </main>
-<footer class="bg-ink text-white/70"><div class="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-8"><span class="font-semibold text-white">GRED Lambayeque · Centro de Sistemas de Información</span><span>Plataforma interna de gestión de soporte tecnológico</span></div></footer>
 </body>
 </html>

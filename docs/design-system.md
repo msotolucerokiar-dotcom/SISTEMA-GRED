@@ -43,7 +43,7 @@ Neutrales/sombras específicas de datos deben usar los aliases definidos en el m
 
 ### Tipografía, ritmo y forma
 
-- **Inter Variable local** (archivo con licencia en `public/assets/fonts/`); fallbacks de sistema. No hay dependencia de Google Fonts.
+- **Inter Variable local** (archivo con licencia en `public/assets/fonts/`) es la tipografía general del sistema. El login usa **Manrope Variable local** exclusivamente en sus títulos; conserva Inter en campos, controles y texto general. Ambas tienen su licencia en `public/assets/fonts/` y no hay dependencia de Google Fonts.
 - `--ds-font-mono` es monoespaciada de sistema para códigos y metadatos. IBM Plex Mono no está instalada localmente, por lo que no se afirma que se sirva esa familia.
 - Espaciado: múltiplos base de 4 px (`--ds-space-1`…`--ds-space-12`); secciones usan escalones visuales más amplios.
 - Radios de control 6 px, tarjeta 8 px y panel 12 px; borde 1 px. Sombras solo para superficies elevadas o popovers.
